@@ -113,7 +113,7 @@ jobs:
           ./DatumApp/Scripts/release-notes.sh "$VERSION" > /tmp/release-notes.md
           gh release create "$GITHUB_REF_NAME" \
             "DatumApp/dist/Datum-v${VERSION}-arm64.dmg" \
-            --title "Datum ${VERSION}（免费分发 · 未公证）" \
+            --title "Datum ${VERSION}" \
             --notes-file /tmp/release-notes.md \
             --latest
 
