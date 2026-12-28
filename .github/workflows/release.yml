@@ -1,0 +1,136 @@
+name: Release
+
+# 推 tag 即全自动出包发布：
+#   git tag v1.0.0 && git push origin v1.0.0
+#
+# 链路：tag↔plist 校验 → 构建号递增校验 → 全量回归 + ad-hoc 出包
+#      → 签名完整性检查 → dmg → Sparkle EdDSA 签名 → Release + appcast。
+#
+# 免费分发不依赖付费 Developer Program：App 使用 ad-hoc，未经 Apple 公证，
+# Release 与 appcast 必须明确提示首次打开需手动允许；Sparkle EdDSA 仍保证更新包未被篡改。
+on:
+  push:
+    tags: ['v*.*.*']
+
+permissions:
+  contents: write
+
+env:
+  SPARKLE_VERSION: '2.10.1'
+  SPARKLE_DIST: 'https://github.com/sparkle-project/Sparkle/releases/download'
+
+jobs:
+  release:
+    name: Package & Publish (macOS arm64, ad-hoc)
+    runs-on: macos-26
+    timeout-minutes: 60
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      # 发布纪律：tag 与 Info.plist 必须严格同步，否则 Sparkle 客户端的
+      # 版本比较就失去了事实来源；build 号是 Sparkle 的排序键。
+      - name: Verify tag matches Info.plist
+        run: |
+          TAG="${GITHUB_REF_NAME}"
+          VERSION="${TAG#v}"
+          PLIST_VERSION="$(plutil -extract CFBundleShortVersionString raw -o - DatumApp/Resources/Info.plist)"
+          BUILD="$(plutil -extract CFBundleVersion raw -o - DatumApp/Resources/Info.plist)"
+          [ "$VERSION" = "$PLIST_VERSION" ] || { echo "tag($VERSION) 与 Info.plist($PLIST_VERSION) 不一致，先同步再打 tag"; exit 1; }
+          [[ "$BUILD" =~ ^[0-9]{8}(\.[0-9]+)?$ ]] || { echo "CFBundleVersion 格式不对（yyyyMMdd[.N]）: $BUILD"; exit 1; }
+          echo "VERSION=$VERSION" >> "$GITHUB_ENV"
+          echo "BUILD=$BUILD" >> "$GITHUB_ENV"
+
+      # Sparkle 按 CFBundleVersion 排序；不递增等于发了"旧版本"，客户端会拒绝更新。
+      - name: Verify build number increments
+        run: |
+          set +e
+          curl -fsSL "https://github.com/${GITHUB_REPOSITORY}/releases/latest/download/appcast.xml" -o /tmp/prev-appcast.xml 2>/dev/null
+          RC=$?
+          set -e
+          if [ "$RC" -ne 0 ]; then
+            echo "首个 Release，无历史 appcast，跳过递增校验"
+            exit 0
+          fi
+          PREV_BUILD="$(sed -n -e 's/.*<sparkle:version>\([0-9.]*\)<\/sparkle:version>.*/\1/p' \
+                               -e 's/.*sparkle:version="\([0-9.]*\)".*/\1/p' /tmp/prev-appcast.xml \
+                          | sort -V | tail -1)"
+          if [ -n "$PREV_BUILD" ]; then
+            # 允许 yyyyMMdd / yyyyMMdd.N：取排序后的最大值，必须严格大于上一版（相等也算失败）
+            if [ "$(printf '%s\n%s\n' "$PREV_BUILD" "$BUILD" | sort -V | tail -1)" = "$PREV_BUILD" ]; then
+              echo "CFBundleVersion($BUILD) 必须大于上一版($PREV_BUILD)：bump 后重打 tag"
+              exit 1
+            fi
+          fi
+
+      # 免费 CI 分发：显式使用 ad-hoc，不导入 Apple Development / Developer ID。
+      # Sparkle EdDSA 在后续独立签名；未经 Apple 公证的事实写进 Release 与 appcast。
+      - name: Build app (regression + ad-hoc package)
+        env:
+          DATUM_SIGN_IDENTITY: "-"
+        run: ./DatumApp/build_app.sh release --no-commit
+
+      - name: Verify ad-hoc signature
+        run: |
+          set -euo pipefail
+          APP="DatumApp/dist/Datum.app"
+          codesign --verify --deep --strict "$APP"
+          INFO="$(codesign -dv --verbose=4 "$APP" 2>&1)"
+          printf '%s\n' "$INFO" | grep -E '^(Identifier|Signature|TeamIdentifier)' || true
+          printf '%s\n' "$INFO" | grep -q '^Signature=adhoc' || {
+            echo "::error title=签名模式错误::免费 CI 分发必须使用 ad-hoc"; exit 1; }
+          DR="$(codesign -dr- "$APP" 2>&1 | tail -1)"
+          echo "$DR"
+          echo "$DR" | grep -q 'cdhash' || {
+            echo "::error title=签名校验失败::ad-hoc 包的 DR 应绑定 cdhash"; exit 1; }
+
+      - name: Package .dmg
+        run: |
+          ./DatumApp/Scripts/make-dmg.sh \
+            DatumApp/dist/Datum.app \
+            "DatumApp/dist/Datum-v${VERSION}-arm64.dmg"
+
+      # EdDSA 私钥只存在于 GitHub Secrets：泄露面仅限更新通道签名，与 Apple 证书无关。
+      - name: Sign dmg with Sparkle EdDSA key
+        env:
+          SPARKLE_PRIVATE_ED_KEY: ${{ secrets.SPARKLE_PRIVATE_ED_KEY }}
+        run: |
+          [ -n "$SPARKLE_PRIVATE_ED_KEY" ] || { echo "缺 secret: SPARKLE_PRIVATE_ED_KEY"; exit 1; }
+          curl -fsSL -o /tmp/sparkle.tar.xz "${SPARKLE_DIST}/${SPARKLE_VERSION}/Sparkle-${SPARKLE_VERSION}.tar.xz"
+          tar -xf /tmp/sparkle.tar.xz -C /tmp bin/sign_update
+          KEY_FILE="$(mktemp)"
+          trap 'rm -f "$KEY_FILE"' EXIT
+          printf '%s' "$SPARKLE_PRIVATE_ED_KEY" | tr -d '[:space:]' > "$KEY_FILE"
+          chmod 600 "$KEY_FILE"
+          /tmp/bin/sign_update "DatumApp/dist/Datum-v${VERSION}-arm64.dmg" \
+            -f "$KEY_FILE" > /tmp/sparkle-signature.txt
+          cat /tmp/sparkle-signature.txt
+
+      - name: Create GitHub Release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          ./DatumApp/Scripts/release-notes.sh "$VERSION" > /tmp/release-notes.md
+          gh release create "$GITHUB_REF_NAME" \
+            "DatumApp/dist/Datum-v${VERSION}-arm64.dmg" \
+            --title "Datum ${VERSION}（免费分发 · 未公证）" \
+            --notes-file /tmp/release-notes.md \
+            --latest
+
+      # appcast 的 SUFeedURL 指向 releases/latest/download/appcast.xml，
+      # 每次发版覆盖同 asset 名，客户端永远拿到最新一条目。
+      - name: Generate & upload appcast.xml
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          DMG_NAME="Datum-v${VERSION}-arm64.dmg"
+          DMG_PATH="DatumApp/dist/${DMG_NAME}"
+          DMG_SIZE="$(stat -f%z "$DMG_PATH")"
+          SIG="$(cat /tmp/sparkle-signature.txt)"
+          python3 ./DatumApp/Scripts/changelog-to-html.py "$VERSION" > /tmp/appcast-notes.html
+          python3 ./DatumApp/Scripts/make-appcast.py \
+            --version "$VERSION" --build "$BUILD" --repo "$GITHUB_REPOSITORY" \
+            --dmg-name "$DMG_NAME" --dmg-size "$DMG_SIZE" --signature "$SIG" \
+            --notes-html /tmp/appcast-notes.html --out /tmp/appcast.xml
+          gh release upload "$GITHUB_REF_NAME" /tmp/appcast.xml --clobber
+          echo "✅ 发布完成：Sparkle 客户端将于每日静默检查时发现 ${VERSION}"
