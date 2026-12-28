@@ -687,6 +687,7 @@ struct EtfView: View {
             Image(systemName: "magnifyingglass").font(AppFont.detailSmall).foregroundStyle(.tertiary)
             TextField("代码或名称", text: $search)
                 .textFieldStyle(.plain)
+                .focusEffectDisabled()          // 自定义胶囊外框：关掉系统焦点环/悬停框，避免闪一下
                 .font(AppFont.bodySmall)
                 .frame(width: 84)
         }

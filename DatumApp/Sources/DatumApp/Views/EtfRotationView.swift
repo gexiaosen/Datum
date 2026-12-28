@@ -387,6 +387,7 @@ struct EtfRotationView: View {
                     .fixedSize()
                 TextField("输入金额", text: $capitalText)
                     .textFieldStyle(.plain)
+                    .focusEffectDisabled()          // 聚焦态已有自绘 accent 描边，关掉系统焦点环/悬停框
                     .font(AppFont.monoSmall)
                     .multilineTextAlignment(.trailing)
                     .focused($capitalFocused)

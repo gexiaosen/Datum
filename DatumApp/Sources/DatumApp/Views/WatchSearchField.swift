@@ -93,6 +93,9 @@ struct WatchSearchField: View {
                 .font(.caption).foregroundStyle(.secondary)
             TextField("搜索代码或名称（A股 / 基金 / 港股 / 全球）", text: $query)
                 .textFieldStyle(.plain)
+                // 关掉系统给输入框的焦点环 / 悬停高亮：macOS 26 下鼠标移入会闪一下方框；
+                // 聚焦态已有光标与结果浮层，不需要这层系统框
+                .focusEffectDisabled()
                 .font(.callout)
                 .frame(width: fieldWidth)
                 .focused($focused)

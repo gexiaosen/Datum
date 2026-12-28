@@ -466,6 +466,7 @@ struct IndicatorScreenerView: View {
                     .font(AppFont.detail).foregroundStyle(.tertiary)
                 TextField("搜索指标或判据", text: $pickerQuery)
                     .textFieldStyle(.plain)
+                    .focusEffectDisabled()          // 面板内嵌输入框：关掉系统焦点环/悬停框
                     .font(AppFont.bodySmall)
             }
             .padding(.horizontal, 12).padding(.vertical, 9)

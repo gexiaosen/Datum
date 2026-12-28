@@ -138,6 +138,7 @@ struct IndustryConceptView: View {
                     .foregroundStyle(Tok.labelSecondary)
                 TextField("搜索板块 / 领涨股", text: $query)
                     .textFieldStyle(.plain)
+                    .focusEffectDisabled()          // 自定义底框：关掉系统焦点环/悬停框
                     .font(AppFont.detail)
             }
             .padding(.horizontal, 8).padding(.vertical, 5)

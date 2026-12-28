@@ -149,7 +149,7 @@ extension SettingsView {
     }
 
     private func previewText(prefs: MenuBarPrefs, rotation: MenuBarRotation) -> String {
-        guard prefs.enabled else { return "已关闭（仅显示应用图标）" }
+        guard prefs.enabled else { return "已关闭（仅显示铜钱图标）" }
         guard let item = rotation.currentItem else { return "暂无可展示的标的" }
         return rotation.text(for: item, fields: prefs.fields)
     }

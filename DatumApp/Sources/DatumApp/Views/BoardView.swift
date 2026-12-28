@@ -243,7 +243,9 @@ struct BoardView: View {
                     HStack(spacing: 5) {
                         Image(systemName: "magnifyingglass").font(.caption2).foregroundStyle(.tertiary)
                         TextField("搜索板块", text: $query)
-                            .textFieldStyle(.plain).font(.caption)
+                            .textFieldStyle(.plain)
+                            .focusEffectDisabled()      // 自定义底框：关掉系统焦点环/悬停框
+                            .font(.caption)
                     }
                     .padding(.horizontal, 7).padding(.vertical, 3)
                     .background(Tok.chip, in: RoundedRectangle(cornerRadius: 5))

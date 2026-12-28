@@ -634,6 +634,7 @@ struct LongHuBangSheet: View {
                         .foregroundStyle(Tok.labelSecondary)
                     TextField("输入营业部名称，如 拉萨 / 东方财富", text: $branchQuery)
                         .textFieldStyle(.plain)
+                        .focusEffectDisabled()      // 自定义底框：关掉系统焦点环/悬停框
                         .font(AppFont.detail)
                         .onSubmit { runBranchSearch(keyword: branchQuery) }
                 }

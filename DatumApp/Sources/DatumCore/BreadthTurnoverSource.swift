@@ -5,6 +5,8 @@ import Foundation
 /// ## 口径
 /// · 沪市 = 上证指数 `1.000001`，深市 = 深证成指 `0.399001`；两条指数逐分钟累计成交额相加，
 ///   即沪深两市累计成交额曲线（与 `MarketBreadthSource` 的指数快照口径同源）；
+/// · 两条分时独立请求、更新不同步：某侧缺某分钟时沿用该侧上一分钟的累计额（前值填充），
+///   不按 0 相加 —— 否则末分钟只剩单侧额，曲线会垂直跳水（见 `merge` 注释）；
 /// · 数据源复用 `IndexIntradaySource`（东财 `trends2` `ndays=5`，逐分钟增量已累加成累计值），
 ///   一次请求同时拿到今天与前一交易日的曲线做对比；
 /// · 只展示、不落库、不参与评分 / 不进大盘灯。
@@ -219,13 +221,29 @@ public enum BreadthTurnoverSource {
         return out
     }
 
-    /// 按时刻对齐合并上证 + 深证成指两条曲线；缺该时刻深证点时只取上证额（不折 0 补点）。
+    /// 按时刻对齐合并上证 + 深证成指两条曲线：**并集时刻 + 缺失侧前值填充**。
+    ///
+    /// 为什么不能缺的那侧按 0 相加（2026-12-28 实盘踩到）：
+    /// · 两条 `trends2` 是独立请求、更新不同步（实测两源服务器时间可差 20 多秒），盘中换分钟
+    ///   的瞬间经常一侧已多出最新一分钟、另一侧还停在上一分钟；
+    /// · 累计成交额单调不减，缺的那一侧语义上只是"这一分钟还没更新"——沿用其上一分钟的累计额
+    ///   即可；若按 0 相加，末点只剩单侧额（例：上证 0.514 万亿 + 0），曲线尾段垂直跳水，
+    ///   `day.amount`（末点）也被带歪，跟着算错的还有「预计全天」「较昨日同期」；
+    /// · 某一侧在该时刻之前一个点都没有 → 缺价无从补齐，跳过该时刻（不拿单侧额冒充两市合计）。
     static func merge(sh: IndexIntradayDay, sz: IndexIntradayDay) -> BreadthTurnoverDay {
+        let shByTime = Dictionary(uniqueKeysWithValues: sh.points.map { ($0.time, $0.amount) })
         let szByTime = Dictionary(uniqueKeysWithValues: sz.points.map { ($0.time, $0.amount) })
+        var times = Set(shByTime.keys)
+        times.formUnion(szByTime.keys)
+        var shLast: Double?
+        var szLast: Double?
         var points: [BreadthTurnoverPoint] = []
-        for p in sh.points {
-            let amount = p.amount + (szByTime[p.time] ?? 0)
-            points.append(BreadthTurnoverPoint(time: p.time, amount: amount))
+        points.reserveCapacity(times.count)
+        for time in times.sorted() {
+            if let amount = shByTime[time] { shLast = amount }
+            if let amount = szByTime[time] { szLast = amount }
+            guard let shAmount = shLast, let szAmount = szLast else { continue }
+            points.append(BreadthTurnoverPoint(time: time, amount: shAmount + szAmount))
         }
         return BreadthTurnoverDay(date: sh.date, points: points)
     }

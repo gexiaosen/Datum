@@ -85,7 +85,7 @@ public enum IndexIntradaySource {
         req.setValue("Mozilla/5.0", forHTTPHeaderField: "User-Agent")
         req.setValue(DataSourceEndpoints.eastmoneyReferer, forHTTPHeaderField: "Referer")
         do {
-            let data = try await HTTPFetch.get(req)
+            let data = try await HTTPFetch.get(req, directFallback: true)
             await DataSources.throttleAfterNetworkAsync()
             guard let days = parse(data), !days.isEmpty else {
                 DataSources.recordFetchFailure(DataSourceEndpoints.eastmoneyMinute,

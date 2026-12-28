@@ -25,6 +25,37 @@ final class MenuBarController: NSObject, NSMenuDelegate {
     /// 固定宽度附加的左右留白（pt）
     private let horizontalPadding: CGFloat = 14
 
+    /// 菜单栏铜钱图标：18 pt 画布，直径 15 pt；沿用双郭结构（外郭环沟 + 内郭方框沟 + 方孔），
+    /// 18 pt 下按光学尺寸把沟槽放大到约 0.85–0.95 pt，避免 Retina 下外圈消失。
+    /// 模板图像随菜单栏明暗自动反色。
+    private lazy var coinIcon: NSImage = {
+        let side: CGFloat = 18
+        let c = side / 2
+        func circle(_ r: CGFloat) -> NSBezierPath {
+            NSBezierPath(ovalIn: NSRect(x: c - r, y: c - r, width: r * 2, height: r * 2))
+        }
+        func roundedSquare(_ half: CGFloat, _ radius: CGFloat) -> NSBezierPath {
+            NSBezierPath(roundedRect: NSRect(x: c - half, y: c - half,
+                                             width: half * 2, height: half * 2),
+                         xRadius: radius, yRadius: radius)
+        }
+        let image = NSImage(size: NSSize(width: side, height: side), flipped: false) { _ in
+            let coin = circle(7.5)
+            coin.append(circle(6.65))             // 外郭沟外沿
+            coin.append(circle(5.70))             // 外郭沟内沿
+            coin.append(roundedSquare(3.40, 0.58)) // 内郭方框外沿
+            coin.append(roundedSquare(2.55, 0.20)) // 内郭方框内沿
+            coin.append(roundedSquare(1.90, 0.30)) // 方孔
+            coin.windingRule = .evenOdd
+            NSColor.black.setFill()
+            coin.fill()
+            return true
+        }
+        image.isTemplate = true
+        image.accessibilityDescription = "Datum 铜钱"
+        return image
+    }()
+
     private override init() { super.init() }
 
     /// 安装状态项（App 启动调用一次，幂等）。
@@ -85,10 +116,7 @@ final class MenuBarController: NSObject, NSMenuDelegate {
             item.length = NSStatusItem.squareLength
             button.title = ""
             button.imagePosition = .imageOnly
-            let image = NSImage(systemSymbolName: "chart.line.uptrend.xyaxis",
-                                accessibilityDescription: "Datum")
-            image?.isTemplate = true
-            button.image = image
+            button.image = coinIcon
         }
     }
 

@@ -36,6 +36,7 @@ struct WatchNoteSheet: View {
                 .lineLimit(3...5)
                 .font(.callout)
                 .textFieldStyle(.plain)
+                .focusEffectDisabled()              // 自定义备注底框：关掉系统焦点环/悬停框
                 .focused($editorFocused)
                 .padding(8)
                 .background(Tok.sunken, in: RoundedRectangle(cornerRadius: Radius.tile, style: .continuous))

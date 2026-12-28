@@ -19,15 +19,53 @@ final class BreadthTurnoverTests: XCTestCase {
         XCTAssertEqual(merged.points[1].amount, 700, accuracy: 1e-9)
     }
 
-    /// 深证缺某个时刻的点：不折 0 补点，只取上证额。
-    func testMergeSkipsMissingSidePoint() {
+    /// 深证还没更新到最新一分钟（上证已多出一分钟）：沿用深证上一分钟的累计额，不按 0 相加。
+    func testMergeForwardFillsLaggingSidePoint() {
+        let sh = indexDay("2026-12-23", [("09:30", 100), ("10:30", 300), ("10:31", 350)])
+        let sz = indexDay("2026-12-23", [("09:30", 200), ("10:30", 400)])
+        let merged = BreadthTurnoverSource.merge(sh: sh, sz: sz)
+
+        XCTAssertEqual(merged.points.map(\.time), ["09:30", "10:30", "10:31"])
+        XCTAssertEqual(merged.points[0].amount, 300, accuracy: 1e-9)
+        XCTAssertEqual(merged.points[1].amount, 700, accuracy: 1e-9)
+        // 深证 10:31 未到 → 沿用 10:30 的 400：350 + 400 = 750（不是 350 + 0）
+        XCTAssertEqual(merged.points[2].amount, 750, accuracy: 1e-9)
+    }
+
+    /// 对称情况：深证先多出最新一分钟，上证沿用上一分钟累计额。
+    func testMergeForwardFillsWhenShanghaiLags() {
+        let sh = indexDay("2026-12-23", [("09:30", 100), ("10:30", 300)])
+        let sz = indexDay("2026-12-23", [("09:30", 200), ("10:30", 400), ("10:31", 420)])
+        let merged = BreadthTurnoverSource.merge(sh: sh, sz: sz)
+
+        XCTAssertEqual(merged.points.map(\.time), ["09:30", "10:30", "10:31"])
+        XCTAssertEqual(merged.points[2].amount, 720, accuracy: 1e-9)
+    }
+
+    /// 一侧在该时刻之前一个点都没有（缺价无从补齐）→ 跳过该时刻，不拿单侧额冒充两市合计。
+    func testMergeSkipsLeadingTimeMissingOneSide() {
         let sh = indexDay("2026-12-23", [("09:30", 100), ("10:30", 300)])
         let sz = indexDay("2026-12-23", [("10:30", 400)])
         let merged = BreadthTurnoverSource.merge(sh: sh, sz: sz)
 
-        XCTAssertEqual(merged.points.map(\.time), ["09:30", "10:30"])
-        XCTAssertEqual(merged.points[0].amount, 100, accuracy: 1e-9)
-        XCTAssertEqual(merged.points[1].amount, 700, accuracy: 1e-9)
+        XCTAssertEqual(merged.points.map(\.time), ["10:30"])
+        XCTAssertEqual(merged.points[0].amount, 700, accuracy: 1e-9)
+    }
+
+    /// 回归（2026-12-28 实盘截图）：上证已更新到 14:59、深证成指只到 14:58，
+    /// 合并后末点仍是两市合计（不是只剩上证 0.514 万亿），曲线全程不回落。
+    func testMergeDoesNotDropWhenOneSideLagsAtClose() {
+        let sh = indexDay("2026-12-28", [("14:57", 5139.91), ("14:58", 5141.55), ("14:59", 5141.55)])
+        let sz = indexDay("2026-12-28", [("14:57", 6078.28), ("14:58", 6079.69)])
+        let merged = BreadthTurnoverSource.merge(sh: sh, sz: sz)
+
+        XCTAssertEqual(merged.points.map(\.time), ["14:57", "14:58", "14:59"])
+        let amounts = merged.points.map(\.amount)
+        XCTAssertEqual(amounts[0], 11218.19, accuracy: 0.01)
+        XCTAssertEqual(amounts[1], 11221.24, accuracy: 0.01)
+        XCTAssertEqual(amounts[2], 11221.24, accuracy: 0.01, "14:59 深证沿用 14:58 累计额")
+        XCTAssertTrue(zip(amounts, amounts.dropFirst()).allSatisfy { $0 <= $1 }, "累计曲线不得回落")
+        XCTAssertEqual(merged.amount ?? 0, 11221.24, accuracy: 0.01)
     }
 
     // MARK: - 预计全天额 · 昨日同期占比

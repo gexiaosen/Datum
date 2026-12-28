@@ -64,8 +64,42 @@ public enum HTTPFetch {
     ///
     /// ⚠ 3xx 不用特判：`URLSession` 默认跟随重定向，这里拿到的是**最终**响应。
     ///   若某天真需要"不跟随"，那要改 `URLSessionConfiguration`，不是改这里。
-    public static func get(_ request: URLRequest) async throws -> Data {
-        let (data, response) = try await activeSession.data(for: request)
+    ///
+    /// `directFallback: true`：先用系统通道（含系统代理/共享连接池）；若遇连接被掐断
+    /// （`-1005 networkConnectionLost` 等），再用**禁用代理的全新 ephemeral session** 直连重试。
+    /// 2026-12-28 实盘复现：系统代理下 `push2his.eastmoney.com/trends2` 共享 session 持续 -1005，
+    /// 而禁用代理直连可用（偶发一次失败，换新连接即可恢复）—— 最多换 4 次新连接兜底；
+    /// 测试注入 `sessionOverride` 时不触发。
+    public static func get(_ request: URLRequest, directFallback: Bool = false) async throws -> Data {
+        do {
+            return try await getOnce(request, session: activeSession)
+        } catch let error as URLError
+            where directFallback && sessionOverride == nil && directFallbackCodes.contains(error.code) {
+            var lastError = error
+            for attempt in 0..<4 {
+                if attempt > 0 {
+                    try? await Task.sleep(nanoseconds: UInt64(120_000_000 * attempt))
+                }
+                let cfg = URLSessionConfiguration.ephemeral
+                cfg.connectionProxyDictionary = ["HTTPEnable": 0, "HTTPSEnable": 0, "SOCKSEnable": 0]
+                let session = URLSession(configuration: cfg)
+                do {
+                    defer { session.finishTasksAndInvalidate() }
+                    return try await getOnce(request, session: session)
+                } catch let retryError as URLError where directFallbackCodes.contains(retryError.code) {
+                    lastError = retryError
+                }
+            }
+            throw lastError
+        }
+    }
+
+    private static let directFallbackCodes: Set<URLError.Code> = [
+        .networkConnectionLost, .timedOut, .cannotConnectToHost, .cannotFindHost,
+    ]
+
+    private static func getOnce(_ request: URLRequest, session: URLSession) async throws -> Data {
+        let (data, response) = try await session.data(for: request)
         guard let http = response as? HTTPURLResponse else {
             throw Failure(message: "响应不是 HTTPURLResponse（拿不到状态码）")
         }

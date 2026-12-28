@@ -1,10 +1,9 @@
 #!/bin/bash
 # 重建 App 图标全套产物：DatumApp/Resources/AppIcon.icns + AppIcon.png
 #
-# 为什么要有这个脚本（2026-10-22，老板判定）：现版图标源文件只有 256×256，
-#   icns 里那枚 1024 是**拉大的**（与 256 归一化后平均只差 0.68/255，三个尺寸
-#   边缘强度 3.05/3.25/3.19 基本持平）⇒ Retina Dock 上必然发肉。
-#   样式保持原样，几何由 `gen_app_icon.swift` 里那批**实测常量**矢量重绘。
+# 图形为 v3「方孔盘 · 双郭」：朱砂圆角方 + 纸白双郭，母版与
+# docs/brand/assets/svg/datum-tile.svg 一致；几何与投影由 gen_app_icon.swift
+# 按矢量直出，各尺寸不再从位图放大。
 #
 # 用法: bash DatumApp/Tools/gen_app_icon.sh [输出目录，默认 Resources]
 #   ⚠ 会覆盖 AppIcon.icns / AppIcon.png。两者都在 git 里，改坏了 `git checkout --` 可回。

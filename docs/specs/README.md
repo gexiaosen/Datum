@@ -34,7 +34,7 @@
 
 - **单窗口策略**：关闭主窗口等于最小化，不销毁；菜单栏常驻和调度不能因为关窗而停。
 - **信息密度优先**：表格、分组和参数编辑都以一屏内可扫读为目标，不追求移动端式留白。
-- **品牌资产以当前 AppIcon 与 `docs/assets/social-preview.png` 为准**：项目定名 **Datum / 定盘**（英文 Datum、中文定盘），品牌与设计资产统一使用该名称；`docs/design/` 保留侧栏图标定稿与进行中的 App Icon 候选稿。
+- **品牌资产以当前 AppIcon 与 `docs/assets/social-preview.png` 为准**：项目定名 **Datum / 定盘**（英文 Datum、中文定盘），品牌与设计资产统一使用该名称；v3 双郭 Logo 母版与规范板在 `docs/brand/`，`docs/design/` 保留侧栏图标定稿与历史 App Icon 候选稿。
 
 ## 功能吸收（爱盯盘）
 
