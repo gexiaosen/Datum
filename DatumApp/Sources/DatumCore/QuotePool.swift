@@ -3,8 +3,16 @@ import Foundation
 /// 行情接口池 —— **运行时选源**。
 ///
 /// ## 解决的问题
-/// 2026-10-30 实测：东财 `push2`/`push2delay` 对同一出口间歇性空回包，`push2delay2` 稳定；
-/// 三家源的"谁最快最稳"会随出口、时段、源侧限流变化 —— 写死任何一家都会在它挂时整页没价。
+/// 2026-10-30 实测：东财 `push2`/`push2delay` 对同一出口间歇性空回包；
+/// 2026-12-29 复测：`push2delay2` 的 A 股快照滞后约 15 分钟（不能再进实时行情池），
+/// 实时主机改走 `eastmoneyRealtimeHosts` 多主机降级链。三家源的"谁最快最稳"会随出口、
+/// 时段、源侧限流变化 —— 写死任何一家都会在它挂时整页没价。
+///
+/// ## 延时源拦截（2026-12-29 实盘事故）
+/// 批量行情曾粘在东财 `push2delay2` 上：外层看板/持仓读 `Store.liveQuotes` 拿到 15 分钟前的旧价，
+/// 点进详情却走 `single`（硬偏好涨跌停价 → 腾讯）看到实时价，出现"外面还是红的、里面已跌很多"。
+/// 除把延时主机从源头剔除，这里再兜底：A 股盘中若某源返回的快照**过半时间戳滞后 ≥ 300s**，
+/// 先试下一源；只有所有源都滞后时才退回第一份旧价（总比整页空着好）。
 ///
 /// ## 选路规则（顺序即优先级）
 /// 1. **硬过滤**：不满足市场能力（A股/港股/指数）的源直接出局；
@@ -71,7 +79,8 @@ public actor QuotePool {
 
     public func quotes(_ symbols: [String],
                        requiring hard: QuoteCapabilities = [],
-                       preferring soft: QuoteCapabilities = []) async -> Outcome {
+                       preferring soft: QuoteCapabilities = [],
+                       now: Date = Date()) async -> Outcome {
         guard !symbols.isEmpty else { return Outcome(quotes: [:], provider: nil, failures: [:]) }
         let need = QuoteSymbol.capabilities(for: symbols).union(hard)
         let candidates = providers.filter { $0.capabilities.isSuperset(of: need) }
@@ -82,7 +91,6 @@ public actor QuotePool {
                            failures: ["*": "没有源满足能力 \(need.labels)"])
         }
 
-        let now = Date()
         // 粘性记忆按「市场能力 + 软偏好」分开记：同一个市场组合，自选批量要估值字段、
         // 指数刷新不要，不能互相污染（否则一边把源粘到新浪，另一边也跟着缺字段）。
         let key = "\(need.rawValue)-\(soft.rawValue)"
@@ -90,6 +98,7 @@ public actor QuotePool {
         let allCooling = ordered.allSatisfy { health[$0.id]?.isCoolingDown(now) ?? false }
 
         var failures: [String: String] = [:]
+        var staleFallback: (provider: String, quotes: [String: StockQuote])?
         for p in ordered {
             if !allCooling, health[p.id]?.isCoolingDown(now) == true {
                 failures[p.id] = "冷却中"
@@ -100,7 +109,20 @@ public actor QuotePool {
                 let q = try await p.fetchQuotes(symbols)
                 guard !q.isEmpty else { throw QuoteProviderError.empty }
                 let latency = Date().timeIntervalSince(started)
-                health[p.id]?.recordSuccess(latency: latency, lag: medianLag(q), now: Date())
+                // 批量/指数请求：《≥2 只》才启用延时拦截 —— 单只详情可能是停牌股（快照天然很旧），
+                // 逐源重试既浪费请求又会把旧价判成"源故障"。
+                if symbols.count >= 2, isStaleForTrading(q, now: now) {
+                    let lag = medianLag(q, now: now)
+                    health[p.id]?.recordSuccess(latency: latency, lag: lag, now: now)
+                    failures[p.id] = "行情滞后 \(Int(lag ?? 0))s（延时快照）"
+                    DataSources.logDataSource(
+                        "quote_pool", "stale_skipped",
+                        "\(p.id) \(symbols.count) 只：中位滞后 \(Int(lag ?? 0))s，"
+                        + "疑似延时源，继续尝试下一源")
+                    if staleFallback == nil { staleFallback = (p.id, q) }
+                    continue
+                }
+                health[p.id]?.recordSuccess(latency: latency, lag: medianLag(q), now: now)
                 recordHeartbeatIfNeeded(providerID: p.id, count: symbols.count, latency: latency)
                 let previous = preferred[key]
                 preferred[key] = p.id
@@ -122,11 +144,41 @@ public actor QuotePool {
             }
         }
 
+        // 全部源都滞后：退回第一份旧价（比空着好），但不写入 preferred —— 下一轮仍优先试新鲜源。
+        if let fallback = staleFallback {
+            DataSources.logDataSource("quote_pool", "all_stale",
+                                      "\(symbols.count) 只：全部源行情滞后，退回 \(fallback.provider) 旧快照")
+            return Outcome(quotes: fallback.quotes, provider: fallback.provider, failures: failures)
+        }
         preferred[key] = nil
         DataSources.logDataSource("quote_pool", "all_failed",
                                   "\(symbols.count) 只全部源失败："
                                   + failures.map { "\($0.key)=\($0.value)" }.joined(separator: "；"))
         return Outcome(quotes: [:], provider: nil, failures: failures)
+    }
+
+    /// 盘中「延时快照」判定：交易时段内，若一批行情里**过半**（严格多数）带时间戳的快照
+    /// 落后当前时刻 ≥ `staleLagThreshold`，判为延时源。
+    ///
+    /// · 用严格多数而不是 `medianLag`：2 只票里 1 只停牌 + 1 只正常 → 1/2 不算滞后，
+    ///   不会把含停牌股的正常批量误杀；
+    /// · 只在 A 股交易时段生效：午休/收盘后/周末快照本来就停在上一刻，不算滞后；
+    /// · 无时间戳的源无从判断 → 放行。
+    static let staleLagThreshold: TimeInterval = 300
+
+    func isStaleForTrading(_ quotes: [String: StockQuote], now: Date = Date(),
+                           isTradingDay: Bool? = nil) -> Bool {
+        let tradingDay = isTradingDay ?? (!ChinaTime.isWeekend(now)
+            && (TradingCalendarSource.cachedIsTradingDay(now) ?? true))
+        guard tradingDay,
+              AlertWindow.inSession(minuteOfDay: ChinaTime.minutesOfDay(now)) else { return false }
+        let lags = quotes.values.compactMap { q -> TimeInterval? in
+            guard let t = q.quoteTime else { return nil }
+            return max(0, now.timeIntervalSince(t))
+        }
+        guard !lags.isEmpty else { return false }
+        let stale = lags.filter { $0 >= Self.staleLagThreshold }.count
+        return stale * 2 > lags.count
     }
 
     /// 按健康分排序 + 粘性。`internal` 供单测直接调用。

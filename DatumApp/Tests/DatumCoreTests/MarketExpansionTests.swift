@@ -48,7 +48,7 @@ final class MarketExpansionTests: XCTestCase {
 
     func testFundFlowURLUsesStableHostAndScope() {
         let stock = FundFlowRankSource.url(scope: .stock, ascending: false)
-        XCTAssertTrue(stock.hasPrefix(DataSourceEndpoints.eastmoneyPush2Delay2 + "/api/qt/clist/get?"))
+        XCTAssertTrue(stock.hasPrefix(DataSourceEndpoints.eastmoneyPush2 + "/api/qt/clist/get?"))
         XCTAssertTrue(stock.contains("fid=f62"))
         XCTAssertTrue(stock.contains("po=1"))
         XCTAssertTrue(stock.contains("pz=100"))
@@ -63,7 +63,7 @@ final class MarketExpansionTests: XCTestCase {
 
     func testBoardConceptURLAndConstants() {
         let url = BoardConceptSource.url(page: 3)
-        XCTAssertTrue(url.hasPrefix(DataSourceEndpoints.eastmoneyPush2Delay2 + "/api/qt/clist/get?"))
+        XCTAssertTrue(url.hasPrefix(DataSourceEndpoints.eastmoneyPush2 + "/api/qt/clist/get?"))
         XCTAssertTrue(url.contains("pn=3"))
         XCTAssertTrue(url.contains("pz=100"))
         XCTAssertTrue(url.contains("fid=f12"))
@@ -74,8 +74,8 @@ final class MarketExpansionTests: XCTestCase {
     }
 
     func testBoardHeatSourceUsesStableHost() {
-        XCTAssertTrue(BoardHeatSource.url(page: 1).hasPrefix(DataSourceEndpoints.eastmoneyPush2Delay2))
-        XCTAssertTrue(MarketBreadthSource.quotesURL.hasPrefix(DataSourceEndpoints.eastmoneyPush2Delay2))
+        XCTAssertTrue(BoardHeatSource.url(page: 1).hasPrefix(DataSourceEndpoints.eastmoneyPush2))
+        XCTAssertTrue(MarketBreadthSource.quotesURL.hasPrefix(DataSourceEndpoints.eastmoneyPush2))
     }
 
     // MARK: - 指数行情目录

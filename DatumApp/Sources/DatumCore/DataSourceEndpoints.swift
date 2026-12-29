@@ -77,10 +77,13 @@ enum DataSourceEndpoints {
     /// 换值只改这里。
     static let eastmoneyUT = "7eea3edcaed734bea9cbfc24409ed989"
 
-    /// 东财**延时行情**子域（实为同一套实时快照接口）。
-    /// ⚠ 2026-10-30 实测：`push2` 与 `push2delay` 对本机出口**间歇性空回包**（curl 52），
-    ///   而同族的 `push2delay2` 稳定 200（27ms）—— 所以行情池把它排在第一位。
+    /// 东财行情子域之一（实测为实时快照）。
+    /// ⚠ 2026-10-30 曾测 `push2` / `push2delay` 对本机出口间歇性空回包（curl 52）；
+    ///   2026-12-29 盘中复测：`push2`、`push2delay` 与编号主机都是实时，但会轮流瞬断 ⇒ 走多主机降级链。
     static let eastmoneyPush2Delay = "https://push2delay.eastmoney.com"
+    /// ⚠ **A 股 15 分钟延时行情**（仅用于明确接受延时的全球行情 / 静态清单，禁止用于 A 股实时价）。
+    ///   2026-12-29 09:58 实测：`push2delay2` 返回的 `f124` 停在 09:43（恒瑞医药 43.26 vs 实时 42.98），
+    ///   指数快照同样滞后 15 分钟。此前注释「同一套实时快照」是收盘后比对得出的误判。
     static let eastmoneyPush2Delay2 = "https://push2delay2.eastmoney.com"
     /// 东财编号行情主机（兜底链；同一份数据、同一套字段）
     static let eastmoneyPush2Numbered = [
@@ -89,6 +92,10 @@ enum DataSourceEndpoints {
         "https://21.push2.eastmoney.com",
         "https://28.push2.eastmoney.com",
     ]
+    /// A 股 / 指数 / 板块等**实时**行情主机降级链：**绝不含 `push2delay2`**。
+    static let eastmoneyRealtimeHosts: [String] =
+        [eastmoneyPush2, eastmoneyPush2Delay]
+        + eastmoneyPush2Numbered
 
     // MARK: - 新浪（行情池第二源）
 

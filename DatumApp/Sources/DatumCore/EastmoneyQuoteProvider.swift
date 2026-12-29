@@ -2,10 +2,10 @@ import Foundation
 
 /// 东财行情源（`push2` 家族）。
 ///
-/// ## 为什么主用 `push2delay2`
-/// 2026-10-30 实测：`push2` / `push2delay` 对本机出口**间歇性空回包**（curl 52），
-/// 而 `push2delay2` 稳定 200（27ms、100 只 32ms）。"delay" 只是子域名，
-/// 数据与 `push2` 是同一套实时快照（逐字段比对过 600519/000001/00700）。
+/// ## ⚠ 为什么不用 `push2delay2`
+/// 2026-12-29 盘中实测：`push2delay2` 的 A 股 / 指数快照（`f124`）**固定落后约 15 分钟**
+/// （09:58 仍返回 09:43 的恒瑞医药 43.26，实时已是 42.98）—— 它只能用于明确接受延时的全球行情。
+/// A 股实时行情统一走 `eastmoneyRealtimeHosts`（`push2` / `push2delay` / 编号主机降级链）。
 ///
 /// ## 能力边界（**必须如实声明**）
 /// - 有：价格/涨跌/量额/换手/量比/PE/PB/总市值/流通市值
@@ -27,12 +27,8 @@ public struct EastmoneyQuoteProvider: QuoteProvider {
     /// 单批只数：实测 100 只 32ms；留 100 是为了单次 URL 长度可控
     public static let batchLimit = 100
 
-    /// host 降级链：**首选实测最稳的 delay2**，其余同族兜底
-    public static let hosts: [String] = [
-        DataSourceEndpoints.eastmoneyPush2Delay2,
-        DataSourceEndpoints.eastmoneyPush2,
-        DataSourceEndpoints.eastmoneyPush2Delay,
-    ] + DataSourceEndpoints.eastmoneyPush2Numbered
+    /// host 降级链：全是实时主机，**不含 `push2delay2`**（A 股 15 分钟延时）。
+    public static let hosts: [String] = DataSourceEndpoints.eastmoneyRealtimeHosts
 
     static let fields = "f2,f3,f4,f5,f6,f8,f9,f10,f12,f13,f14,f15,f16,f17,f18,f20,f21,f23,f124"
 

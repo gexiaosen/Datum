@@ -58,7 +58,7 @@ public struct FundFlowRankRow: Equatable, Sendable, Identifiable {
 /// 资金流向排行（东财 push2 clist，按主力净流入 `f62` 排序，前 100 名）。
 public enum FundFlowRankSource {
 
-    static let host = DataSourceEndpoints.eastmoneyPush2Delay2
+    static let host = DataSourceEndpoints.eastmoneyPush2
     static let referer = DataSourceEndpoints.eastmoneyReferer
     static let fields = "f12,f14,f2,f3,f62,f184,f66,f69,f72,f75,f78,f81,f84,f87"
     static let pageSize = 100
@@ -71,8 +71,8 @@ public enum FundFlowRankSource {
 
     public static func fetch(scope: FundFlowRankScope, ascending: Bool = false) -> [FundFlowRankRow]? {
         DataSourceRegistry.timed(.marketFundFlowRank) {
-            guard let text = DataSources.httpGet(url(scope: scope, ascending: ascending),
-                                                 referer: referer) else { return nil }
+            guard let text = DataSources.httpGetWithHostFallback(
+                url(scope: scope, ascending: ascending), referer: referer) else { return nil }
             DataSources.throttleAfterNetwork()
             guard let rows = parse(text), !rows.isEmpty else { return nil }
             return rows

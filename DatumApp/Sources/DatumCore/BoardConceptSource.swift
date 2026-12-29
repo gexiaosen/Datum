@@ -6,7 +6,7 @@ import Foundation
 /// 概念板块约 570+ 个，按 `fid=f12` 稳定分页（每页 100，最多 12 页）并走全局限速。
 public enum BoardConceptSource {
 
-    static let host = DataSourceEndpoints.eastmoneyPush2Delay2
+    static let host = DataSourceEndpoints.eastmoneyPush2
     static let referer = DataSourceEndpoints.eastmoneyReferer
     static let fs = "m:90+t:3"
     static let fields = "f12,f14,f2,f3,f6,f8,f20,f62,f104,f105,f106,f128,f140,f141"
@@ -26,7 +26,7 @@ public enum BoardConceptSource {
     static func fetchPage(_ page: Int, expected: Int, collected: Int)
         -> (rows: [BoardHeatPoint], total: Int)? {
         for attempt in 0..<pageAttempts {
-            if let text = DataSources.httpGet(url(page: page), referer: referer) {
+            if let text = DataSources.httpGetWithHostFallback(url(page: page), referer: referer) {
                 let r = BoardHeatSource.parse(text, date: DataSources.runDate())
                 let suspiciousEmpty = r.rows.isEmpty && expected > 0 && collected < expected
                 if !suspiciousEmpty { return r }

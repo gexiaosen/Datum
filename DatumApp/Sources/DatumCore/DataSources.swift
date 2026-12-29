@@ -458,6 +458,9 @@ public enum DataSources {
             DataSourceEndpoints.eastmoneyPush2His,
             DataSourceEndpoints.eastmoneyPush2Ex,    // 实测 push2ex 也有 kline 路径
         ],
+        // A 股实时行情（指数快照 / 板块 / 资金流排行）：东财各实时主机轮流瞬断，逐个降级；
+        // ⚠ 不含 push2delay2（A 股 15 分钟延时）。
+        DataSourceEndpoints.eastmoneyPush2: DataSourceEndpoints.eastmoneyRealtimeHosts,
     ]
 
     /// 把 URL 里的 host 换成候选表里的那一个。**只换前缀、不动路径与查询串** ——

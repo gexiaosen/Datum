@@ -100,7 +100,7 @@ struct MarketBreadthQuotePair: Equatable {
 /// 池计数失败 → 三个家数记 `nil`（界面显示「—」而不是 0）。
 public enum MarketBreadthSource {
 
-    static let host = DataSourceEndpoints.eastmoneyPush2Delay2
+    static let host = DataSourceEndpoints.eastmoneyPush2
     static let poolHost = DataSourceEndpoints.eastmoneyPush2Ex
     static let referer = DataSourceEndpoints.eastmoneyReferer
     static let ut = DataSourceEndpoints.eastmoneyUT
@@ -125,7 +125,7 @@ public enum MarketBreadthSource {
             DataSources.logDataSource("breadth", "bad_date", "非法交易日：\(date)")
             return nil
         }
-        guard let text = DataSources.httpGet(quotesURL, referer: referer) else {
+        guard let text = DataSources.httpGetWithHostFallback(quotesURL, referer: referer) else {
             DataSources.logDataSource("breadth", "http_failed", "\(date) 指数快照取数失败")
             return nil
         }

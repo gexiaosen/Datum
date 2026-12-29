@@ -19,11 +19,15 @@ final class QuotePoolTests: XCTestCase {
         private let lock = NSLock()
         private var calls = 0
         private var failing: Bool
+        /// 非 nil 时，返回行情的时间戳固定在该时刻（用于离线测延时快照拦截，不依赖真实时钟）
+        private let quoteAt: Date?
 
-        init(id: String, capabilities: QuoteCapabilities = [.aShare], failing: Bool = false) {
+        init(id: String, capabilities: QuoteCapabilities = [.aShare], failing: Bool = false,
+             quoteAt: Date? = nil) {
             self.id = id
             self.capabilities = capabilities
             self.failing = failing
+            self.quoteAt = quoteAt
         }
 
         var callCount: Int { lock.withLock { calls } }
@@ -36,10 +40,11 @@ final class QuotePoolTests: XCTestCase {
                 return failing
             }
             if shouldFail { throw QuoteProviderError.empty }
-            return Dictionary(uniqueKeysWithValues: symbols.map { ($0, Self.sample($0)) })
+            let at = quoteAt ?? Date()
+            return Dictionary(uniqueKeysWithValues: symbols.map { ($0, Self.sample($0, at: at)) })
         }
 
-        static func sample(_ full: String, lag: TimeInterval = 0) -> StockQuote {
+        static func sample(_ full: String, lag: TimeInterval = 0, at base: Date = Date()) -> StockQuote {
             StockQuote(market: QuoteSymbol.market(full),
                        code: StockQuotes.digits(full), name: "测试",
                        currentPrice: 10, previousClose: 9.9, openPrice: 9.95,
@@ -48,7 +53,7 @@ final class QuotePoolTests: XCTestCase {
                        turnoverRate: nil, peRatio: nil, marketCap: nil,
                        circulationMarketCap: nil, amplitude: nil, volumeRatio: nil,
                        pbRatio: nil, limitUp: nil, limitDown: nil,
-                       quoteTime: Date().addingTimeInterval(-lag))
+                       quoteTime: base.addingTimeInterval(-lag))
         }
     }
 
@@ -256,5 +261,71 @@ final class QuotePoolTests: XCTestCase {
         XCTAssertLessThan(stale.score(now: mondayMorning, isTradingDay: true),
                           noTimestamp.score(now: mondayMorning, isTradingDay: true),
                           "交易日盘中时段应正常惩罚过期快照")
+    }
+
+    // MARK: - 延时快照拦截（2026-12-29 实盘事故）
+
+    /// 2026-12-29：东财 `push2delay2` 的 A 股快照滞后约 15 分钟，却因"响应快"被批量行情粘住；
+    /// 详情走腾讯实时价 → 外层看板旧价红、点进去已跌绿。实时主机链必须剔除它。
+    func testEastmoneyRealtimeHostsExcludeDelayedEndpoint() {
+        XCTAssertFalse(EastmoneyQuoteProvider.hosts.contains(DataSourceEndpoints.eastmoneyPush2Delay2),
+                       "A 股实时行情链路不得包含 15 分钟延时的 push2delay2")
+        XCTAssertFalse(DataSourceEndpoints.eastmoneyRealtimeHosts
+                        .contains(DataSourceEndpoints.eastmoneyPush2Delay2))
+        XCTAssertGreaterThanOrEqual(EastmoneyQuoteProvider.hosts.count, 2)
+    }
+
+    func testStaleProviderSkippedForFreshProviderDuringSession() async throws {
+        let fmt = ChinaTime.formatter("yyyy-MM-dd HH:mm:ss")
+        let monday = try XCTUnwrap(fmt.date(from: "2026-10-12 10:00:00"))
+        // 即使延时源排序在前（健康分更高 / 名字靠前），盘中也要被跳过，改取新鲜源
+        let stale = StubProvider(id: "aaa", capabilities: [.aShare, .valuation],
+                                 quoteAt: monday.addingTimeInterval(-900))
+        let fresh = StubProvider(id: "fresh", capabilities: [.aShare, .valuation], quoteAt: monday)
+        let pool = QuotePool(providers: [stale, fresh])
+        await pool.setHealth(healthy("aaa", successes: 200, latency: 0.02, lag: 0), for: "aaa")
+        await pool.setHealth(healthy("fresh", successes: 1, latency: 0.5, lag: 0), for: "fresh")
+
+        let out = await pool.quotes(["sh600519", "sz000001"], preferring: .valuation, now: monday)
+        XCTAssertEqual(out.provider, "fresh", "延时源必须让位给新鲜源")
+        XCTAssertNotNil(out.failures["aaa"])
+        XCTAssertEqual(stale.callCount, 1)
+        XCTAssertEqual(fresh.callCount, 1)
+    }
+
+    func testAllStaleProvidersStillReturnFallback() async throws {
+        let fmt = ChinaTime.formatter("yyyy-MM-dd HH:mm:ss")
+        let monday = try XCTUnwrap(fmt.date(from: "2026-10-12 10:00:00"))
+        let old = monday.addingTimeInterval(-900)
+        let a = StubProvider(id: "a", quoteAt: old)
+        let b = StubProvider(id: "b", quoteAt: old)
+        let pool = QuotePool(providers: [a, b])
+
+        let out = await pool.quotes(["sh600519", "sz000001"], now: monday)
+        XCTAssertEqual(out.provider, "a", "全部延时也要退回第一份旧价，不能整页没数")
+        XCTAssertEqual(out.quotes.count, 2)
+        XCTAssertEqual(out.failures.count, 2)
+    }
+
+    func testStaleDetectionUsesStrictMajorityAndTradingSession() async throws {
+        let fmt = ChinaTime.formatter("yyyy-MM-dd HH:mm:ss")
+        let monday = try XCTUnwrap(fmt.date(from: "2026-10-12 10:00:00"))
+        let noon = try XCTUnwrap(fmt.date(from: "2026-10-12 12:00:00"))
+        let pool = QuotePool(providers: [])
+        let old = StubProvider.sample("sh600519", lag: 900, at: monday)
+        let fresh = StubProvider.sample("sz000001", lag: 1, at: monday)
+
+        let staleTwo = await pool.isStaleForTrading(["sh600519": old, "sz000002": old],
+                                                     now: monday, isTradingDay: true)
+        XCTAssertTrue(staleTwo)
+        let mixed = await pool.isStaleForTrading(["sh600519": old, "sz000001": fresh],
+                                                  now: monday, isTradingDay: true)
+        XCTAssertFalse(mixed, "一半停牌一半新鲜不算延时（严格多数）")
+        let noonStale = await pool.isStaleForTrading(["sh600519": old, "sz000002": old],
+                                                      now: noon, isTradingDay: true)
+        XCTAssertFalse(noonStale, "午休期间快照停在 11:30 不算延时")
+        let holidayStale = await pool.isStaleForTrading(["sh600519": old, "sz000002": old],
+                                                         now: monday, isTradingDay: false)
+        XCTAssertFalse(holidayStale, "非交易日不判延时")
     }
 }

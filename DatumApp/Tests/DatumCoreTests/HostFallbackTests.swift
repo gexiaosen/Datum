@@ -164,7 +164,8 @@ final class HostFallbackTests: XCTestCase {
             DataSourceEndpoints.eastmoneyPush2Ex,
             DataSourceEndpoints.eastmoneyPush2His,
             DataSourceEndpoints.eastmoneyDataCenter,
-        ])
+            DataSourceEndpoints.eastmoneyPush2Delay,
+        ] + DataSourceEndpoints.eastmoneyPush2Numbered)
         for (_, candidates) in DataSources.hostFallbacks {
             for c in candidates {
                 XCTAssertTrue(declared.contains(c), "候选 \(c) 不在 DataSourceEndpoints 的常量集合里")
@@ -172,10 +173,17 @@ final class HostFallbackTests: XCTestCase {
         }
     }
 
-    /// `push2` 仅承载 `clist/get`，而 `push2ex` 无该路径：不该挂进降级表避免无效尝试与假失败噪音。
-    func testClistPush2DoesNotPairInvalidPush2ExFallback() {
-        XCTAssertNil(DataSources.hostFallbacks[DataSourceEndpoints.eastmoneyPush2],
-                     "clist/get 在 push2ex 上恒 404，不得挂无效同族降级")
+    /// 东财实时行情（ulist / clist）走实时主机降级链：
+    /// 不挂 `push2ex`（clist 在上面恒 404），也绝不能挂 A 股 15 分钟延时的 `push2delay2`。
+    func testPush2RealtimeFallbackExcludesDelayedAndInvalidHosts() {
+        let candidates = DataSources.hostFallbacks[DataSourceEndpoints.eastmoneyPush2]
+        XCTAssertEqual(candidates, DataSourceEndpoints.eastmoneyRealtimeHosts)
+        XCTAssertEqual(candidates?.first, DataSourceEndpoints.eastmoneyPush2,
+                       "首选必须是当前写死的 push2")
+        XCTAssertFalse(candidates?.contains(DataSourceEndpoints.eastmoneyPush2Ex) ?? false,
+                       "clist/get 在 push2ex 上恒 404，不得挂无效同族降级")
+        XCTAssertFalse(candidates?.contains(DataSourceEndpoints.eastmoneyPush2Delay2) ?? false,
+                       "A 股 15 分钟延时的 push2delay2 不得进入实时行情降级链")
         XCTAssertEqual(DataSources.hostFallbacks[DataSourceEndpoints.eastmoneyPush2His],
                        [DataSourceEndpoints.eastmoneyPush2His, DataSourceEndpoints.eastmoneyPush2Ex],
                        "历史日K push2his 保留经实测可用的 push2ex 降级")

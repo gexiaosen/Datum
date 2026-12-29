@@ -92,7 +92,7 @@ public struct BoardHeatPoint: Equatable, Sendable, Identifiable {
 /// 3. **不返回空数组**：`[]` 会被调用方当成"今天一个板块都没有"而写一天空记录。
 public enum BoardHeatSource {
 
-    static let host = DataSourceEndpoints.eastmoneyPush2Delay2
+    static let host = DataSourceEndpoints.eastmoneyPush2
     static let referer = DataSourceEndpoints.eastmoneyReferer
 
     /// 失败归属范围（含 `fs=` 业务域，与基本面 / 板块成份隔离）：给 `DataSources.lastFetchFailureReason(matching:)` 用
@@ -118,7 +118,7 @@ public enum BoardHeatSource {
     static func fetchPage(_ page: Int, expected: Int, collected: Int)
         -> (rows: [BoardHeatPoint], total: Int)? {
         for attempt in 0..<pageAttempts {
-            if let text = DataSources.httpGet(url(page: page), referer: referer) {
+            if let text = DataSources.httpGetWithHostFallback(url(page: page), referer: referer) {
                 let r = parse(text, date: DataSources.runDate())
                 let suspiciousEmpty = r.rows.isEmpty && expected > 0 && collected < expected
                 if !suspiciousEmpty { return r }
@@ -231,7 +231,7 @@ public enum BoardHeatSource {
         let n = max(1, min(limit, 20))
         let u = host + "/api/qt/clist/get?pn=1&pz=\(n)&po=1&np=1&fltt=2&invt=2"
             + "&fid=f3&fs=\(fs)&fields=\(fields)"
-        guard let text = DataSources.httpGet(u, referer: referer) else {
+        guard let text = DataSources.httpGetWithHostFallback(u, referer: referer) else {
             // 60 秒一次，不写 data_source_logs（避免把诊断页淹掉；失败保留上一轮）
             NSLog("[NOTICE] 板块盘中 Top%d 取数失败", n)
             return nil
