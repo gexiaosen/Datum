@@ -116,7 +116,7 @@ struct EtfRotationView: View {
                         .foregroundStyle(.secondary)
                 }
                 .frame(maxWidth: .infinity, alignment: .leading)
-                .padding(.vertical, 6)
+                .padding(.vertical, 8)
             } else {
                 EmptyStateView(icon: "arrow.triangle.2.circlepath",
                                title: "暂无周收盘调仓单",
@@ -270,7 +270,7 @@ struct EtfRotationView: View {
         let actionable = s.isWeeklyClose
         let observation = store.rotationObservation
         return Card("本期操作", subtitle: "周收盘调仓单 · 下一交易日开盘执行") {
-            VStack(alignment: .leading, spacing: 10) {
+            VStack(alignment: .leading, spacing: 12) {
                 // 顶行：状态 + 可用资金 + 同步
                 HStack(spacing: 8) {
                     pill(s.gateOn ? "闸门开" : "闸门关", color: s.gateOn ? Sem.up : Sem.warn)
@@ -295,14 +295,14 @@ struct EtfRotationView: View {
                 // 周频「少动」口径 + 最新每日观察（只读，不改变调仓单）
                 HStack(spacing: 8) {
                     Text("仅周收盘调仓单可执行 · 其他日期只更新观察，不调仓")
-                        .font(AppFont.detailSmall)
+                        .font(AppFont.micro)
                         .foregroundStyle(.secondary)
                         .lineLimit(1)
                         .minimumScaleFactor(0.85)
                     Spacer(minLength: 8)
                     if let obs = observation, obs.date != s.date {
                         Text("最新观察 \(obs.date)：\(targetSummary(obs))（不调仓）")
-                            .font(AppFont.detailSmall)
+                            .font(AppFont.micro)
                             .foregroundStyle(Sem.info)
                             .lineLimit(1)
                             .minimumScaleFactor(0.8)
@@ -317,7 +317,7 @@ struct EtfRotationView: View {
                         .minimumScaleFactor(0.75)
                     Spacer(minLength: 8)
                     Text(syncedDay ? "已同步调仓单 \(s.date)" : "调仓单 \(s.date) 未同步")
-                        .font(AppFont.detailSmall)
+                        .font(AppFont.micro)
                         .foregroundStyle(syncedDay ? Sem.up : .secondary)
                 }
 
@@ -345,7 +345,7 @@ struct EtfRotationView: View {
                     if !extraRows.isEmpty {
                         HStack {
                             Text("非目标持仓")
-                                .font(AppFont.detailSmall)
+                                .font(AppFont.micro)
                                 .foregroundStyle(.secondary)
                             Spacer(minLength: 0)
                         }
@@ -366,7 +366,7 @@ struct EtfRotationView: View {
                     HStack {
                         Spacer(minLength: 0)
                         Text("目标合计 ¥\(StockFmt.money(used)) · 余 ¥\(StockFmt.money(max(cap - used, 0)))")
-                            .font(AppFont.detailSmall)
+                            .font(AppFont.micro)
                             .foregroundStyle(.secondary)
                     }
                 }
@@ -375,14 +375,14 @@ struct EtfRotationView: View {
     }
 
     private var capitalField: some View {
-        HStack(spacing: 6) {
+        HStack(spacing: 8) {
             Text("可用资金")
-                .font(AppFont.detail)
+                .font(AppFont.caption)
                 .foregroundStyle(.secondary)
                 .fixedSize()
             HStack(spacing: 4) {
                 Text("¥")
-                    .font(AppFont.detail)
+                    .font(AppFont.caption)
                     .foregroundStyle(.secondary)
                     .fixedSize()
                 TextField("输入金额", text: $capitalText)
@@ -395,9 +395,9 @@ struct EtfRotationView: View {
             }
             .padding(.horizontal, 8)
             .frame(height: 24)
-            .background(Tok.sunken, in: RoundedRectangle(cornerRadius: 6))
+            .background(Tok.sunken, in: RoundedRectangle(cornerRadius: Radius.sm))
             .overlay {
-                RoundedRectangle(cornerRadius: 6)
+                RoundedRectangle(cornerRadius: Radius.sm)
                     .strokeBorder(capitalFocused ? Sem.accent : Tok.hairline, lineWidth: 1)
             }
         }
@@ -417,7 +417,7 @@ struct EtfRotationView: View {
         let price = store.liveQuotes[r.code]?.currentPrice ?? r.refClose
         let marketValue = price * r.heldShares
         HStack(spacing: Col.spacing) {
-            HStack(spacing: 6) {
+            HStack(spacing: 8) {
                 Text(r.code)
                     .font(AppFont.monoSmall)
                     .foregroundStyle(Tok.labelSecondary)
@@ -429,8 +429,8 @@ struct EtfRotationView: View {
                     Text("防守")
                         .font(AppFont.micro.weight(.semibold))
                         .foregroundStyle(Sem.info)
-                        .padding(.horizontal, 5)
-                        .padding(.vertical, 1)
+                        .padding(.horizontal, 8)
+                        .padding(.vertical, 4)
                         .background(Tok.tint(Sem.info, .chip), in: Capsule())
                 }
             }
@@ -534,21 +534,21 @@ struct EtfRotationView: View {
     }
 
     private func statusCell(_ label: String, _ value: String, color: Color? = nil) -> some View {
-        VStack(alignment: .leading, spacing: 3) {
+        VStack(alignment: .leading, spacing: 4) {
             Text(value)
-                .font(AppFont.numeric(AppFont.body.weight(.semibold)))
+                .font(AppFont.numeric(AppFont.section))
                 .foregroundStyle(color ?? Tok.label)
                 .lineLimit(1)
                 .minimumScaleFactor(0.7)
             Text(label)
-                .font(AppFont.detailSmall)
+                .font(AppFont.micro)
                 .foregroundStyle(.secondary)
                 .lineLimit(1)
         }
         .frame(maxWidth: .infinity, alignment: .leading)
-        .padding(.horizontal, 10)
+        .padding(.horizontal, 12)
         .padding(.vertical, 8)
-        .background(Tok.sunken, in: RoundedRectangle(cornerRadius: 8))
+        .background(Tok.sunken, in: RoundedRectangle(cornerRadius: Radius.sm))
     }
 
     // MARK: - ③ 历史回测
@@ -574,33 +574,33 @@ struct EtfRotationView: View {
                         .frame(height: 92)
                     HStack(spacing: 8) {
                         Text("净值 1 → \(String(format: "%.2f", bt.curve.last?.nav ?? 1))")
-                            .font(AppFont.detailSmall)
+                            .font(AppFont.micro)
                             .foregroundStyle(.secondary)
                         Spacer(minLength: 8)
                         Text("\(m.totalWeeks) 周 · 闸门关闭 \(m.gateClosedWeeks) 周")
-                            .font(AppFont.detailSmall)
+                            .font(AppFont.micro)
                             .foregroundStyle(.secondary)
                         Spacer(minLength: 8)
                         Text("沪深300ETF：年化 \(RotationFmt.pct(m.benchmarkCagrPct)) · 回撤 \(RotationFmt.pct(m.benchmarkMddPct))")
-                            .font(AppFont.detailSmall)
+                            .font(AppFont.micro)
                             .foregroundStyle(.secondary)
                     }
                     HStack(spacing: 4) {
                         ForEach(m.yearly, id: \.year) { y in
-                            VStack(spacing: 2) {
+                            VStack(spacing: 4) {
                                 Text(y.year)
                                     .font(AppFont.micro)
                                     .foregroundStyle(.secondary)
                                 Text(RotationFmt.pct(y.pct))
-                                    .font(AppFont.detailSmall.weight(.semibold))
+                                    .font(AppFont.micro.weight(.semibold))
                                     .monospacedDigit()
                                     .foregroundStyle(Sem.pnl(y.pct))
                                     .lineLimit(1)
                                     .minimumScaleFactor(0.7)
                             }
                             .frame(maxWidth: .infinity)
-                            .padding(.vertical, 5)
-                            .background(Tok.sunken, in: RoundedRectangle(cornerRadius: 6))
+                            .padding(.vertical, 8)
+                            .background(Tok.sunken, in: RoundedRectangle(cornerRadius: Radius.sm))
                         }
                     }
                 }
@@ -611,7 +611,7 @@ struct EtfRotationView: View {
                         .font(AppFont.body)
                         .foregroundStyle(.secondary)
                 }
-                .padding(.vertical, 6)
+                .padding(.vertical, 8)
             } else {
                 Text("暂无回测")
                     .font(AppFont.body)
@@ -647,7 +647,7 @@ struct EtfRotationView: View {
                                 .foregroundStyle(Tok.labelSecondary)
                                 .frame(width: 82, alignment: .leading)
                             Text(item.gateOn ? "开" : "关")
-                                .font(AppFont.detail.weight(.semibold))
+                                .font(AppFont.caption.weight(.semibold))
                                 .foregroundStyle(item.gateOn ? Sem.up : Sem.warn)
                                 .frame(width: 40, alignment: .leading)
                             Text(targetSummary(item))
@@ -681,11 +681,11 @@ struct EtfRotationView: View {
 
     private func pill(_ text: String, color: Color) -> some View {
         Text(text)
-            .font(AppFont.detail.weight(.medium))
+            .font(AppFont.caption.weight(.medium))
             .foregroundStyle(color)
             .lineLimit(1)
             .padding(.horizontal, 8)
-            .padding(.vertical, 3)
+            .padding(.vertical, 4)
             .background(Tok.tint(color, .chip), in: Capsule())
     }
 }
@@ -711,9 +711,9 @@ private struct RotationSparkline: View {
             }
             context.stroke(path, with: .color(Sem.brand), lineWidth: 1.5)
         }
-        .padding(.horizontal, 2)
+        .padding(.horizontal, 4)
         .padding(.vertical, 4)
-        .background(Tok.sunken, in: RoundedRectangle(cornerRadius: 8))
+        .background(Tok.sunken, in: RoundedRectangle(cornerRadius: Radius.sm))
     }
 }
 

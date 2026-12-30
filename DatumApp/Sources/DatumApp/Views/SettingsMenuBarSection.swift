@@ -13,9 +13,9 @@ extension SettingsView {
         let rotation = MenuBarRotation.shared
         return Card("菜单栏行情") {
             VStack(alignment: .leading, spacing: 12) {
-                HStack(spacing: 10) {
+                HStack(spacing: 12) {
                     Text("显示菜单栏行情")
-                        .font(.callout.weight(.medium))
+                        .font(AppFont.bodySmall.weight(.medium))
                     Spacer(minLength: 8)
                     Toggle("", isOn: Binding(
                         get: { prefs.enabled },
@@ -80,7 +80,7 @@ extension SettingsView {
 
                 VStack(alignment: .leading, spacing: 8) {
                     Text("显示内容")
-                        .font(.callout.weight(.medium))
+                        .font(AppFont.bodySmall.weight(.medium))
                     LazyVGrid(columns: Array(repeating: GridItem(.flexible(), spacing: 8), count: 3),
                               spacing: 8) {
                         ForEach(MenuBarField.allCases) { field in
@@ -92,27 +92,27 @@ extension SettingsView {
                 // 实时预览：直接反映当前菜单栏将显示的文字（固定显示时停在同一只）
                 HStack(spacing: 8) {
                     Text("预览")
-                        .font(.caption)
+                        .font(AppFont.caption)
                         .foregroundStyle(.secondary)
                     Text(previewText(prefs: prefs, rotation: rotation))
-                        .font(.callout.monospacedDigit())
+                        .font(AppFont.bodySmall.monospacedDigit())
                         .foregroundStyle(Tok.label)
                         .lineLimit(1)
                         .truncationMode(.tail)
                     Spacer(minLength: 0)
                 }
-                .padding(.horizontal, 10)
+                .padding(.horizontal, 12)
                 .padding(.vertical, 8)
-                .background(RoundedRectangle(cornerRadius: 8, style: .continuous).fill(Tok.sunken))
+                .background(RoundedRectangle(cornerRadius: Radius.sm, style: .continuous).fill(Tok.sunken))
             }
         }
     }
 
     private func settingRow<Content: View>(_ title: String,
                                            @ViewBuilder content: () -> Content) -> some View {
-        HStack(spacing: 10) {
+        HStack(spacing: 12) {
             Text(title)
-                .font(.callout.weight(.medium))
+                .font(AppFont.bodySmall.weight(.medium))
             Spacer(minLength: 8)
             content()
         }
@@ -125,21 +125,21 @@ extension SettingsView {
                 ToastCenter.shared.show("至少保留一个显示字段", style: .warning)
             }
         } label: {
-            HStack(spacing: 6) {
+            HStack(spacing: 8) {
                 Image(systemName: selected ? "checkmark.circle.fill" : "circle")
-                    .font(.callout)
+                    .font(AppFont.bodySmall)
                     .foregroundStyle(selected ? Sem.brand : Tok.labelSecondary)
                 Text(field.title)
-                    .font(.callout)
+                    .font(AppFont.bodySmall)
                     .foregroundStyle(Tok.label)
                     .lineLimit(1)
                 Spacer(minLength: 0)
             }
-            .padding(.horizontal, 10)
+            .padding(.horizontal, 12)
             .frame(height: 34)
-            .background(RoundedRectangle(cornerRadius: 8, style: .continuous).fill(Tok.row))
+            .background(RoundedRectangle(cornerRadius: Radius.sm, style: .continuous).fill(Tok.row))
             .overlay(
-                RoundedRectangle(cornerRadius: 8, style: .continuous)
+                RoundedRectangle(cornerRadius: Radius.sm, style: .continuous)
                     .strokeBorder(selected ? Sem.brand : Tok.stroke, lineWidth: selected ? 1 : 0.5)
             )
             .contentShape(Rectangle())

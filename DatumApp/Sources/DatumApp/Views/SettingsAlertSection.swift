@@ -21,16 +21,16 @@ extension SettingsView {
 
     var alertsCard: some View {
         Card("提醒") {
-            VStack(alignment: .leading, spacing: 10) {
+            VStack(alignment: .leading, spacing: 12) {
                 notifyRow
                 Divider()
                 pauseRow
                 Divider()
                 skippedNoQuoteBanner
                 HStack(spacing: 8) {
-                    Text("已配置提醒").font(.callout.bold())
+                    Text("已配置提醒").font(AppFont.bodySmall.weight(.semibold))
                     Text("\(store.alertRulesByCode.count) 只")
-                        .font(.caption).foregroundStyle(.secondary)
+                        .font(AppFont.caption).foregroundStyle(.secondary)
                     Spacer()
                     Button("刷新") { store.loadAlerts() }
                         .btnSecondary()
@@ -57,16 +57,16 @@ extension SettingsView {
             Image(systemName: notifyStatus == true ? "bell.badge.fill" : "bell.slash")
                 .foregroundStyle(notifyStatus == true ? AnyShapeStyle(Sem.warn)
                                                       : AnyShapeStyle(Tok.dim))
-            VStack(alignment: .leading, spacing: 2) {
-                Text("系统通知").font(.callout.bold())
+            VStack(alignment: .leading, spacing: 4) {
+                Text("系统通知").font(AppFont.bodySmall.weight(.semibold))
                 // ⚠ 这里是 `String` → `Text` 走 verbatim 重载，**不解析 Markdown**
                 //   （星号会原样显示）。要粗体得用字符串字面量 —— 见 SettingsReplaySection 的同类说明。
-                Text(notifyHint).font(.caption).foregroundStyle(.secondary)
+                Text(notifyHint).font(AppFont.caption).foregroundStyle(.secondary)
                     .fixedSize(horizontal: false, vertical: true)
             }
             Spacer()
             Text(notifyLabel)
-                .font(.caption.bold())
+                .font(AppFont.caption.weight(.semibold))
                 .foregroundStyle(notifyStatus == true ? AnyShapeStyle(Sem.down)
                                                       : AnyShapeStyle(Sem.up))
             Button("重新检测") { Task { await refreshNotifyStatus() } }
@@ -140,13 +140,13 @@ extension SettingsView {
     // MARK: 总闸
 
     private var pauseRow: some View {
-        VStack(alignment: .leading, spacing: 3) {
+        VStack(alignment: .leading, spacing: 4) {
             Toggle(isOn: $alertsPaused) {
-                Text("暂停全部提醒").font(.callout.bold())
+                Text("暂停全部提醒").font(AppFont.bodySmall.weight(.semibold))
             }
             .toggleStyle(.switch)
             Text(alertsPaused ? "已暂停，所有提醒不弹" : "打开后暂停全部提醒")
-                .font(.caption).foregroundStyle(.secondary)
+                .font(AppFont.caption).foregroundStyle(.secondary)
                 .fixedSize(horizontal: false, vertical: true)
         }
     }
@@ -162,20 +162,20 @@ extension SettingsView {
     @ViewBuilder
     private var skippedNoQuoteBanner: some View {
         if notifySkippedNoQuote > 0 {
-            HStack(alignment: .top, spacing: 6) {
+            HStack(alignment: .top, spacing: 8) {
                 Image(systemName: "wifi.exclamationmark")
                     .foregroundStyle(Sem.warn)
-                VStack(alignment: .leading, spacing: 2) {
+                VStack(alignment: .leading, spacing: 4) {
                     Text("最近一轮有「\(notifySkippedNoQuote) 只」已配提醒的票没拿到行情，未做判定")
-                        .font(.caption)
+                        .font(AppFont.caption)
                     Text("持续出现请到「数据健康」检查数据源")
-                        .font(.caption).foregroundStyle(.secondary)
+                        .font(AppFont.caption).foregroundStyle(.secondary)
                         .fixedSize(horizontal: false, vertical: true)
                 }
             }
             .padding(8)
             // ⚠ 底色走 Tok 的语义色出口（`theme_tint` 护栏盯着"彩底不许裸透明度"）
-            .background(Tok.tint(Sem.warn, .block), in: RoundedRectangle(cornerRadius: 8))
+            .background(Tok.tint(Sem.warn, .block), in: RoundedRectangle(cornerRadius: Radius.sm))
         }
     }
 
@@ -195,16 +195,16 @@ extension SettingsView {
 
         if codes.isEmpty {
             Text("暂无提醒，请在自选列表点铃铛添加")
-                .font(.caption).foregroundStyle(.secondary)
+                .font(AppFont.caption).foregroundStyle(.secondary)
         } else {
-            VStack(alignment: .leading, spacing: 6) {
+            VStack(alignment: .leading, spacing: 8) {
                 ForEach(codes, id: \.self) { code in
                     alertRow(code: code,
                              name: names[code] ?? "",
                              rules: rules[code] ?? [],
                              window: store.alertWindowsByCode[code] ?? .anytime)
                     if code != codes.last {
-                        Divider().padding(.leading, 22)
+                        Divider().padding(.leading, 24)
                     }
                 }
             }
@@ -216,16 +216,16 @@ extension SettingsView {
         HStack(alignment: .top, spacing: 8) {
             Image(systemName: "bell.fill")
                 .foregroundStyle(Sem.warn)
-                .padding(.top, 2)
-            VStack(alignment: .leading, spacing: 2) {
-                HStack(spacing: 6) {
+                .padding(.top, 4)
+            VStack(alignment: .leading, spacing: 4) {
+                HStack(spacing: 8) {
                     Text(name.isEmpty ? code : "\(code) \(name)").bold()
                     Text(window.title)
-                        .font(.caption)
+                        .font(AppFont.caption)
                         .foregroundStyle(.secondary)
                 }
                 Text(rulesSummary(rules))
-                    .font(.caption)
+                    .font(AppFont.caption)
                     .foregroundStyle(.secondary)
                     .fixedSize(horizontal: false, vertical: true)
             }
@@ -233,7 +233,7 @@ extension SettingsView {
             Button("编辑") { alertEdit = AlertEditTarget(code: code, name: name) }
                 .btnSecondary()
         }
-        .font(.callout)
+        .font(AppFont.bodySmall)
     }
 
     /// 规则 → 一行摘要。

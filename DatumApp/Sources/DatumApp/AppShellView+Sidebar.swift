@@ -7,32 +7,30 @@ extension AppShellView {
 
     var sidebar: some View {
         VStack(spacing: 0) {
-            // 14 页：30pt 紧凑行高 + 2pt 行距 + 分组标题；列表套滚动兜底，窗口再矮也不挤掉底部区。
+            // 14 页：32pt 行高 + 4pt 行距 + 分组标题（11pt Medium）；列表套滚动兜底，窗口再矮也不挤掉底部区。
             ScrollView(.vertical, showsIndicators: false) {
                 VStack(alignment: .leading, spacing: 0) {
                     ForEach(Array(Page.sidebarSections.enumerated()), id: \.offset) { idx, section in
                         if idx > 0 {
                             Text(section.title)
-                                .font(AppFont.micro)
-                                .fontWeight(.medium)
+                                .font(AppFont.caption.weight(.medium))
                                 .foregroundStyle(Tok.labelSecondary)
                                 .padding(.leading, 12)
                                 .padding(.top, 8)
-                                .padding(.bottom, 3)
+                                .padding(.bottom, 4)
                         } else {
                             Text(section.title)
-                                .font(AppFont.micro)
-                                .fontWeight(.medium)
+                                .font(AppFont.caption.weight(.medium))
                                 .foregroundStyle(Tok.labelSecondary)
                                 .padding(.leading, 12)
-                                .padding(.bottom, 3)
+                                .padding(.bottom, 4)
                         }
-                        VStack(alignment: .leading, spacing: 2) {
+                        VStack(alignment: .leading, spacing: 4) {
                             ForEach(section.pages) { p in
                                 SidebarTab(title: p.title, icon: p.icon,
                                            isSelected: p == currentPage,
                                            glyph: SidebarGlyph(rawValue: p.rawValue),
-                                           rowHeight: 30,
+                                           rowHeight: 32,
                                            selectionNamespace: sidebarSelection) {
                                     pageRaw = p.rawValue
                                 }
@@ -40,12 +38,12 @@ extension AppShellView {
                         }
                     }
                 }
-                // 首行绝对顶 = 40：safe area（标题栏带 ~30）+ 10，让开红绿灯；
-                // 图标左缘落在 18pt 对齐线上（列左 10 + pill 内缩 8）。
-                .padding(.top, 10)
-                .padding(.leading, 6)
-                .padding(.trailing, 2)
-                .padding(.bottom, 6)
+                // 首行绝对顶 ≈ 42：safe area（标题栏带 ~30）+ 12，让开红绿灯；
+                // 图标左缘 = 列左 8 + 行内 12 = 20。
+                .padding(.top, 12)
+                .padding(.leading, 8)
+                .padding(.trailing, 4)
+                .padding(.bottom, 8)
             }
             .scrollBounceBehavior(.basedOnSize)
             sidebarFooter
@@ -104,11 +102,11 @@ extension AppShellView {
         return Button {
             showScheduleList.toggle()
         } label: {
-            HStack(spacing: 5) {
+            HStack(spacing: 8) {
                 Image(systemName: summary.icon)
-                    .font(.caption)
+                    .font(AppFont.caption)
                 Text(summary.text)
-                    .font(AppFont.detail)
+                    .font(AppFont.caption)
                     .lineLimit(1)
                 Spacer(minLength: 0)
                 Image(systemName: "chevron.right")
@@ -129,12 +127,12 @@ extension AppShellView {
     private var scheduleTaskList: some View {
         VStack(alignment: .leading, spacing: 0) {
             HStack {
-                Text("调度任务").font(.headline)
+                Text("调度任务").font(AppFont.section)
                 Spacer()
-                Text("今日").font(.caption).foregroundStyle(.secondary)
+                Text("今日").font(AppFont.caption).foregroundStyle(.secondary)
             }
             .padding(.horizontal, 12)
-            .padding(.vertical, 10)
+            .padding(.vertical, 12)
             Divider()
             ScrollView {
                 VStack(spacing: 0) {
@@ -169,7 +167,7 @@ extension AppShellView {
         let m = scheduleMetrics
         let state = scheduleTaskState(task)
         let hhmm = String(format: "%02d:%02d", task.hour, task.minute)
-        return VStack(alignment: .leading, spacing: 3) {
+        return VStack(alignment: .leading, spacing: 4) {
             HStack(spacing: m.columnGap) {
                 Text(hhmm)
                     .font(AppFont.bodySmall)
@@ -181,14 +179,14 @@ extension AppShellView {
                     .lineLimit(1)
                     .frame(width: m.nameWidth, alignment: .leading)
                 Text(state.text)
-                    .font(AppFont.detail.weight(.medium))
+                    .font(AppFont.caption.weight(.medium))
                     .foregroundStyle(state.color)
                     .lineLimit(1)
                     .frame(width: m.statusWidth, alignment: .trailing)
             }
             if let detail = state.detail {
                 Text(detail)
-                    .font(.caption)
+                    .font(AppFont.caption)
                     .foregroundStyle(.secondary)
                     .frame(width: m.contentWidth, alignment: .leading)
                     .lineLimit(2)
@@ -269,15 +267,15 @@ extension AppShellView {
                         .frame(width: 22, height: 20)
                         .foregroundStyle(appearance == m ? Tok.label : Tok.labelSecondary)
                         .background(appearance == m ? Tok.pillFill : Color.clear,
-                                    in: RoundedRectangle(cornerRadius: 6, style: .continuous))
+                                    in: RoundedRectangle(cornerRadius: Radius.sm, style: .continuous))
                         .contentShape(Rectangle())
                 }
                 .buttonStyle(.plain)
                 .help(m.helpText)
             }
         }
-        .padding(2)
-        .background(Tok.chip, in: RoundedRectangle(cornerRadius: 7, style: .continuous))
+        .padding(4)
+        .background(Tok.chip, in: RoundedRectangle(cornerRadius: Radius.sm, style: .continuous))
         .help("外观：自动 / 白天 / 黑夜")
     }
 }

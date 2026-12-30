@@ -358,13 +358,13 @@ struct StockDetailSheet: View {
                         anomalyCard     // 异动提示（涨跌停/一字板/放量大跌；只在命中时出现）
                         forecastCard    // 次日区间
                         if showsConstituentsTab { metricsGrid }
-                        VStack(alignment: .leading, spacing: 6) {
+                        VStack(alignment: .leading, spacing: 8) {
                             Text("技术面")
-                                .font(AppFont.detailSmall.weight(.semibold))
+                                .font(AppFont.micro.weight(.semibold))
                                 .foregroundStyle(Tok.labelSecondary)
                             Rectangle().fill(Tok.hairline).frame(height: 0.5)
                         }
-                        .padding(.top, 2)
+                        .padding(.top, 4)
                         chipCard        // 筹码分布
                         patternCard     // K 线形态
                         indicatorCard   // 技术指标四件套
@@ -397,7 +397,7 @@ struct StockDetailSheet: View {
                 }
                 // 页签内容宽度钉死（640 - 左右各 14），不随各页签内在宽度 / 滚动条出现与否变化。
                 .frame(width: SheetMetrics.stockDetail.width - 28, alignment: .leading)
-                .padding(14)
+                .padding(16)
             }
             // 隐藏滚动条：避免某些页签内容不足一屏时滚动条消失、内容区宽度跟着抖动；
             // macOS 触控板 / 滚轮仍可正常滚动。
@@ -637,19 +637,19 @@ struct StockDetailSheet: View {
     private var priceHeader: some View {
         VStack(spacing: 8) {
             HStack(spacing: 8) {
-                Text(stockName).font(.headline)
-                Text(code).font(.subheadline).monospacedDigit().foregroundStyle(.secondary)
+                Text(stockName).font(AppFont.section)
+                Text(code).font(AppFont.bodySmall).monospacedDigit().foregroundStyle(.secondary)
                 // 实时状态：分时 1s 轮询 / 其余 5s（与实际轮询间隔同步，不误导）
                 if quote != nil {
                     HStack(spacing: 4) {
                         Circle().fill(Sem.down).frame(width: 6, height: 6)
                         Text(liveMinutePolling ? "实时 · 每秒刷新" : "实时 · 每 5 秒刷新")
-                            .font(.caption2)
+                            .font(AppFont.micro)
                     }
                     .foregroundStyle(.secondary)
                     .help(liveMinutePolling ? "行情与分时每 1 秒自动刷新" : "行情每 5 秒自动刷新")
                 } else if quoteFailed {
-                    Text("行情获取失败").font(.caption2).foregroundStyle(Sem.warn)
+                    Text("行情获取失败").font(AppFont.micro).foregroundStyle(Sem.warn)
                 }
                 // 指数成份徽章：只展示身份，不进筛选。
                 // ⚠ 数据来自 `detailStore` 缓存，不在渲染路径现查库（本页行情每 1~5 秒轮询）。
@@ -657,8 +657,8 @@ struct StockDetailSheet: View {
                 // 且可防名称重复（同名指数也会是不同 offset，不撞 id）
                 ForEach(Array(indexBadges.enumerated()), id: \.offset) { _, name in
                     Text(name)
-                        .font(.caption2)
-                        .padding(.horizontal, 6).padding(.vertical, 2)
+                        .font(AppFont.micro)
+                        .padding(.horizontal, 8).padding(.vertical, 4)
                         .background(Tok.tint(Sem.info), in: Capsule())
                         .foregroundStyle(Sem.info)
                         .help("该票属于「\(name)」成份（数据来自新浪，可在设置页刷新）")
@@ -679,7 +679,7 @@ struct StockDetailSheet: View {
                     .btnSecondary()
             }
 
-            HStack(alignment: .center, spacing: 10) {
+            HStack(alignment: .center, spacing: 12) {
                 if let q = quote {
                     Text(StockFmt.price(q.currentPrice, code: code))
                         .font(AppFont.display(30, weight: .bold))
@@ -689,18 +689,18 @@ struct StockDetailSheet: View {
                         .contentTransition(.numericText(value: q.currentPrice))
                         .motionAware(Mot.value, value: q.currentPrice)
                         .foregroundStyle(Sem.pnl(q.change))
-                    VStack(alignment: .leading, spacing: 2) {
+                    VStack(alignment: .leading, spacing: 4) {
                         Text(StockFmt.signedPrice(q.change, code: code))
                         Text(Self.fmtSigned(q.changePercent) + "%")
-                            .padding(.horizontal, 6).padding(.vertical, 1)
+                            .padding(.horizontal, 8).padding(.vertical, 4)
                             .background(Tok.tint(Sem.pnl(q.change)),
-                                        in: RoundedRectangle(cornerRadius: 5))
+                                        in: RoundedRectangle(cornerRadius: Radius.xs))
                     }
-                    .font(AppFont.displayNumeric(13))
+                    .font(AppFont.displayNumeric(16))
                     .monospacedDigit()
                     .foregroundStyle(Sem.pnl(q.change))
                     Spacer(minLength: 8)
-                    VStack(alignment: .trailing, spacing: 3) {
+                    VStack(alignment: .trailing, spacing: 4) {
                         HStack(spacing: 12) {
                             quotePair("今开", q.openPrice, nil)
                             quotePair("昨收", q.previousClose, nil)
@@ -710,16 +710,16 @@ struct StockDetailSheet: View {
                             quotePair("最低", q.lowPrice, Sem.down)
                         }
                     }
-                    .font(.caption)
+                    .font(AppFont.caption)
                 } else {
-                    RoundedRectangle(cornerRadius: 4)
+                    RoundedRectangle(cornerRadius: Radius.xs)
                         .fill(Tok.skeleton)
                         .frame(width: 150, height: 34)
                     Spacer()
                 }
             }
         }
-        .padding(.horizontal, 14).padding(.vertical, 10)
+        .padding(.horizontal, 16).padding(.vertical, 12)
     }
 
     private func quotePair(_ label: String, _ value: Double, _ color: Color?) -> some View {
@@ -748,7 +748,7 @@ struct StockDetailSheet: View {
                 metricCell("流通市值", StockFmt.marketCap(q.circulationMarketCap))
             } else {
                 ForEach(0..<9, id: \.self) { _ in
-                    RoundedRectangle(cornerRadius: 8)
+                    RoundedRectangle(cornerRadius: Radius.sm)
                         .fill(Tok.skeleton)
                         .frame(height: 40)
                 }
@@ -760,7 +760,7 @@ struct StockDetailSheet: View {
     /// ⚠ 实现已收敛到 `MetricCell`（`Components.swift`）。这里保留**同名薄包装**是为了不动调用点；
     ///   参数保留各处形态差异（`boxed`/`spacing`），**视觉逐像素不变**。
     func metricCell(_ label: String, _ value: String) -> some View {
-        MetricCell(label: label, value: value, boxed: true, spacing: 3)
+        MetricCell(label: label, value: value, boxed: true, spacing: 4)
     }
 
     // MARK: 异动提示卡（涨跌停 / 一字板 / 放量大跌；）
@@ -793,11 +793,11 @@ struct StockDetailSheet: View {
             Card("异动提示") {
                 VStack(alignment: .leading, spacing: 8) {
                     // 标签行：风险侧用警示色，涨停用涨色
-                    HStack(spacing: 6) {
+                    HStack(spacing: 8) {
                         ForEach(v.anomalies, id: \.rawValue) { a in
                             Text(a.label)
-                                .font(AppFont.detail.weight(.semibold))
-                                .padding(.horizontal, 8).padding(.vertical, 3)
+                                .font(AppFont.caption.weight(.semibold))
+                                .padding(.horizontal, 8).padding(.vertical, 4)
                                 .background(Tok.tint(a.isRisk ? Sem.warn : Sem.up, .chip),
                                             in: Capsule())
                                 .foregroundStyle(a.isRisk ? AnyShapeStyle(Sem.warn)
@@ -819,7 +819,7 @@ struct StockDetailSheet: View {
                     Text("涨跌停按该板块的规则判定（腾讯给的价：主板 10% / 创业板·科创板 20% / "
                          + "北交所 30%）。放量大跌 = 跌幅 ≤ \(PriceLimits.heavyVolumeDownPct)% "
                          + "且成交额 ≥ 2 亿且量能倍数 ≥ \(PriceLimits.heavyVolumeMinMult) 倍。")
-                        .font(AppFont.detailSmall)
+                        .font(AppFont.micro)
                         .foregroundStyle(.secondary)
                 }
             }

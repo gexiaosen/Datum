@@ -20,21 +20,21 @@ struct WatchNoteSheet: View {
     }
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 10) {
+        VStack(alignment: .leading, spacing: 12) {
             HStack(spacing: 8) {
                 Image(systemName: "note.text")
                     .foregroundStyle(Sem.warn)
                 Text("备注 · \(name)")
-                    .font(.headline)
+                    .font(AppFont.section)
                     .lineLimit(1)
                 Spacer()
                 Text(code)
-                    .font(.caption.monospacedDigit())
+                    .font(AppFont.caption.monospacedDigit())
                     .foregroundStyle(Tok.labelSecondary)
             }
             TextField("记录你的观察点，例如：等回调到 20 日线再加仓", text: $text, axis: .vertical)
                 .lineLimit(3...5)
-                .font(.callout)
+                .font(AppFont.bodySmall)
                 .textFieldStyle(.plain)
                 .focusEffectDisabled()              // 自定义备注底框：关掉系统焦点环/悬停框
                 .focused($editorFocused)
@@ -49,11 +49,11 @@ struct WatchNoteSheet: View {
                 }
             HStack(spacing: 8) {
                 if !errorText.isEmpty {
-                    Text(errorText).font(.caption).foregroundStyle(Sem.up)
+                    Text(errorText).font(AppFont.caption).foregroundStyle(Sem.up)
                 }
                 Spacer()
                 Text("\(text.count)/\(WatchStore.noteMaxLength)")
-                    .font(.caption.monospacedDigit())
+                    .font(AppFont.caption.monospacedDigit())
                     .foregroundStyle(Tok.labelSecondary)
             }
             Spacer(minLength: 0)

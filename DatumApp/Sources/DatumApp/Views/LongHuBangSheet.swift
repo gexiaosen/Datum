@@ -202,9 +202,9 @@ struct LongHuBangSheet: View {
                 Image(systemName: "building.columns")
                     .foregroundStyle(Sem.info)
                 Text("营业部详情")
-                    .font(.headline)
+                    .font(AppFont.section)
                 Text(branchInfo?.displayName ?? branchName)
-                    .font(.callout)
+                    .font(AppFont.bodySmall)
                     .foregroundStyle(Tok.labelSecondary)
                     .lineLimit(1)
                     .truncationMode(.middle)
@@ -216,7 +216,7 @@ struct LongHuBangSheet: View {
                 Image(systemName: "building.columns")
                     .foregroundStyle(Sem.info)
                 Text("营业部追踪")
-                    .font(.headline)
+                    .font(AppFont.section)
                 Spacer()
                 if branchSearchDone {
                     Button("刷新搜索") {
@@ -230,7 +230,7 @@ struct LongHuBangSheet: View {
                 Image(systemName: "list.bullet.rectangle")
                     .foregroundStyle(Sem.info)
                 Text("龙虎榜")
-                    .font(.headline)
+                    .font(AppFont.section)
                 Button {
                     Task { await navigate(-1) }
                 } label: {
@@ -241,7 +241,7 @@ struct LongHuBangSheet: View {
                 .help("上一交易日")
 
                 Text(date.isEmpty ? targetDate : date)
-                    .font(.callout.monospacedDigit())
+                    .font(AppFont.bodySmall.monospacedDigit())
                     .foregroundStyle(Tok.labelSecondary)
                     .frame(minWidth: 88, alignment: .center)
 
@@ -341,9 +341,9 @@ struct LongHuBangSheet: View {
 
     private var listSkeleton: some View {
         VStack(alignment: .leading, spacing: 8) {
-            RoundedRectangle(cornerRadius: 4).fill(Tok.skeleton).frame(height: 40)
+            RoundedRectangle(cornerRadius: Radius.xs).fill(Tok.skeleton).frame(height: 40)
             ForEach(0..<6, id: \.self) { _ in
-                RoundedRectangle(cornerRadius: 4)
+                RoundedRectangle(cornerRadius: Radius.xs)
                     .fill(Tok.skeleton)
                     .frame(height: TableMetrics.rowHeight)
             }
@@ -375,7 +375,7 @@ struct LongHuBangSheet: View {
                 dash
             } else {
                 Text(r.tagText)
-                    .font(AppFont.detailSmall.weight(.medium))
+                    .font(AppFont.micro.weight(.medium))
                     .foregroundStyle(Sem.warn)
                     .lineLimit(1)
                     .help(r.tagText)
@@ -411,7 +411,7 @@ struct LongHuBangSheet: View {
                     .foregroundStyle(Tok.label)
                     .lineLimit(1)
                 Text(r.code)
-                    .font(AppFont.detailSmall)
+                    .font(AppFont.micro)
                     .foregroundStyle(Tok.labelSecondary)
             }
             .contentShape(Rectangle())
@@ -427,16 +427,16 @@ struct LongHuBangSheet: View {
     private func detailContent(_ sel: LhbStock) -> some View {
         VStack(alignment: .leading, spacing: 12) {
             HStack(spacing: 8) {
-                VStack(alignment: .leading, spacing: 2) {
-                    HStack(spacing: 6) {
-                        Text(sel.name).font(.headline)
-                        Text(sel.code).font(.callout.monospacedDigit())
+                VStack(alignment: .leading, spacing: 4) {
+                    HStack(spacing: 8) {
+                        Text(sel.name).font(AppFont.section)
+                        Text(sel.code).font(AppFont.bodySmall.monospacedDigit())
                             .foregroundStyle(Tok.labelSecondary)
                         PnlText(value: sel.changePct)
-                            .font(.callout.bold())
+                            .font(AppFont.bodySmall.weight(.semibold))
                     }
                     Text("上榜日 \(date) · 游资标签：\(sel.tagText.isEmpty ? "无" : sel.tagText)")
-                        .font(AppFont.detailSmall)
+                        .font(AppFont.micro)
                         .foregroundStyle(Tok.labelSecondary)
                 }
                 Spacer()
@@ -470,45 +470,45 @@ struct LongHuBangSheet: View {
     }
 
     private var detailSkeleton: some View {
-        VStack(alignment: .leading, spacing: 10) {
-            RoundedRectangle(cornerRadius: 6).fill(Tok.skeleton).frame(height: 44)
-            RoundedRectangle(cornerRadius: 6).fill(Tok.skeleton).frame(height: 54)
+        VStack(alignment: .leading, spacing: 12) {
+            RoundedRectangle(cornerRadius: Radius.sm).fill(Tok.skeleton).frame(height: 44)
+            RoundedRectangle(cornerRadius: Radius.sm).fill(Tok.skeleton).frame(height: 54)
             ForEach(0..<5, id: \.self) { _ in
-                RoundedRectangle(cornerRadius: 4).fill(Tok.skeleton).frame(height: TableMetrics.rowHeight)
+                RoundedRectangle(cornerRadius: Radius.xs).fill(Tok.skeleton).frame(height: TableMetrics.rowHeight)
             }
         }
     }
 
     @ViewBuilder
     private func rangeBlock(_ r: LhbRangeDetail, concepts: [String]) -> some View {
-        VStack(alignment: .leading, spacing: 10) {
+        VStack(alignment: .leading, spacing: 12) {
             HStack(spacing: 8) {
                 Text(r.rangeTitle)
-                    .font(AppFont.detail.weight(.semibold))
+                    .font(AppFont.caption.weight(.semibold))
                     .foregroundStyle(Sem.info)
-                    .padding(.horizontal, 7).padding(.vertical, 2)
+                    .padding(.horizontal, 8).padding(.vertical, 4)
                     .background(Tok.tint(Sem.info, .chip), in: Capsule())
                 Text("\(r.startDate) ~ \(r.endDate)")
-                    .font(AppFont.detail.monospacedDigit())
+                    .font(AppFont.caption.monospacedDigit())
                     .foregroundStyle(Tok.labelSecondary)
                 Spacer(minLength: 8)
                 if let pct = r.changePct {
                     Text("区间涨跌")
-                        .font(AppFont.detailSmall)
+                        .font(AppFont.micro)
                         .foregroundStyle(Tok.labelSecondary)
-                    PnlText(value: pct).font(.callout.bold())
+                    PnlText(value: pct).font(AppFont.bodySmall.weight(.semibold))
                 }
             }
             if !r.reasons.isEmpty {
                 Text(r.reasonText)
-                    .font(AppFont.detail)
+                    .font(AppFont.caption)
                     .foregroundStyle(Tok.label)
                     .fixedSize(horizontal: false, vertical: true)
             }
             metricsGrid(r)
             if !concepts.isEmpty {
                 Text("关联概念：" + concepts.prefix(8).joined(separator: " · "))
-                    .font(AppFont.detailSmall)
+                    .font(AppFont.micro)
                     .foregroundStyle(Tok.labelSecondary)
                     .lineLimit(2)
             }
@@ -517,7 +517,7 @@ struct LongHuBangSheet: View {
         }
         .padding(12)
         .frame(maxWidth: .infinity, alignment: .leading)
-        .background(Tok.sunken, in: RoundedRectangle(cornerRadius: 10))
+        .background(Tok.sunken, in: RoundedRectangle(cornerRadius: Radius.md))
     }
 
     private func metricsGrid(_ r: LhbRangeDetail) -> some View {
@@ -538,31 +538,31 @@ struct LongHuBangSheet: View {
     }
 
     private func detailMetric(_ label: String, _ value: String, color: Color? = nil) -> some View {
-        VStack(alignment: .leading, spacing: 2) {
+        VStack(alignment: .leading, spacing: 4) {
             Text(value)
                 .font(AppFont.numeric(AppFont.bodySmall.weight(.semibold)))
                 .foregroundStyle(color ?? Tok.label)
                 .lineLimit(1)
                 .minimumScaleFactor(0.7)
             Text(label)
-                .font(AppFont.detailSmall)
+                .font(AppFont.micro)
                 .foregroundStyle(Tok.labelSecondary)
                 .lineLimit(1)
         }
         .frame(maxWidth: .infinity, alignment: .leading)
-        .padding(.horizontal, 8).padding(.vertical, 6)
-        .background(Tok.chip, in: RoundedRectangle(cornerRadius: 6))
+        .padding(.horizontal, 8).padding(.vertical, 8)
+        .background(Tok.chip, in: RoundedRectangle(cornerRadius: Radius.sm))
     }
 
     @ViewBuilder
     private func seatSection(_ title: String, seats: [LhbSeat]) -> some View {
-        VStack(alignment: .leading, spacing: 6) {
+        VStack(alignment: .leading, spacing: 8) {
             Text(title)
-                .font(AppFont.detail.weight(.medium))
+                .font(AppFont.caption.weight(.medium))
                 .foregroundStyle(Tok.labelSecondary)
             if seats.isEmpty {
                 Text("无席位明细")
-                    .font(AppFont.detailSmall)
+                    .font(AppFont.micro)
                     .foregroundStyle(Tok.labelSecondary)
             } else {
                 SharedDataTable(columns: Self.seatColumns, rows: seats) { s, c in
@@ -600,8 +600,8 @@ struct LongHuBangSheet: View {
                     Text("机构")
                         .font(AppFont.micro.weight(.semibold))
                         .foregroundStyle(Sem.info)
-                        .padding(.horizontal, 4).padding(.vertical, 1)
-                        .background(Tok.tint(Sem.info, .chip), in: RoundedRectangle(cornerRadius: 4))
+                        .padding(.horizontal, 4).padding(.vertical, 4)
+                        .background(Tok.tint(Sem.info, .chip), in: RoundedRectangle(cornerRadius: Radius.xs))
                 }
             }
         case "buy": Text(StockFmt.compact(s.buyValue))
@@ -614,7 +614,7 @@ struct LongHuBangSheet: View {
                 dash
             } else {
                 Text(s.tagText)
-                    .font(AppFont.detailSmall.weight(.medium))
+                    .font(AppFont.micro.weight(.medium))
                     .foregroundStyle(Sem.warn)
                     .lineLimit(1)
                     .help(s.tagText)
@@ -629,18 +629,18 @@ struct LongHuBangSheet: View {
     private var branchSearchContent: some View {
         VStack(alignment: .leading, spacing: 12) {
             HStack(spacing: 8) {
-                HStack(spacing: 6) {
+                HStack(spacing: 8) {
                     Image(systemName: "magnifyingglass")
                         .foregroundStyle(Tok.labelSecondary)
                     TextField("输入营业部名称，如 拉萨 / 东方财富", text: $branchQuery)
                         .textFieldStyle(.plain)
                         .focusEffectDisabled()      // 自定义底框：关掉系统焦点环/悬停框
-                        .font(AppFont.detail)
+                        .font(AppFont.caption)
                         .onSubmit { runBranchSearch(keyword: branchQuery) }
                 }
-                .padding(.horizontal, 10)
+                .padding(.horizontal, 12)
                 .frame(height: 30)
-                .background(Tok.sunken, in: RoundedRectangle(cornerRadius: 8))
+                .background(Tok.sunken, in: RoundedRectangle(cornerRadius: Radius.sm))
                 Button("搜索") { runBranchSearch(keyword: branchQuery) }
                     .btnPrimary()
                     .controlSize(.small)
@@ -649,12 +649,12 @@ struct LongHuBangSheet: View {
             .revealIn(0)
 
             if !followed.isEmpty {
-                VStack(alignment: .leading, spacing: 6) {
+                VStack(alignment: .leading, spacing: 8) {
                     Text("已关注营业部")
-                        .font(AppFont.detailSmall.weight(.semibold))
+                        .font(AppFont.micro.weight(.semibold))
                         .foregroundStyle(Tok.labelSecondary)
                     ScrollView(.horizontal, showsIndicators: false) {
-                        HStack(spacing: 6) {
+                        HStack(spacing: 8) {
                             ForEach(followed) { f in
                                 Button {
                                     openBranch(id: f.id, name: f.name)
@@ -666,10 +666,10 @@ struct LongHuBangSheet: View {
                                             .foregroundStyle(Tok.label)
                                             .lineLimit(1)
                                         Image(systemName: "chevron.right")
-                                            .font(.caption2)
+                                            .font(AppFont.micro)
                                             .foregroundStyle(Tok.labelSecondary)
                                     }
-                                    .font(AppFont.detailSmall)
+                                    .font(AppFont.micro)
                                     .padding(.horizontal, 8).padding(.vertical, 4)
                                     .background(Tok.chip, in: Capsule())
                                 }
@@ -725,13 +725,13 @@ struct LongHuBangSheet: View {
             Button {
                 openBranch(id: hit.id, name: hit.name)
             } label: {
-                HStack(spacing: 6) {
+                HStack(spacing: 8) {
                     Text(hit.name)
                         .foregroundStyle(Tok.label)
                         .lineLimit(1)
                     if isFollowed(hit.id) {
                         Image(systemName: "star.fill")
-                            .font(.caption2)
+                            .font(AppFont.micro)
                             .foregroundStyle(Sem.warn)
                     }
                 }
@@ -753,19 +753,19 @@ struct LongHuBangSheet: View {
     private var branchDetailContent: some View {
         VStack(alignment: .leading, spacing: 12) {
             HStack(alignment: .top, spacing: 8) {
-                VStack(alignment: .leading, spacing: 3) {
+                VStack(alignment: .leading, spacing: 4) {
                     Text(branchInfo?.displayName ?? branchName)
-                        .font(.headline)
+                        .font(AppFont.section)
                         .fixedSize(horizontal: false, vertical: true)
                     if let info = branchInfo, !info.shortName.isEmpty,
                        info.shortName != info.displayName {
                         Text(info.shortName)
-                            .font(AppFont.detailSmall)
+                            .font(AppFont.micro)
                             .foregroundStyle(Tok.labelSecondary)
                     }
                     if let info = branchInfo, !info.orgId.isEmpty {
                         Text("机构编号 \(info.orgId)")
-                            .font(AppFont.detailSmall.monospacedDigit())
+                            .font(AppFont.micro.monospacedDigit())
                             .foregroundStyle(Tok.labelSecondary)
                     }
                 }
@@ -785,13 +785,13 @@ struct LongHuBangSheet: View {
             if branchInfoLoading {
                 HStack(spacing: 8) {
                     ForEach(0..<3, id: \.self) { _ in
-                        RoundedRectangle(cornerRadius: 6).fill(Tok.skeleton).frame(height: 44)
+                        RoundedRectangle(cornerRadius: Radius.sm).fill(Tok.skeleton).frame(height: 44)
                     }
                 }
             } else if branchInfoFailed {
                 HStack(spacing: 8) {
                     Text("基本信息未取到")
-                        .font(AppFont.detail)
+                        .font(AppFont.caption)
                         .foregroundStyle(Tok.labelSecondary)
                     Spacer()
                     Button("重试") { openBranch(id: branchId, name: branchName) }
@@ -811,19 +811,19 @@ struct LongHuBangSheet: View {
                 .revealIn(1)
             }
 
-            HStack(spacing: 6) {
+            HStack(spacing: 8) {
                 Text("最近上榜操作")
-                    .font(AppFont.detail.weight(.medium))
+                    .font(AppFont.caption.weight(.medium))
                     .foregroundStyle(Tok.label)
                 if branchOpsTotal > 0 {
                     Text("共 \(branchOpsTotal) 条")
-                        .font(AppFont.detailSmall)
+                        .font(AppFont.micro)
                         .foregroundStyle(Tok.labelSecondary)
                 }
                 Spacer()
                 if branchOps.count > 0 && branchOpsTotal > branchOps.count {
                     Text("已显示 \(branchOps.count) 条")
-                        .font(AppFont.detailSmall)
+                        .font(AppFont.micro)
                         .foregroundStyle(Tok.labelSecondary)
                 }
             }
@@ -852,7 +852,7 @@ struct LongHuBangSheet: View {
                     HStack(spacing: 8) {
                         if branchOpsMoreFailed {
                             Text("加载更多失败")
-                                .font(AppFont.detailSmall)
+                                .font(AppFont.micro)
                                 .foregroundStyle(Tok.labelSecondary)
                         }
                         Spacer()
@@ -879,7 +879,7 @@ struct LongHuBangSheet: View {
         switch c.id {
         case "date":
             Text(op.tradeDate)
-                .font(AppFont.detailSmall.monospacedDigit())
+                .font(AppFont.micro.monospacedDigit())
                 .foregroundStyle(Tok.labelSecondary)
         case "stock":
             Button {
@@ -890,7 +890,7 @@ struct LongHuBangSheet: View {
                         .foregroundStyle(Tok.label)
                         .lineLimit(1)
                     Text(op.code)
-                        .font(AppFont.detailSmall.monospacedDigit())
+                        .font(AppFont.micro.monospacedDigit())
                         .foregroundStyle(Tok.labelSecondary)
                 }
                 .contentShape(Rectangle())

@@ -7,7 +7,7 @@ import DatumCore
 // ## 字号与间距档位（定稿）
 //
 // **字号**（全部走语义字号，**不写 pt** —— `AppFont` 那套 9/10/11pt 只给详情页的密集网格）：
-//   页名 `.title3.bold()`（15）＞ 卡片标题 `.headline`（13，由 `Card` 统一提供）
+//   页名 `AppFont.metric`（15）＞ 卡片标题 `.headline`（13，由 `Card` 统一提供）
 //   ＞ 行标签 `.callout(.bold)`（13）＞ 正文/次要 `.caption`（11）＞ 可选提示 `.caption2`（10）
 //
 // **注脚只许两档**（多于两档会让同一种"小字说明"看着不一样）：
@@ -115,7 +115,7 @@ struct SettingsView: View {
                     PageActionBar(showsUpdateStamp: false) { }
                 }
                 FitScrollView {
-                    VStack(spacing: 14) {
+                    VStack(spacing: 16) {
                         settingsPage(category)
                     }
                     .padding(16)
@@ -152,11 +152,11 @@ struct SettingsView: View {
     // MARK: 数据源自检
 
     var selftestSection: some View {
-        VStack(alignment: .leading, spacing: 10) {
+        VStack(alignment: .leading, spacing: 12) {
                 // 上方：已接入数据源胶囊
-                VStack(alignment: .leading, spacing: 6) {
+                VStack(alignment: .leading, spacing: 8) {
                     Text("已接入数据源")
-                        .font(.caption.bold()).foregroundStyle(.secondary)
+                        .font(AppFont.caption.weight(.semibold)).foregroundStyle(.secondary)
                     HStack(spacing: 8) {
                         if store.busy.contains("selftest") {
                             ForEach(Self.knownSources, id: \.self) { _ in
@@ -189,13 +189,13 @@ struct SettingsView: View {
                     }
                 }
 
-                HStack(spacing: 10) {
+                HStack(spacing: 12) {
                     if let t = store.lastSelftestAt {
                         Label("最后自检 " + Self.fmtTime(t), systemImage: "clock")
-                            .font(.caption).foregroundStyle(.secondary)
+                            .font(AppFont.caption).foregroundStyle(.secondary)
                     } else {
                         Text("尚未自检")
-                            .font(.caption).foregroundStyle(.secondary)
+                            .font(AppFont.caption).foregroundStyle(.secondary)
                     }
                     Spacer()
                     Button {
@@ -224,17 +224,17 @@ struct SettingsView: View {
             default: return .secondary
             }
         }()
-        return HStack(spacing: 5) {
+        return HStack(spacing: 8) {
             Circle().fill(name == nil ? Tok.stroke : color)
                 .frame(width: 7, height: 7)
             Text(name ?? "检测中")
             if let ok, let total {
                 Text("\(ok)/\(total)")
-                    .font(.caption2).foregroundStyle(.secondary).monospacedDigit()
+                    .font(AppFont.micro).foregroundStyle(.secondary).monospacedDigit()
             }
         }
-        .font(.callout)
-        .padding(.horizontal, 10)
+        .font(AppFont.bodySmall)
+        .padding(.horizontal, 12)
         .padding(.vertical, 4)
         .background(
             // ⚠ 走 `Tok.tint` 而不是裸透明度：三元表达式里的裸透明度（如
@@ -268,28 +268,28 @@ struct SettingsView: View {
             guard let c else { return running ? "…" : "--" }
             return "\(c["ok_count"].intOrZero)/\(c["total"].intOrZero)"
         }()
-        return HStack(spacing: 10) {
+        return HStack(spacing: 12) {
             Text(cap)
                 .frame(width: 76, alignment: .leading)
             Text("(\(countText))")
-                .font(.caption.monospacedDigit())
+                .font(AppFont.caption.monospacedDigit())
                 .foregroundStyle(.secondary)
                 .frame(width: 44, alignment: .leading)
             Text(c?["detail"].stringOrDash.isEmpty == true ? (running ? "检测中…" : "待检测") : (c?["detail"].string ?? ""))
-                .font(.caption)
+                .font(AppFont.caption)
                 .foregroundStyle(.secondary)
                 .lineLimit(1)
                 .truncationMode(.middle)
             Spacer()
             HStack(spacing: 4) {
                 Text(statusLabel(c, running: running))
-                    .font(.caption2)
+                    .font(AppFont.micro)
                     .foregroundStyle(statusColor)
                 Circle().fill(statusColor).frame(width: 8, height: 8)
             }
             .frame(width: 64, alignment: .trailing)
         }
-        .font(.callout)
+        .font(AppFont.bodySmall)
     }
 
     private func statusLabel(_ c: JSONValue?, running: Bool) -> String {
@@ -325,20 +325,20 @@ struct SettingsView: View {
                 .frame(width: 96, height: 96)
                 .shadow(color: Tok.shadow, radius: 14, y: 6)
             Text("Datum")
-                .font(.title2.bold())
-                .padding(.top, 14)
+                .font(AppFont.pageTitle)
+                .padding(.top, 16)
             Text("版本 v\(AppInfo.version) · 构建 \(AppInfo.buildDate)")
-                .font(.caption.monospacedDigit())
+                .font(AppFont.caption.monospacedDigit())
                 .foregroundStyle(.secondary)
-                .padding(.top, 6)
+                .padding(.top, 8)
             // 静默检查发现的新版本（`UpdateCenter` 每日查一次，不弹窗只提示）
             if let newVersion = UpdateCenter.shared.availableVersion {
                 Text("发现新版本 v\(newVersion)")
-                    .font(.caption.bold())
+                    .font(AppFont.caption.weight(.semibold))
                     .foregroundStyle(Sem.info)
                     .padding(.top, 4)
             }
-            HStack(spacing: 10) {
+            HStack(spacing: 12) {
                 Button("检查更新…") {
                     UpdateCenter.shared.checkForUpdates()
                 }
@@ -360,12 +360,12 @@ struct SettingsView: View {
             .padding(.top, 16)
             Text("本应用为信号分析与决策辅助工具，不构成投资建议，不含下单交易功能。"
                  + "所有买卖决策由用户在券商端人工执行，盈亏自负。")
-                .font(AppFont.detail)
+                .font(AppFont.caption)
                 .foregroundStyle(.secondary)
                 .multilineTextAlignment(.center)
                 .lineSpacing(2)
                 .frame(maxWidth: 430)
-                .padding(.top, 18)
+                .padding(.top, 16)
             Spacer(minLength: 20)
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity)

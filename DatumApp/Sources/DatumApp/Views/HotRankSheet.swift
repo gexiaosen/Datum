@@ -184,9 +184,9 @@ struct HotRankSheet: View {
             Image(systemName: embedded && initialTab == .t0 ? "arrow.2.squarepath" : "flame.fill")
                 .foregroundStyle(embedded && initialTab == .t0 ? Sem.info : Sem.warn)
             Text(headerTitle)
-                .font(.headline)
+                .font(AppFont.section)
             Text(periodTitle)
-                .font(.callout)
+                .font(AppFont.bodySmall)
                 .foregroundStyle(Tok.labelSecondary)
             Spacer()
             RefreshButton(isBusy: isCurrentLoading, isDisabled: isCurrentLoading) {
@@ -262,11 +262,11 @@ struct HotRankSheet: View {
         case "tag":
             if let t = r.popularityTag, !t.isEmpty {
                 Text(t)
-                    .font(AppFont.detailSmall.weight(.medium))
+                    .font(AppFont.micro.weight(.medium))
                     .foregroundStyle(Sem.warn)
                     .lineLimit(1)
-                    .padding(.horizontal, 5).padding(.vertical, 1)
-                    .background(Tok.tint(Sem.warn, .chip), in: RoundedRectangle(cornerRadius: 4))
+                    .padding(.horizontal, 8).padding(.vertical, 4)
+                    .background(Tok.tint(Sem.warn, .chip), in: RoundedRectangle(cornerRadius: Radius.xs))
             } else {
                 dash
             }
@@ -275,14 +275,14 @@ struct HotRankSheet: View {
                 dash
             } else {
                 Text(r.conceptTags.joined(separator: " · "))
-                    .font(AppFont.detailSmall)
+                    .font(AppFont.micro)
                     .foregroundStyle(Tok.labelSecondary)
                     .lineLimit(1)
                     .help(r.conceptTags.joined(separator: " · "))
             }
         case "topic":
             Text(r.analyseTitle.isEmpty ? "—" : r.analyseTitle)
-                .font(AppFont.detailSmall)
+                .font(AppFont.micro)
                 .foregroundStyle(Tok.labelSecondary)
                 .lineLimit(1)
                 .help(r.analyseTitle)
@@ -329,7 +329,7 @@ struct HotRankSheet: View {
         case "name": hotNameCell(code: r.code, name: r.name, isFund: true)
         case "code":
             Text(r.code)
-                .font(AppFont.detailSmall.monospacedDigit())
+                .font(AppFont.micro.monospacedDigit())
                 .foregroundStyle(Tok.labelSecondary)
         case "hot": Text(StockFmt.compact(r.hotValue))
         case "pct": PnlText(value: r.changePct)
@@ -353,7 +353,7 @@ struct HotRankSheet: View {
 
     @ViewBuilder
     private var t0Tab: some View {
-        VStack(alignment: .leading, spacing: 10) {
+        VStack(alignment: .leading, spacing: 12) {
             // 分类 chips 与「仅留规模最大」开关同一行：开关最右对齐，不再单独占一行。
             HStack(spacing: 8) {
                 GlassSegmented(selection: $t0Category,
@@ -361,7 +361,7 @@ struct HotRankSheet: View {
                     .revealIn(1)
                 Spacer(minLength: 8)
                 Text("\(t0Filtered.count) 只")
-                    .font(AppFont.detailSmall)
+                    .font(AppFont.micro)
                     .foregroundStyle(Tok.labelSecondary)
                 Button {
                     t0MaxScaleOnly.toggle()
@@ -423,7 +423,7 @@ struct HotRankSheet: View {
         case "three": PnlText(value: r.threeMonthPct)
         case "index":
             Text(r.indexName.isEmpty ? (r.indexCode.isEmpty ? "—" : r.indexCode) : r.indexName)
-                .font(AppFont.detailSmall)
+                .font(AppFont.micro)
                 .foregroundStyle(Tok.labelSecondary)
                 .lineLimit(1)
                 .help(r.indexName + (r.indexCode.isEmpty ? "" : " · " + r.indexCode))
@@ -447,7 +447,7 @@ struct HotRankSheet: View {
                     .foregroundStyle(Tok.label)
                     .lineLimit(1)
                 Text(code)
-                    .font(AppFont.detailSmall.monospacedDigit())
+                    .font(AppFont.micro.monospacedDigit())
                     .foregroundStyle(Tok.labelSecondary)
             }
             .contentShape(Rectangle())
@@ -459,7 +459,7 @@ struct HotRankSheet: View {
     private var tableSkeleton: some View {
         VStack(alignment: .leading, spacing: 8) {
             ForEach(0..<8, id: \.self) { _ in
-                RoundedRectangle(cornerRadius: 4)
+                RoundedRectangle(cornerRadius: Radius.xs)
                     .fill(Tok.skeleton)
                     .frame(height: TableMetrics.rowHeight)
             }
@@ -467,7 +467,7 @@ struct HotRankSheet: View {
     }
 
     private func failureView(title: String, retry: @escaping () -> Void) -> some View {
-        VStack(alignment: .leading, spacing: 10) {
+        VStack(alignment: .leading, spacing: 12) {
             EmptyStateView(icon: "exclamationmark.triangle",
                            title: title,
                            hint: "数据源暂不可用或返回异常，可稍后重试",

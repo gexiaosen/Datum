@@ -36,9 +36,9 @@ extension StockDetailSheet {
     private var fundFlowCardBody: some View {
         Card("资金流向", subtitle: fundFlowSubtitle) {
             if let s = FundFlowStats.summarize(fundFlow) {
-                VStack(alignment: .leading, spacing: 9) {
+                VStack(alignment: .leading, spacing: 8) {
                     fundFlowBars(fundFlow)
-                    HStack(spacing: 14) {
+                    HStack(spacing: 16) {
                         flowCell("最近一日", StockFmt.signedFlow(s.latestMainNet), Sem.pnl(s.latestMainNet))
                         flowCell("近 \(s.days) 日累计", StockFmt.signedFlow(s.sumMainNet), Sem.pnl(s.sumMainNet))
                         flowCell("净流入天数", "\(s.inflowDays) / \(s.days)",
@@ -52,13 +52,13 @@ extension StockDetailSheet {
                 }
             } else if fundFlowLoading {
                 // 骨架用与数字块**逐行等高**的占位，避免加载完成时跳动（与 chipCard 同款）
-                VStack(alignment: .leading, spacing: 9) {
-                    RoundedRectangle(cornerRadius: 4).fill(Tok.skeleton).frame(height: 32)
-                    RoundedRectangle(cornerRadius: 4).fill(Tok.skeleton).frame(height: 30)
+                VStack(alignment: .leading, spacing: 8) {
+                    RoundedRectangle(cornerRadius: Radius.xs).fill(Tok.skeleton).frame(height: 32)
+                    RoundedRectangle(cornerRadius: Radius.xs).fill(Tok.skeleton).frame(height: 30)
                 }
             } else {
                 Text("暂无资金流数据 · 收盘后自动抓取（每只票需先有至少一个交易日的记录）")
-                    .font(.caption).foregroundStyle(.secondary)
+                    .font(AppFont.caption).foregroundStyle(.secondary)
             }
         }
     }
@@ -68,7 +68,7 @@ extension StockDetailSheet {
         // ⚠ 归一化基准取**绝对值最大值**而不是最大值：全为流出时用最大值（负数）做分母
         //   会让所有柱子高度变负 → 画面空白，而且不报错。
         let peak = max(pts.map { abs($0.mainNet) }.max() ?? 0, 1)
-        return HStack(alignment: .bottom, spacing: 2) {
+        return HStack(alignment: .bottom, spacing: 4) {
             ForEach(pts, id: \.date) { p in
                 Capsule()
                     .fill(Tok.tint(Sem.pnl(p.mainNet), .strong))
@@ -132,8 +132,8 @@ extension StockDetailSheet {
     func miniBadge(_ text: String, _ color: Color) -> some View {
         Text(text)
             .font(AppFont.micro.weight(.semibold))
-            .padding(.horizontal, 4).padding(.vertical, 1)
-            .background(Tok.tint(color), in: RoundedRectangle(cornerRadius: 4))
+            .padding(.horizontal, 4).padding(.vertical, 4)
+            .background(Tok.tint(color), in: RoundedRectangle(cornerRadius: Radius.xs))
             .foregroundStyle(color)
     }
 }

@@ -34,7 +34,7 @@ extension WatchlistView {
                         holdingHeaderBar(count: items.count, layout: layout)
                         Divider()
                         ScrollView {
-                            LazyVStack(spacing: 2) {
+                            LazyVStack(spacing: 4) {
                                 ForEach(items, id: \.code) { item in
                                     holdingRow(item, layout: layout)
                                 }
@@ -67,14 +67,14 @@ extension WatchlistView {
                                 active: sortStates[Self.holdingSortGroup],
                                 onSort: { toggleHoldingSort($0) })
             }
-            HStack(spacing: 10) {
+            HStack(spacing: 12) {
                 Button {
                     showHoldingColumnSettings = true
                 } label: {
                     Image(systemName: "slider.horizontal.3")
-                        .font(.callout)
+                        .font(AppFont.bodySmall)
                         .frame(width: 26, height: 26)
-                        .background(Tok.chip, in: RoundedRectangle(cornerRadius: 6))
+                        .background(Tok.chip, in: RoundedRectangle(cornerRadius: Radius.sm))
                 }
                 .buttonStyle(.plain)
                 .help("编辑表头：勾选 / 拖拽调整显示的指标列（\(holdingSelectedColumns.count)/\(HoldingColumn.allCases.count)）")
@@ -96,8 +96,8 @@ extension WatchlistView {
         // 原先这里自己写 `.caption2 + .secondary`，两张表表头字不一样大）
         .font(TableMetrics.headerFont)
         .foregroundStyle(TableMetrics.headerColor)
-        .padding(.horizontal, 10)
-        .padding(.vertical, 7)
+        .padding(.horizontal, 12)
+        .padding(.vertical, 8)
         // 表头铺满可用宽：与自选表头同一口径，避免内容按宽度居中后右侧留大片空白
         .frame(maxWidth: .infinity, alignment: .leading)
         .padding(.horizontal, 12)
@@ -160,9 +160,9 @@ extension WatchlistView {
             // id 用格标题：`cells` 会按条件增删
             // （如"行情缺失"只在 missing>0 时追加），`\.offset` 会让后面的格子串位
             ForEach(Array(cells.enumerated()), id: \.element.0) { _, c in
-                VStack(alignment: .center, spacing: 2) {
-                    Text(c.0).font(.caption2).foregroundStyle(.secondary)
-                    RollingNumber(c.1, text: c.2, font: .callout.bold(), color: c.3)
+                VStack(alignment: .center, spacing: 4) {
+                    Text(c.0).font(AppFont.micro).foregroundStyle(.secondary)
+                    RollingNumber(c.1, text: c.2, font: AppFont.bodySmall.weight(.semibold), color: c.3)
                 }
                 if c.0 != cells.last!.0 { Divider().frame(height: 24) }
             }
@@ -181,12 +181,12 @@ extension WatchlistView {
             // ⚠ 本页每行都是持仓 ⇒ 那枚恒为"亮蓝实心"，点它开「编辑持仓信息」。
             // ⚠ 「编辑持仓」不放行尾悬停区（同一个动作不留两条入口）。
             HStack(spacing: 4) {
-                VStack(spacing: 2) {
+                VStack(spacing: 4) {
                     holdingToggle(item: item)
                     alertBell(code: code, name: name)
                 }
-                VStack(alignment: .leading, spacing: 2) {
-                    Text(name).font(.callout.bold()).lineLimit(1).help(name)
+                VStack(alignment: .leading, spacing: 4) {
+                    Text(name).font(AppFont.bodySmall.weight(.semibold)).lineLimit(1).help(name)
                     MarketCodeLabel(code: code)
                 }
                 .frame(maxWidth: .infinity, alignment: .leading)
@@ -196,7 +196,7 @@ extension WatchlistView {
             Group {
                 if let q = live {
                     Text(StockFmt.price(q.currentPrice, code: q.code))
-                        .font(.callout.monospacedDigit())
+                        .font(AppFont.bodySmall.monospacedDigit())
                         // 数字滚动需要 animation 驱动（`contentTransition` 只声明过渡形态、不带时长）——
                         // `motionAware` 顺带满足减弱动态
                         .contentTransition(.numericText(value: q.currentPrice))
@@ -210,14 +210,14 @@ extension WatchlistView {
             // ⚠ 与表头 `WatchHeaderCell` 共用同一枚列宽与对齐，不挂 `fixedSize`，严格同 x。
             ForEach(holdingOrderedColumns) { col in
                 Text(col.text(item: item, live: live))
-                    .font(.caption.monospacedDigit())
+                    .font(AppFont.caption.monospacedDigit())
                     .foregroundStyle(col.color(item: item, live: live))
                     .lineLimit(1)
                     .minimumScaleFactor(0.6)
                     .frame(width: layout.width(of: col), alignment: col.alignment)
             }
             // 末尾操作区：悬停显示「清仓」
-            HStack(spacing: 2) {
+            HStack(spacing: 4) {
                 if isHover {
                     rowAction(icon: "xmark", help: "清仓", tint: Sem.up) {
                         rowRemoval = RowRemoval(code: code, name: name, isHolding: true)
@@ -228,8 +228,8 @@ extension WatchlistView {
             .frame(width: layout.actionsWidth)
             .animation(Mot.hover, value: isHover)
         }
-        .padding(.horizontal, 10).padding(.vertical, 7)
-        .background(RoundedRectangle(cornerRadius: 8)
+        .padding(.horizontal, 12).padding(.vertical, 8)
+        .background(RoundedRectangle(cornerRadius: Radius.sm)
             .fill(isHover ? Tok.chip : Tok.row)
             .animation(Mot.hover, value: isHover))
         .contentShape(Rectangle())
@@ -303,16 +303,16 @@ extension WatchlistView {
         let code = item?.code ?? ""
         let name = item?.displayName ?? code
         let price = store.liveQuotes[code]?.currentPrice
-        return VStack(spacing: 14) {
+        return VStack(spacing: 16) {
             VStack(spacing: 4) {
-                Text("编辑持仓 · \(name)").font(.headline)
+                Text("编辑持仓 · \(name)").font(AppFont.section)
                 if let p = price {
-                    Text("现价 \(String(format: "%.2f", p))").font(.caption).foregroundStyle(.secondary)
+                    Text("现价 \(String(format: "%.2f", p))").font(AppFont.caption).foregroundStyle(.secondary)
                 }
             }
             HStack(spacing: 12) {
                 VStack(alignment: .leading, spacing: 4) {
-                    Text("成本价").font(.caption).foregroundStyle(.secondary)
+                    Text("成本价").font(AppFont.caption).foregroundStyle(.secondary)
                     // 提示语用 3 位小数的例子（摊薄成本 / ETF 净值就是 3 位）
                     TextField("如 16.505", text: $holdCost)
                         .focused($holdCostFocused)
@@ -320,7 +320,7 @@ extension WatchlistView {
                         .frame(width: 110)
                 }
                 VStack(alignment: .leading, spacing: 4) {
-                    Text("持有数量（股）").font(.caption).foregroundStyle(.secondary)
+                    Text("持有数量（股）").font(AppFont.caption).foregroundStyle(.secondary)
                     TextField("如 500", text: $holdShares)
                         .textFieldStyle(.roundedBorder)
                         .frame(width: 110)
@@ -329,7 +329,7 @@ extension WatchlistView {
             if let c = Double(holdCost), let s = Double(holdShares), c > 0, s > 0, let p = price {
                 let pnlPct = (p - c) / c * 100
                 Text("按当前价：盈亏 \(String(format: "%+.2f%%", pnlPct))")
-                    .font(.caption)
+                    .font(AppFont.caption)
                     .foregroundStyle(Sem.pnl(pnlPct))
             }
             HStack(spacing: 12) {

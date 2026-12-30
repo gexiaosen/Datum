@@ -15,23 +15,23 @@ extension StockDetailSheet {
             Group {
                 if fcLoading {
                     VStack(alignment: .leading, spacing: 8) {
-                        RoundedRectangle(cornerRadius: 6)
+                        RoundedRectangle(cornerRadius: Radius.sm)
                             .fill(Tok.skeleton).frame(height: 20)
-                        RoundedRectangle(cornerRadius: 6)
+                        RoundedRectangle(cornerRadius: Radius.sm)
                             .fill(Tok.skeleton).frame(height: 20)
-                        RoundedRectangle(cornerRadius: 6)
+                        RoundedRectangle(cornerRadius: Radius.sm)
                             .fill(Tok.skeleton).frame(height: 14)
                     }
                 } else if let e = fcError {
-                    HStack(alignment: .top, spacing: 6) {
+                    HStack(alignment: .top, spacing: 8) {
                         Image(systemName: "exclamationmark.triangle.fill")
-                            .font(.caption).foregroundStyle(Sem.warn)
-                        Text(e).font(.caption).foregroundStyle(.secondary)
+                            .font(AppFont.caption).foregroundStyle(Sem.warn)
+                        Text(e).font(AppFont.caption).foregroundStyle(.secondary)
                         Spacer()
                     }
                 } else if let r = fc {
-                    VStack(alignment: .leading, spacing: 6) {
-                        HStack(alignment: .top, spacing: 22) {
+                    VStack(alignment: .leading, spacing: 8) {
+                        HStack(alignment: .top, spacing: 24) {
                             rangeMini("次日高点", central: r.highCentralOrNil,
                                       edge: r.highOptimisticOrNil,
                                       edgeTag: "上限", color: Sem.up)
@@ -54,7 +54,7 @@ extension StockDetailSheet {
                                     ForecastSheet(presetCode: code)
                                 }
                         }
-                        Text(fcMetaLine(r)).font(.caption2).foregroundStyle(.secondary)
+                        Text(fcMetaLine(r)).font(AppFont.micro).foregroundStyle(.secondary)
                             .lineLimit(2)
                     }
                 }
@@ -72,14 +72,14 @@ extension StockDetailSheet {
 
     private func rangeMini(_ title: String, central: Double?, edge: Double?,
                            edgeTag: String, color: Color) -> some View {
-        VStack(alignment: .leading, spacing: 1) {
-            Text(title).font(.caption2).foregroundStyle(.secondary)
-            HStack(alignment: .firstTextBaseline, spacing: 5) {
+        VStack(alignment: .leading, spacing: 4) {
+            Text(title).font(AppFont.micro).foregroundStyle(.secondary)
+            HStack(alignment: .firstTextBaseline, spacing: 8) {
                 Text(central.map { StockFmt.price($0, code: code) } ?? "—")
                     .font(AppFont.display(20))
                     .monospacedDigit().foregroundStyle(color)
                 Text("\(edgeTag) \(edge.map { StockFmt.price($0, code: code) } ?? "—")")
-                    .font(.caption).monospacedDigit().foregroundStyle(color)
+                    .font(AppFont.caption).monospacedDigit().foregroundStyle(color)
             }
         }
     }
@@ -141,12 +141,12 @@ extension StockDetailSheet {
         if dailyKlineLoading || !dailyKline.isEmpty {
             Card("筹码分布", subtitle: chipSubtitle) {
                 if let s = chipStats {
-                    VStack(alignment: .leading, spacing: 9) {
+                    VStack(alignment: .leading, spacing: 8) {
                         // 获利盘 / 套牢盘：一条比例条 + 两端数字（A股惯例：获利红、套牢绿）
                         HStack(spacing: 8) {
-                            Text("获利盘").font(.caption).foregroundStyle(.secondary)
+                            Text("获利盘").font(AppFont.caption).foregroundStyle(.secondary)
                             Text(String(format: "%.1f%%", s.profitRatio * 100))
-                                .font(AppFont.displayNumeric(14)).foregroundStyle(Sem.up)
+                                .font(AppFont.displayNumeric(16)).foregroundStyle(Sem.up)
                             GeometryReader { geo in
                                 ZStack(alignment: .leading) {
                                     Capsule().fill(Tok.tint(Sem.down, .strong))
@@ -156,10 +156,10 @@ extension StockDetailSheet {
                             }
                             .frame(height: 7)
                             Text(String(format: "%.1f%%", s.aboveMass * 100))
-                                .font(AppFont.displayNumeric(14)).foregroundStyle(Sem.down)
-                            Text("套牢盘").font(.caption).foregroundStyle(.secondary)
+                                .font(AppFont.displayNumeric(16)).foregroundStyle(Sem.down)
+                            Text("套牢盘").font(AppFont.caption).foregroundStyle(.secondary)
                         }
-                        HStack(spacing: 14) {
+                        HStack(spacing: 16) {
                             chipCell("平均成本", StockFmt.price(s.avgCost, code: code), nil)
                             chipCell("90% 成本区间",
                                      StockFmt.price(s.cost90Low, code: code) + " ~ " + StockFmt.price(s.cost90High, code: code), nil)
@@ -169,15 +169,15 @@ extension StockDetailSheet {
                         }
                     }
                 } else if dailyKlineLoading {
-                    VStack(alignment: .leading, spacing: 9) {
-                        RoundedRectangle(cornerRadius: 4).fill(Tok.skeleton).frame(height: 17)
-                        RoundedRectangle(cornerRadius: 4).fill(Tok.skeleton).frame(height: 30)
+                    VStack(alignment: .leading, spacing: 8) {
+                        RoundedRectangle(cornerRadius: Radius.xs).fill(Tok.skeleton).frame(height: 17)
+                        RoundedRectangle(cornerRadius: Radius.xs).fill(Tok.skeleton).frame(height: 30)
                     }
                 } else {
                     // ⚠ 补上根数：只说"不足"用户不知道差多少；
                     //   根数取自 Core 常量（不写死），配置改了文案跟着改。
                     Text("日K 不足 \(ChipDistribution.minBars) 根，算不出筹码分布")
-                        .font(.caption).foregroundStyle(.secondary)
+                        .font(AppFont.caption).foregroundStyle(.secondary)
                 }
             }
         }
@@ -258,15 +258,15 @@ extension StockDetailSheet {
     }
 
     private func patternRow(_ h: PatternHit) -> some View {
-        VStack(alignment: .leading, spacing: 2) {
-            HStack(spacing: 6) {
+        VStack(alignment: .leading, spacing: 4) {
+            HStack(spacing: 8) {
                 Text(h.name).font(AppFont.bodySmall.weight(.semibold))
                 miniBadge(h.direction.label, patternColor(h.direction))
-                Text("\(h.bars) 根K线").font(AppFont.detailSmall).foregroundStyle(.secondary)
+                Text("\(h.bars) 根K线").font(AppFont.micro).foregroundStyle(.secondary)
                 Spacer(minLength: 0)
             }
             Text(h.note)
-                .font(AppFont.detailSmall).foregroundStyle(.secondary)
+                .font(AppFont.micro).foregroundStyle(.secondary)
                 .fixedSize(horizontal: false, vertical: true)
         }
     }
@@ -274,14 +274,14 @@ extension StockDetailSheet {
     /// 第二组的一行（量能 / 连续性）。形状相同，但没有"几根K线"那一栏 ——
     /// 量能是**当日**特征，连续性已经写在 `note` 里。
     private func signalRow(_ s: KLineSignals.Signal) -> some View {
-        VStack(alignment: .leading, spacing: 2) {
-            HStack(spacing: 6) {
+        VStack(alignment: .leading, spacing: 4) {
+            HStack(spacing: 8) {
                 Text(s.name).font(AppFont.bodySmall.weight(.semibold))
                 miniBadge(s.direction.label, patternColor(s.direction))
                 Spacer(minLength: 0)
             }
             Text(s.note)
-                .font(AppFont.detailSmall).foregroundStyle(.secondary)
+                .font(AppFont.micro).foregroundStyle(.secondary)
                 .fixedSize(horizontal: false, vertical: true)
         }
     }
@@ -316,10 +316,10 @@ extension StockDetailSheet {
         if dailyKlineLoading || !patternBars.isEmpty {
             Card("K 线形态", subtitle: patternSubtitle) {
                 if let r = patternResult {
-                    VStack(alignment: .leading, spacing: 9) {
+                    VStack(alignment: .leading, spacing: 8) {
                         if r.hits.isEmpty {
                             Text("\(patternBars.last?.date ?? "") 未命中 12 个形态中的任何一个")
-                                .font(.caption).foregroundStyle(.secondary)
+                                .font(AppFont.caption).foregroundStyle(.secondary)
                         } else {
                             ForEach(r.hits, id: \.shape) { patternRow($0) }
                         }
@@ -328,9 +328,9 @@ extension StockDetailSheet {
                         //   所以用小标题分组，而不是混进同一个列表。
                         if !patternSignals.isEmpty {
                             Text("量能 · 连续")
-                                .font(AppFont.detailSmall.weight(.semibold))
+                                .font(AppFont.micro.weight(.semibold))
                                 .foregroundStyle(.secondary)
-                                .padding(.top, 2)
+                                .padding(.top, 4)
                             ForEach(patternSignals, id: \.kind.rawValue) { signalRow($0) }
                         }
                         // ⚠ 口径收进小问号（2026-10-19）：原来是整段常显文字（3~6 行），
@@ -339,13 +339,13 @@ extension StockDetailSheet {
                     }
                 } else if dailyKlineLoading {
                     // 骨架用与命中行**逐行等高**的占位，避免加载完成时跳动（与 chipCard 同款）
-                    VStack(alignment: .leading, spacing: 9) {
-                        RoundedRectangle(cornerRadius: 4).fill(Tok.skeleton).frame(height: 15)
-                        RoundedRectangle(cornerRadius: 4).fill(Tok.skeleton).frame(height: 15)
+                    VStack(alignment: .leading, spacing: 8) {
+                        RoundedRectangle(cornerRadius: Radius.xs).fill(Tok.skeleton).frame(height: 15)
+                        RoundedRectangle(cornerRadius: Radius.xs).fill(Tok.skeleton).frame(height: 15)
                     }
                 } else {
                     Text("日K 不足 \(KLinePatterns.minBars) 根，无法识别形态")
-                        .font(.caption).foregroundStyle(.secondary)
+                        .font(AppFont.caption).foregroundStyle(.secondary)
                 }
             }
         }
@@ -374,8 +374,8 @@ extension StockDetailSheet {
                 if dailyKlineLoading {
                     // ⚠ 不能走下面那条"不足 N 根"：日K还在路上时说"不足"是**错的结论**
                     VStack(alignment: .leading, spacing: 8) {
-                        RoundedRectangle(cornerRadius: 4).fill(Tok.skeleton).frame(height: 15)
-                        RoundedRectangle(cornerRadius: 4).fill(Tok.skeleton).frame(height: 15)
+                        RoundedRectangle(cornerRadius: Radius.xs).fill(Tok.skeleton).frame(height: 15)
+                        RoundedRectangle(cornerRadius: Radius.xs).fill(Tok.skeleton).frame(height: 15)
                     }
                 } else if indicators.barsUsed >= Self.indicatorMinBars {
                     VStack(alignment: .leading, spacing: 8) {
@@ -393,7 +393,7 @@ extension StockDetailSheet {
                     }
                 } else {
                     Text("日K 不足 \(Self.indicatorMinBars) 根，算不出这些指标")
-                        .font(.caption).foregroundStyle(.secondary)
+                        .font(AppFont.caption).foregroundStyle(.secondary)
                 }
             }
         }
@@ -462,13 +462,13 @@ extension StockDetailSheet {
                     }
                     if let a = limitUpAnalysis, a.strength.count > 1 {
                         VStack(alignment: .leading, spacing: 4) {
-                            HStack(spacing: 6) {
+                            HStack(spacing: 8) {
                                 Text("涨停强度")
-                                    .font(AppFont.detailSmall)
+                                    .font(AppFont.micro)
                                     .foregroundStyle(Tok.labelSecondary)
                                 Spacer(minLength: 8)
                                 Text("柱 = 封板资金 · 线 = 连板高度")
-                                    .font(AppFont.detailSmall)
+                                    .font(AppFont.micro)
                                     .foregroundStyle(Tok.labelSecondary)
                             }
                             LimitUpStrengthCanvas(points: a.strength)
@@ -480,31 +480,31 @@ extension StockDetailSheet {
                                 Spacer()
                                 Text(a.strength.last?.date ?? "")
                             }
-                            .font(AppFont.detailSmall.monospacedDigit())
+                            .font(AppFont.micro.monospacedDigit())
                             .foregroundStyle(Tok.labelSecondary)
                         }
-                        .padding(.top, 2)
+                        .padding(.top, 4)
                     }
                     if let a = limitUpAnalysis, !a.records.isEmpty {
                         VStack(alignment: .leading, spacing: 4) {
                             Text("历史涨停记录")
-                                .font(AppFont.detailSmall)
+                                .font(AppFont.micro)
                                 .foregroundStyle(Tok.labelSecondary)
                             ForEach(Array(a.records.suffix(8).reversed()), id: \.date) { rec in
                                 HStack(spacing: 8) {
                                     Text(rec.date)
-                                        .font(AppFont.detailSmall.monospacedDigit())
+                                        .font(AppFont.micro.monospacedDigit())
                                         .foregroundStyle(Tok.label)
                                     Text(rec.streakText)
-                                        .font(AppFont.detailSmall)
+                                        .font(AppFont.micro)
                                         .foregroundStyle(Tok.labelSecondary)
                                     Spacer(minLength: 8)
                                     Text("封单 \(StockFmt.turnover(rec.sealFund / 10000))")
-                                        .font(AppFont.detailSmall.monospacedDigit())
+                                        .font(AppFont.micro.monospacedDigit())
                                         .foregroundStyle(Tok.labelSecondary)
                                     if rec.brokenCount > 0 {
                                         Text("炸 \(rec.brokenCount)")
-                                            .font(AppFont.detailSmall)
+                                            .font(AppFont.micro)
                                             .foregroundStyle(Sem.warn)
                                     }
                                 }
@@ -512,18 +512,18 @@ extension StockDetailSheet {
                         }
                     }
                     if let reason = limitUpReason, !reason.reason.isEmpty {
-                        VStack(alignment: .leading, spacing: 3) {
+                        VStack(alignment: .leading, spacing: 4) {
                             Text("涨停原因 · 同花顺")
-                                .font(AppFont.detailSmall)
+                                .font(AppFont.micro)
                                 .foregroundStyle(Tok.labelSecondary)
                             Text(reason.reason)
-                                .font(AppFont.detail)
+                                .font(AppFont.caption)
                                 .foregroundStyle(Tok.label)
                                 .fixedSize(horizontal: false, vertical: true)
                         }
                     } else if limitUpReasonLoading {
                         Text("涨停原因补齐中…")
-                            .font(AppFont.detailSmall)
+                            .font(AppFont.micro)
                             .foregroundStyle(Tok.labelSecondary)
                     }
                     CaliberTip(text: "结构字段来自东财涨停池（收盘后抓取）；涨停原因来自同花顺涨停池，"
@@ -534,7 +534,7 @@ extension StockDetailSheet {
                     // ⚠ 不用 `**`：这一句带插值，虽然仍走 LocalizedStringKey，但为免踩
                     //   "拼出来就变 String" 那条坑，统一用「」
                     Text("库内最近 \(limitUpCoveredDays) 个交易日「没有」该股的涨停记录")
-                        .font(.caption).foregroundStyle(.secondary)
+                        .font(AppFont.caption).foregroundStyle(.secondary)
                 }
             }
         }
@@ -607,10 +607,10 @@ extension StockDetailSheet {
                             .foregroundStyle(s.clean ? AnyShapeStyle(Sem.down)
                                                      : AnyShapeStyle(Sem.warn))
                         Text(s.clean ? "满足「无大幅回撤」" : "不满足「无大幅回撤」")
-                            .font(.callout)
+                            .font(AppFont.bodySmall)
                     }
                     CaliberTip(text: drawdownCaliber(s), title: "回撤风险口径")
-                        .font(AppFont.detail).foregroundStyle(.secondary)
+                        .font(AppFont.caption).foregroundStyle(.secondary)
                         .fixedSize(horizontal: false, vertical: true)
                 }
             }
@@ -659,7 +659,7 @@ private struct LimitUpStrengthCanvas: View {
                 let cx = slot * (CGFloat(i) + 0.5)
                 let h = max(2, size.height * CGFloat(p.sealFund / maxSeal))
                 let rect = CGRect(x: cx - barW / 2, y: size.height - h, width: barW, height: h)
-                context.fill(Path(roundedRect: rect, cornerRadius: 2), with: .color(Sem.upGraph))
+                context.fill(Path(roundedRect: rect, cornerRadius: Radius.xs), with: .color(Sem.upGraph))
                 let y = size.height * CGFloat(1 - Double(p.boards) / maxBoards)
                 let pt = CGPoint(x: cx, y: y)
                 if i == 0 { line.move(to: pt) } else { line.addLine(to: pt) }

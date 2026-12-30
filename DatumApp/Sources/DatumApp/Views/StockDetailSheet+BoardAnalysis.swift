@@ -18,7 +18,7 @@ extension StockDetailSheet {
             if let a = boardAnalysis {
                 if a.industries.isEmpty && a.concepts.isEmpty && a.areas.isEmpty {
                     Text("该标的没有板块归属数据（仅 A 股个股支持）")
-                        .font(.caption).foregroundStyle(.secondary)
+                        .font(AppFont.caption).foregroundStyle(.secondary)
                 } else {
                     VStack(alignment: .leading, spacing: 12) {
                         boardHero(a)
@@ -26,7 +26,7 @@ extension StockDetailSheet {
                             boardConceptBars(a)
                         }
                         if !a.concepts.isEmpty {
-                            HStack(spacing: 6) {
+                            HStack(spacing: 8) {
                                 boardSectionTitle("关联概念")
                                 Text("\(a.concepts.count)")
                                     .font(AppFont.micro)
@@ -63,12 +63,12 @@ extension StockDetailSheet {
                 }
             } else if boardAnalysisLoading {
                 VStack(alignment: .leading, spacing: 8) {
-                    RoundedRectangle(cornerRadius: 6).fill(Tok.skeleton).frame(height: 84)
-                    RoundedRectangle(cornerRadius: 6).fill(Tok.skeleton).frame(height: 74)
+                    RoundedRectangle(cornerRadius: Radius.sm).fill(Tok.skeleton).frame(height: 84)
+                    RoundedRectangle(cornerRadius: Radius.sm).fill(Tok.skeleton).frame(height: 74)
                 }
             } else {
                 Text("暂无板块归属数据（仅 A 股个股支持）")
-                    .font(.caption).foregroundStyle(.secondary)
+                    .font(AppFont.caption).foregroundStyle(.secondary)
             }
         }
     }
@@ -78,10 +78,10 @@ extension StockDetailSheet {
     @ViewBuilder
     private func boardHero(_ a: StockBoardAnalysis) -> some View {
         if let primary = a.primaryIndustry ?? a.industries.last {
-            VStack(alignment: .leading, spacing: 9) {
-                HStack(spacing: 5) {
+            VStack(alignment: .leading, spacing: 8) {
+                HStack(spacing: 8) {
                     Text("所属行业")
-                        .font(AppFont.detailSmall.weight(.medium))
+                        .font(AppFont.micro.weight(.medium))
                         .foregroundStyle(Tok.labelSecondary)
                     Spacer()
                     if let net = primary.mainNet {
@@ -92,7 +92,7 @@ extension StockDetailSheet {
                 }
                 if !a.parentIndustries.isEmpty {
                     Text((a.parentIndustries.map(\.name) + [primary.name]).joined(separator: " › "))
-                        .font(AppFont.detailSmall)
+                        .font(AppFont.micro)
                         .foregroundStyle(Tok.labelSecondary)
                         .lineLimit(2)
                         .fixedSize(horizontal: false, vertical: true)
@@ -113,7 +113,7 @@ extension StockDetailSheet {
                             }
                             if let up = primary.upCount, let down = primary.downCount {
                                 Text("\(up) 涨 / \(down) 跌")
-                                    .font(AppFont.detailSmall)
+                                    .font(AppFont.micro)
                                     .foregroundStyle(Tok.labelSecondary)
                             }
                         }
@@ -132,9 +132,9 @@ extension StockDetailSheet {
                     }
                 }
             }
-            .padding(11)
-            .background(Tok.sunken, in: RoundedRectangle(cornerRadius: 10))
-            .overlay(RoundedRectangle(cornerRadius: 10).stroke(Tok.hairline, lineWidth: 1))
+            .padding(12)
+            .background(Tok.sunken, in: RoundedRectangle(cornerRadius: Radius.md))
+            .overlay(RoundedRectangle(cornerRadius: Radius.md).stroke(Tok.hairline, lineWidth: 1))
             .revealIn(0)
         }
     }
@@ -156,10 +156,10 @@ extension StockDetailSheet {
             .prefix(10))
             .sorted { ($0.changePct ?? 0) < ($1.changePct ?? 0) }
         if !top.isEmpty {
-            VStack(alignment: .leading, spacing: 7) {
+            VStack(alignment: .leading, spacing: 8) {
                 boardSectionTitle("关联概念表现")
                 let maxAbs = max(0.01, top.map { abs($0.changePct ?? 0) }.max() ?? 1)
-                VStack(spacing: 5) {
+                VStack(spacing: 8) {
                     ForEach(top) { item in
                         boardBarRow(item, maxAbs: maxAbs)
                     }
@@ -174,16 +174,16 @@ extension StockDetailSheet {
         let pct = item.changePct ?? 0
         let ratio = min(1.0, abs(pct) / maxAbs)
         let color = Sem.pnl(pct)
-        let row = HStack(spacing: 7) {
+        let row = HStack(spacing: 8) {
             Text(item.name)
-                .font(AppFont.detailSmall)
+                .font(AppFont.micro)
                 .foregroundStyle(Tok.label)
                 .lineLimit(1)
                 .frame(width: 92, alignment: .leading)
             GeometryReader { geo in
                 ZStack(alignment: pct >= 0 ? .leading : .trailing) {
-                    RoundedRectangle(cornerRadius: 4).fill(Tok.chip)
-                    RoundedRectangle(cornerRadius: 4)
+                    RoundedRectangle(cornerRadius: Radius.xs).fill(Tok.chip)
+                    RoundedRectangle(cornerRadius: Radius.xs)
                         .fill(Tok.tint(color, .strong))
                         .frame(width: max(4, geo.size.width * ratio))
                 }
@@ -213,12 +213,12 @@ extension StockDetailSheet {
 
     private func boardSectionTitle(_ text: String) -> some View {
         Text(text)
-            .font(AppFont.detail.weight(.medium))
+            .font(AppFont.caption.weight(.medium))
             .foregroundStyle(Tok.labelSecondary)
     }
 
     private func boardGrid(_ items: [StockBoardQuote]) -> some View {
-        LazyVGrid(columns: [GridItem(.adaptive(minimum: 150), spacing: 6)], spacing: 6) {
+        LazyVGrid(columns: [GridItem(.adaptive(minimum: 150), spacing: 8)], spacing: 8) {
             ForEach(items) { item in
                 BoardQuoteCell(item: item) { tapped in
                     openBoard(tapped)
@@ -228,11 +228,11 @@ extension StockDetailSheet {
     }
 
     private func boardAreaPills(_ items: [StockBoardQuote]) -> some View {
-        LazyVGrid(columns: [GridItem(.adaptive(minimum: 92), spacing: 6)], spacing: 6) {
+        LazyVGrid(columns: [GridItem(.adaptive(minimum: 92), spacing: 8)], spacing: 8) {
             ForEach(items) { item in
-                let content = HStack(spacing: 6) {
+                let content = HStack(spacing: 8) {
                     Text(item.name)
-                        .font(AppFont.detailSmall.weight(.medium))
+                        .font(AppFont.micro.weight(.medium))
                         .foregroundStyle(Tok.label)
                         .lineLimit(1)
                     Spacer(minLength: 2)
@@ -242,7 +242,7 @@ extension StockDetailSheet {
                             .foregroundStyle(Sem.pnl(pct))
                     }
                 }
-                .padding(.horizontal, 9).padding(.vertical, 6)
+                .padding(.horizontal, 8).padding(.vertical, 8)
                 .background(Tok.chip, in: Capsule())
                 .contentShape(Capsule())
                 if item.code.isEmpty {
@@ -352,8 +352,8 @@ private struct BoardQuoteCell: View {
     }
 
     private var content: some View {
-        HStack(alignment: .center, spacing: 6) {
-            VStack(alignment: .leading, spacing: 3) {
+        HStack(alignment: .center, spacing: 8) {
+            VStack(alignment: .leading, spacing: 4) {
                 HStack(spacing: 4) {
                     Text(item.name)
                         .font(AppFont.bodySmall.weight(.medium))
@@ -363,13 +363,13 @@ private struct BoardQuoteCell: View {
                         Text(formattedTag)
                             .font(AppFont.micro.weight(.semibold))
                             .foregroundStyle(Sem.warn)
-                            .padding(.horizontal, 4).padding(.vertical, 1)
-                            .background(Tok.tint(Sem.warn), in: RoundedRectangle(cornerRadius: 4))
+                            .padding(.horizontal, 4).padding(.vertical, 4)
+                            .background(Tok.tint(Sem.warn), in: RoundedRectangle(cornerRadius: Radius.xs))
                             .help(item.tag)
                     }
                 }
                 Text(footnote)
-                    .font(AppFont.detailSmall)
+                    .font(AppFont.micro)
                     .foregroundStyle(Tok.labelSecondary)
                     .lineLimit(2)
                     .fixedSize(horizontal: false, vertical: true)
@@ -388,11 +388,11 @@ private struct BoardQuoteCell: View {
             }
         }
         .padding(.horizontal, 8)
-        .padding(.vertical, 6)
+        .padding(.vertical, 8)
         .frame(maxWidth: .infinity, alignment: .leading)
         .background(hover && !item.code.isEmpty ? Tok.row : Tok.sunken,
-                    in: RoundedRectangle(cornerRadius: 8))
-        .contentShape(RoundedRectangle(cornerRadius: 8))
+                    in: RoundedRectangle(cornerRadius: Radius.sm))
+        .contentShape(RoundedRectangle(cornerRadius: Radius.sm))
     }
 
     /// 涨停标签排版：`涨停15` → `涨停 15`

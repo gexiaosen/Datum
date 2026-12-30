@@ -93,13 +93,13 @@ struct DashboardView: View {
     // ⚠ `maxHeight: .infinity` 的「拉伸」依赖 Layout 放置时发放有界高度提案；
     //   自然高度查询使用 nil 高度，卡片回落内容尺寸，不参与第二份视图树测量。
     private var naturalColumn: some View {
-        VStack(spacing: 14) {
+        VStack(spacing: 16) {
             marketHero
             // 持仓当日盈亏：盘中最高频的"我怎么样"，紧跟大盘 Hero
             holdingsCard
             // 市场宽度：左右等宽等高两张卡 —— 左：涨跌分布 / 摘要 / 涨跌停；右：两市成交额分时
             // 用自定义 EqualHeightRow 无条件等高（ScrollView 内高度提案无界时 frame(maxHeight:.infinity) 不会拉齐）
-            EqualHeightRow(spacing: 14) {
+            EqualHeightRow(spacing: 16) {
                 breadthLeftCard
                 BreadthTurnoverCard()
             }
@@ -112,14 +112,14 @@ struct DashboardView: View {
                 // ⚠ **只展示、不进评分/大盘灯**（与基本面/资金流同一姿势）。
                 // 2026-11-05 与下面那行换位：这两张开盘就有数据，放中间会让
                 // 「还没扫所以空着」的信号分类/今日结论卡在页面正中，看着像坏了。
-                HStack(alignment: .top, spacing: 14) {
+                HStack(alignment: .top, spacing: 16) {
                     ztSentimentCard
                         .frame(maxHeight: hasSentimentContent ? .infinity : nil, alignment: .top)
                     topBoardsCard
                         .frame(maxHeight: hasSentimentContent ? .infinity : nil, alignment: .top)
                 }
                 // 下方指标行：ETF 轮动目标 + 涨停梯队（标题都不带副标题，左右对齐）
-                HStack(alignment: .top, spacing: 14) {
+                HStack(alignment: .top, spacing: 16) {
                     etfRotationCard
                     limitUpBreadthCard
                 }
@@ -172,13 +172,13 @@ struct DashboardView: View {
         return Card(viewingPast ? "该日暂无数据" : "暂无市场数据") {
             HStack(alignment: .top, spacing: 12) {
                 Image(systemName: viewingPast ? "calendar.badge.exclamationmark" : "chart.line.uptrend.xyaxis")
-                    .font(AppFont.glyph(24))
+                    .font(AppFont.glyph(28))
                     .foregroundStyle(viewingPast ? Sem.warn : Sem.info)
                 VStack(alignment: .leading, spacing: 8) {
                     Text(viewingPast
                          ? "该日没有持仓盈亏、涨停情绪或板块数据，可切换日期或回到当日。"
                          : "盘中会显示指数行情、持仓盈亏、昨涨停表现与领涨板块。")
-                        .font(.callout).foregroundStyle(.secondary)
+                        .font(AppFont.bodySmall).foregroundStyle(.secondary)
                     HStack(spacing: 8) {
                         if viewingPast {
                             Button("回到当日") { store.backToDashboardToday() }

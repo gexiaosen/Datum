@@ -30,17 +30,17 @@ struct IndicatorSettingsSheet: View {
     var body: some View {
         VStack(spacing: 0) {
             HStack(spacing: 8) {
-                Text("指标筛选设置").font(.title3.weight(.medium))
+                Text("指标筛选设置").font(AppFont.pageTitle)
                 Text("判据阈值即时生效 · 周期改动需重算快照 · 与策略规则独立")
-                    .font(.caption).foregroundStyle(.secondary)
+                    .font(AppFont.caption).foregroundStyle(.secondary)
                 Spacer()
                 Button("完成") { close() }
                     .keyboardShortcut(.defaultAction)
             }
-            .padding(.horizontal, 16).padding(.top, 14).padding(.bottom, 8)
+            .padding(.horizontal, 16).padding(.top, 16).padding(.bottom, 8)
 
             ScrollView {
-                VStack(alignment: .leading, spacing: 14) {
+                VStack(alignment: .leading, spacing: 16) {
                     section(.screen)
                     section(.period)
                     section(.osc)
@@ -82,22 +82,22 @@ struct IndicatorSettingsSheet: View {
     @ViewBuilder
     private func section(_ group: IndicatorParamSpec.Group) -> some View {
         Card(group.rawValue) {
-            VStack(alignment: .leading, spacing: 10) {
+            VStack(alignment: .leading, spacing: 12) {
                 if group == .period {
                     Text(store.isHistorical
                          ? "历史日不重算快照：周期改动回到最新交易日后才生效"
                          : "周期改动会在关闭本面板后重算全市场快照（约 1 分钟）")
-                        .font(.caption).foregroundStyle(.secondary)
+                        .font(AppFont.caption).foregroundStyle(.secondary)
                 }
                 if group == .osc {
                     DisclosureGroup(isExpanded: $showOsc) {
-                        VStack(alignment: .leading, spacing: 10) {
+                        VStack(alignment: .leading, spacing: 12) {
                             ownerBlocks(group)
                         }
                         .padding(.top, 8)
                     } label: {
                         Text("\(IndicatorParamSpec.entries(group: .osc).count) 项 · 仅影响个股详情页的 Zone 判读，不影响本页筛选")
-                            .font(.caption).foregroundStyle(.secondary)
+                            .font(AppFont.caption).foregroundStyle(.secondary)
                     }
                 } else {
                     ownerBlocks(group)
@@ -109,8 +109,8 @@ struct IndicatorSettingsSheet: View {
 
     private func ownerBlocks(_ group: IndicatorParamSpec.Group) -> some View {
         ForEach(ownedRows(group), id: \.owner) { block in
-            VStack(alignment: .leading, spacing: 6) {
-                Text(block.owner).font(.caption.weight(.medium))
+            VStack(alignment: .leading, spacing: 8) {
+                Text(block.owner).font(AppFont.caption.weight(.medium))
                 ForEach(block.entries, id: \.key) { entryRow($0) }
             }
         }
@@ -134,7 +134,7 @@ struct IndicatorSettingsSheet: View {
         let isDefault = abs(current - e.defaultValue) < 1e-9
         return HStack(spacing: 8) {
             Text(e.label)
-                .font(.caption).frame(width: 132, alignment: .leading)
+                .font(AppFont.caption).frame(width: 132, alignment: .leading)
             if !isDefault {
                 Circle().fill(Sem.brand).frame(width: 6, height: 6)
                     .help("已改（默认 \(fmt(e.defaultValue, e))）")
@@ -149,12 +149,12 @@ struct IndicatorSettingsSheet: View {
             }
             .fixedSize()
             Text("默认 \(fmt(e.defaultValue, e))")
-                .font(.caption).foregroundStyle(.secondary)
+                .font(AppFont.caption).foregroundStyle(.secondary)
             Spacer(minLength: 4)
             if !isDefault {
                 Button("恢复") { resetEntry(e) }
                     .buttonStyle(.plain)
-                    .font(AppFont.detail).foregroundStyle(Sem.brand)
+                    .font(AppFont.caption).foregroundStyle(Sem.brand)
             }
         }
     }
@@ -192,17 +192,17 @@ struct IndicatorSettingsSheet: View {
         Card("最近变更") {
             VStack(alignment: .leading, spacing: 4) {
                 if history.isEmpty {
-                    Text("还没有改过任何参数").font(.caption).foregroundStyle(.secondary)
+                    Text("还没有改过任何参数").font(AppFont.caption).foregroundStyle(.secondary)
                         .padding(.vertical, 4)
                 } else {
                     ForEach(Array(history.enumerated()), id: \.offset) { _, ch in
-                        HStack(spacing: 6) {
+                        HStack(spacing: 8) {
                             Text(ch.ts.suffix(14))
                                 .font(AppFont.numeric(.caption)).foregroundStyle(.secondary)
                             Text(IndicatorParamSpec.entry(key: ch.key)?.label ?? ch.key)
-                                .font(AppFont.detail)
+                                .font(AppFont.caption)
                             Text("\(ch.oldValue.map { String(format: "%g", $0) } ?? "默认") → \(String(format: "%g", ch.newValue))")
-                                .font(AppFont.numeric(AppFont.detail)).foregroundStyle(.secondary)
+                                .font(AppFont.numeric(AppFont.caption)).foregroundStyle(.secondary)
                             Spacer()
                         }
                     }

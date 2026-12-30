@@ -95,11 +95,11 @@ struct BoardView: View {
             let strength = store.boardStrength
 
             let focus = focused(rows, strength)
-            VStack(spacing: 14) {
+            VStack(spacing: 16) {
                 kpiRow(rows, strength)
                     // KPI 行实测高（自然高、内容固定 ⇒ 矩阵行数倒推的另一路稳定输入）
                     .onGeometryChange(for: CGFloat.self) { $0.size.height } action: { kpiH = $0 }
-                HStack(alignment: .top, spacing: 14) {
+                HStack(alignment: .top, spacing: 16) {
                     matrixCard(rows, strength)
                     detailCard(rows, strength, focus: focus)
                 }
@@ -178,15 +178,15 @@ struct BoardView: View {
     private func kpiCard(_ title: String, icon: String, tint: Color,
                          main: String, sub: String) -> some View {
         Card {
-            VStack(alignment: .leading, spacing: 6) {
-                HStack(spacing: 5) {
-                    Image(systemName: icon).font(.caption).foregroundStyle(tint)
-                    Text(title).font(.caption).foregroundStyle(.secondary)
+            VStack(alignment: .leading, spacing: 8) {
+                HStack(spacing: 8) {
+                    Image(systemName: icon).font(AppFont.caption).foregroundStyle(tint)
+                    Text(title).font(AppFont.caption).foregroundStyle(.secondary)
                     Spacer(minLength: 0)
                 }
-                Text(main).font(.title3.weight(.medium)).lineLimit(1)
+                Text(main).font(AppFont.metric).lineLimit(1)
                     .minimumScaleFactor(0.7)
-                Text(sub).font(.caption2).foregroundStyle(.secondary).lineLimit(1)
+                Text(sub).font(AppFont.micro).foregroundStyle(.secondary).lineLimit(1)
             }
             .frame(maxWidth: .infinity, alignment: .leading)
         }
@@ -195,10 +195,23 @@ struct BoardView: View {
 
     // MARK: - ② 板块矩阵（撑满剩余高度 + 翻页）
 
-    /// 矩阵卡 chrome 固定开销（卡内边距 32 + 标题行 ~29 + 工具行 ~30 + 表头 28 +
-    /// 分隔线 1 + 翻页条 ~30）—— 行区可用高 = 卡片高 − 这个
-    /// ⚠ 2026-10-26 表格统一：表头/行高改读 `TableMetrics`（28/30），这枚常量随之 122→130。
-    private static let matrixChrome: CGFloat = 130
+    /// 矩阵卡 chrome 固定开销（2026-12-30 统一内边距/字阶后重算）：
+    /// 卡内边距 32（16×2）+ 标题行 24（section 16 + 底距 8）+ 工具行 32（输入框 24 + 底距 8）
+    /// + 表头 28 + 分隔线 1 + 翻页条 21（micro 12 + 顶距 8）≈ 138。
+    /// 行区可用高 = 卡片高 − 这个。
+    private static let matrixChrome: CGFloat = 138
+
+    /// 矩阵表固定列宽（# 22 + 涨幅 64 + 净流入 82 + 强度 92）与左右内边距。
+    /// ⚠ 名称列宽 = 表实测宽 − 固定列总和 − 左右内边距，必须**严格自洽**：
+    ///   2026-12-30 把内边距从 5 提到 8 后仍沿用旧常数 270，Grid 每次都比拿到宽度多要 6pt
+    ///   ⇒ HStack 反复重分配 + `matrixTableW` 反复回写 → 切到本页直接卡死转圈。
+    ///   以后改列宽或内边距只改这几枚常量，别在表头/行里各写一份数字。
+    private static let matrixRankW: CGFloat = 22
+    private static let matrixPctW: CGFloat = 64
+    private static let matrixFlowW: CGFloat = 82
+    private static let matrixStrengthW: CGFloat = 92
+    private static let matrixHPad: CGFloat = Space.s8
+    private static let matrixFixedW: CGFloat = matrixRankW + matrixPctW + matrixFlowW + matrixStrengthW + matrixHPad * 2
 
     /// 每页行数：`视口高 − KPI 行 − 间距 − 内边距 − chrome` 倒推（行高 = `TableMetrics.rowHeight`，
     /// 与全站表格同一枚常量 —— 各页各写一份行高就是老板 2026-10-26 报"行高不对、还是没统一"的来源）。
@@ -207,7 +220,7 @@ struct BoardView: View {
     ///   窗口缩小方向永远量不到变矮，行数双向不跟手。
     private func visibleRowCount() -> Int {
         guard viewportH.isFinite, viewportH > 0, kpiH > 0 else { return Self.matrixViewportRows }
-        let expected = viewportH - 32 - kpiH - 14
+        let expected = viewportH - Space.s16 * 2 - kpiH - Space.s16
         let viewportPer = max(1, Int((expected - Self.matrixChrome) / TableMetrics.rowHeight))
         // 卡片被右侧详情撑得比视口推算更高时，用实测高把多出来的行补上；
         // 多补上限 8 行，防止滚动模式下"行数↑→卡高↑→行数↑"的自激。
@@ -228,11 +241,11 @@ struct BoardView: View {
         let slice = hits.isEmpty ? [] : Array(hits[(pageIdx * per)..<min((pageIdx + 1) * per, hits.count)])
         return Card {
             VStack(spacing: 0) {
-                HStack(spacing: 6) {
-                    Text("板块矩阵").font(.title3.weight(.medium))
-                    Text("\(hits.count)").font(.caption).foregroundStyle(.secondary)
+                HStack(spacing: 8) {
+                    Text("板块矩阵").font(AppFont.section)
+                    Text("\(hits.count)").font(AppFont.caption).foregroundStyle(.secondary)
                     Spacer(minLength: 8)
-                    Text("强度口径").font(.caption2).foregroundStyle(.secondary)
+                    Text("强度口径").font(AppFont.micro).foregroundStyle(.secondary)
                         .help("强度 = 当日全板块内的「相对」强弱：\n"
                               + "40% 涨幅分位 + 25% 上涨家数占比 + 20% 主力净流入分位 + 15% 涨停家数分位。\n"
                               + "不含未来信息，不是收益预测；只有同一天内的比较才有意义。")
@@ -240,16 +253,16 @@ struct BoardView: View {
                 .padding(.bottom, 8)
 
                 HStack(spacing: 8) {
-                    HStack(spacing: 5) {
-                        Image(systemName: "magnifyingglass").font(.caption2).foregroundStyle(.tertiary)
+                    HStack(spacing: 8) {
+                        Image(systemName: "magnifyingglass").font(AppFont.micro).foregroundStyle(.tertiary)
                         TextField("搜索板块", text: $query)
                             .textFieldStyle(.plain)
                             .focusEffectDisabled()      // 自定义底框：关掉系统焦点环/悬停框
-                            .font(.caption)
+                            .font(AppFont.caption)
                     }
-                    .padding(.horizontal, 7).padding(.vertical, 3)
-                    .background(Tok.chip, in: RoundedRectangle(cornerRadius: 5))
-                    .overlay(RoundedRectangle(cornerRadius: 5).stroke(Tok.stroke))
+                    .padding(.horizontal, 8).padding(.vertical, 4)
+                    .background(Tok.chip, in: RoundedRectangle(cornerRadius: Radius.xs))
+                    .overlay(RoundedRectangle(cornerRadius: Radius.xs).stroke(Tok.stroke))
                     .frame(maxWidth: 170)
                     Spacer(minLength: 4)
                     ForEach(MatrixSort.allCases, id: \.self) { s in
@@ -257,32 +270,32 @@ struct BoardView: View {
                             sort = s
                         } label: {
                             Text(s.rawValue)
-                                .font(.caption2)
-                                .padding(.horizontal, 6).padding(.vertical, 2)
+                                .font(AppFont.micro)
+                                .padding(.horizontal, 8).padding(.vertical, 4)
                                 .background(sort == s ? Tok.chipStrong : Color.clear,
-                                            in: RoundedRectangle(cornerRadius: 4))
+                                            in: RoundedRectangle(cornerRadius: Radius.xs))
                                 .foregroundStyle(sort == s ? Color.primary : Color.secondary)
                         }
                         .buttonStyle(.plain)
                     }
                 }
-                .padding(.bottom, 6)
+                .padding(.bottom, 8)
 
                 if hits.isEmpty {
                     Text("没有匹配「\(query)」的板块")
-                        .font(.caption).foregroundStyle(.secondary)
-                        .frame(maxWidth: .infinity).padding(.vertical, 20)
+                        .font(AppFont.caption).foregroundStyle(.secondary)
+                        .frame(maxWidth: .infinity).padding(.vertical, 24)
                         .frame(maxHeight: .infinity)
                 } else {
                     // 表头与所有数据行放进**同一个 Grid**：列宽由 Grid 统一，表头不会再和数据错位。
-                    let nameW = max(88, matrixTableW - 270)
+                    let nameW = max(88, matrixTableW - Self.matrixFixedW)
                     Grid(alignment: .leading, horizontalSpacing: 0, verticalSpacing: 0) {
                         GridRow {
-                            Text("#").frame(width: 22, alignment: .trailing)
+                            Text("#").frame(width: Self.matrixRankW, alignment: .trailing)
                             Text("板块").frame(width: nameW, alignment: .leading)
-                            Text("涨幅").frame(width: 64, alignment: .trailing)
-                            Text("净流入").frame(width: 82, alignment: .trailing)
-                            Text("强度").frame(width: 92, alignment: .trailing)
+                            Text("涨幅").frame(width: Self.matrixPctW, alignment: .trailing)
+                            Text("净流入").frame(width: Self.matrixFlowW, alignment: .trailing)
+                            Text("强度").frame(width: Self.matrixStrengthW, alignment: .trailing)
                         }
                         .font(TableMetrics.headerFont)
                         .foregroundStyle(TableMetrics.headerColor)
@@ -295,7 +308,7 @@ struct BoardView: View {
                                       strength: strength[r.boardCode], nameW: nameW)
                         }
                     }
-                    .padding(.horizontal, 5)
+                    .padding(.horizontal, Self.matrixHPad)
                     .frame(maxWidth: .infinity, alignment: .leading)
                     .onGeometryChange(for: CGFloat.self) { $0.size.width } action: { matrixTableW = $0 }
                     .frame(height: CGFloat(slice.count) * TableMetrics.rowHeight
@@ -304,13 +317,13 @@ struct BoardView: View {
                     Spacer(minLength: 0)
 
                     // 翻页条（贴卡片底部，不随内容滚动）
-                    HStack(spacing: 10) {
+                    HStack(spacing: 12) {
                         Button {
                             page = max(0, pageIdx - 1)
                         } label: {
-                            HStack(spacing: 2) {
-                                Image(systemName: "chevron.left").font(.caption2)
-                                Text("上一页").font(.caption2)
+                            HStack(spacing: 4) {
+                                Image(systemName: "chevron.left").font(AppFont.micro)
+                                Text("上一页").font(AppFont.micro)
                             }
                         }
                         .buttonStyle(.plain)
@@ -320,16 +333,16 @@ struct BoardView: View {
                         Button {
                             page = min(pageCount - 1, pageIdx + 1)
                         } label: {
-                            HStack(spacing: 2) {
-                                Text("下一页").font(.caption2)
-                                Image(systemName: "chevron.right").font(.caption2)
+                            HStack(spacing: 4) {
+                                Text("下一页").font(AppFont.micro)
+                                Image(systemName: "chevron.right").font(AppFont.micro)
                             }
                         }
                         .buttonStyle(.plain)
                         .disabled(pageIdx >= pageCount - 1)
                     }
                     .foregroundStyle(.secondary)
-                    .padding(.top, 6)
+                    .padding(.top, 8)
                 }
             }
         }
@@ -375,7 +388,7 @@ struct BoardView: View {
         return GridRow {
             cell {
                 Text("\(rank)")
-                    .frame(width: 22, alignment: .trailing)
+                    .frame(width: Self.matrixRankW, alignment: .trailing)
                     .font(TableMetrics.rowNumericFont).foregroundStyle(Tok.dim)
             }
             cell {
@@ -384,8 +397,8 @@ struct BoardView: View {
                     if !lus.isEmpty {
                         Text("\(lus.count)")
                             .font(AppFont.numeric(.caption2))
-                            .padding(.horizontal, 3)
-                            .background(Tok.tint(Sem.up, .chip), in: RoundedRectangle(cornerRadius: 3))
+                            .padding(.horizontal, 4)
+                            .background(Tok.tint(Sem.up, .chip), in: RoundedRectangle(cornerRadius: Radius.xs))
                             .foregroundStyle(Sem.up)
                     }
                 }
@@ -393,13 +406,13 @@ struct BoardView: View {
             }
             cell {
                 Text(String(format: "%+.2f%%", r.changePct))
-                    .frame(width: 64, alignment: .trailing)
+                    .frame(width: Self.matrixPctW, alignment: .trailing)
                     .font(TableMetrics.rowNumericFont)
                     .foregroundStyle(Sem.pnl(r.changePct))
             }
             cell {
                 Text(StockFmt.signedFlowYi(r.mainNet))
-                    .frame(width: 82, alignment: .trailing)
+                    .frame(width: Self.matrixFlowW, alignment: .trailing)
                     .font(TableMetrics.rowNumericFont)
                     .foregroundStyle(Sem.pnl(r.mainNet))
             }
@@ -411,15 +424,15 @@ struct BoardView: View {
                         .foregroundStyle(score >= 70 ? Sem.up : (score <= 30 ? Sem.down : Color.secondary))
                     GeometryReader { geo in
                         ZStack(alignment: .leading) {
-                            RoundedRectangle(cornerRadius: 2).fill(Tok.chip)
-                            RoundedRectangle(cornerRadius: 2)
+                            RoundedRectangle(cornerRadius: Radius.xs).fill(Tok.chip)
+                            RoundedRectangle(cornerRadius: Radius.xs)
                                 .fill(score >= 50 ? Sem.up : Sem.down)
                                 .frame(width: max(geo.size.width * score / 100, 2))
                         }
                     }
                     .frame(width: 52, height: 6)
                 }
-                .frame(width: 92, alignment: .trailing)
+                .frame(width: Self.matrixStrengthW, alignment: .trailing)
             }
         }
     }
@@ -439,8 +452,8 @@ struct BoardView: View {
                     detailBody(r, b)
                 } else {
                     Text("选择左侧任一板块查看详情")
-                        .font(.caption).foregroundStyle(.secondary)
-                        .frame(maxWidth: .infinity).padding(.vertical, 30)
+                        .font(AppFont.caption).foregroundStyle(.secondary)
+                        .frame(maxWidth: .infinity).padding(.vertical, 32)
                 }
                 Spacer(minLength: 0)
             }
@@ -470,15 +483,15 @@ struct BoardView: View {
         let shownMembers = showAllLimitUp ? members : Array(members.prefix(3))
         let shownLimitUp = showAllLimitUp ? lus : Array(lus.prefix(5))
         let breadth = max(r.upCount + r.downCount + r.flatCount, 1)
-        VStack(alignment: .leading, spacing: 10) {
+        VStack(alignment: .leading, spacing: 12) {
             HStack(alignment: .firstTextBaseline, spacing: 8) {
-                Text(r.boardName).font(.title3.weight(.medium))
+                Text(r.boardName).font(AppFont.section)
                 Text(String(format: "%.0f", b.score))
-                    .font(AppFont.numeric(.title3.weight(.semibold)))
+                    .font(AppFont.numeric(AppFont.metric))
                     .foregroundStyle(b.score >= 70 ? Sem.up : (b.score <= 30 ? Sem.down : Color.secondary))
-                Text("强度").font(.caption2).foregroundStyle(.secondary)
+                Text("强度").font(AppFont.micro).foregroundStyle(.secondary)
                 Spacer(minLength: 6)
-                Text(r.boardCode).font(.caption2).foregroundStyle(.secondary)
+                Text(r.boardCode).font(AppFont.micro).foregroundStyle(.secondary)
             }
 
             // 指标格（2×3）
@@ -497,8 +510,8 @@ struct BoardView: View {
             }
 
             // 强度构成（四因子分位）
-            VStack(alignment: .leading, spacing: 5) {
-                Text("强度构成").font(.caption.weight(.medium)).foregroundStyle(.secondary)
+            VStack(alignment: .leading, spacing: 8) {
+                Text("强度构成").font(AppFont.caption.weight(.medium)).foregroundStyle(.secondary)
                 factorBar("涨幅分位", b.changePctile, "40%")
                 factorBar("上涨占比", b.upRatio, "25%")
                 factorBar("净流入分位", b.netPctile, "20%")
@@ -508,10 +521,10 @@ struct BoardView: View {
             Divider()
 
             VStack(alignment: .leading, spacing: 4) {
-                HStack(spacing: 6) {
-                    Text("强势股").font(.caption.weight(.medium)).foregroundStyle(.secondary)
+                HStack(spacing: 8) {
+                    Text("强势股").font(AppFont.caption.weight(.medium)).foregroundStyle(.secondary)
                     Text(store.isHistorical ? "当日涨停" : "涨幅 Top\(members.count)")
-                        .font(.caption2).foregroundStyle(.secondary)
+                        .font(AppFont.micro).foregroundStyle(.secondary)
                     Spacer(minLength: 0)
                     if store.isHistorical ? lus.count > 5 : members.count > 3 {
                         Button(showAllLimitUp ? "收起"
@@ -519,24 +532,24 @@ struct BoardView: View {
                             showAllLimitUp.toggle()
                         }
                         .buttonStyle(.plain)
-                        .font(.caption2)
+                        .font(AppFont.micro)
                         .foregroundStyle(Sem.brand)
                     }
                 }
                 if store.isHistorical {
                     if lus.isEmpty {
                         Text("该板块当日没有涨停股（历史日成份行情不可回补，此处按涨停池行业名匹配）")
-                            .font(.caption).foregroundStyle(.secondary)
+                            .font(AppFont.caption).foregroundStyle(.secondary)
                     } else {
                         ForEach(Array(shownLimitUp.enumerated()), id: \.offset) { _, s in
-                            HStack(spacing: 6) {
+                            HStack(spacing: 8) {
                                 Text(s.name).font(AppFont.bodySmall).lineLimit(1)
                                 Text(s.code).font(AppFont.monoSmall).foregroundStyle(.secondary)
                                 if s.boards > 1 {
                                     Text("\(s.boards)板")
                                         .font(AppFont.numeric(.caption2))
-                                        .padding(.horizontal, 3)
-                                        .background(Tok.tint(Sem.up, .chip), in: RoundedRectangle(cornerRadius: 3))
+                                        .padding(.horizontal, 4)
+                                        .background(Tok.tint(Sem.up, .chip), in: RoundedRectangle(cornerRadius: Radius.xs))
                                         .foregroundStyle(Sem.up)
                                 }
                                 Spacer(minLength: 4)
@@ -549,13 +562,13 @@ struct BoardView: View {
                     }
                 } else if loading && members.isEmpty {
                     Text("成份行情加载中…")
-                        .font(.caption).foregroundStyle(.secondary)
+                        .font(AppFont.caption).foregroundStyle(.secondary)
                 } else if members.isEmpty {
                     Text("该板块成份行情暂未取到（源可能限流，切换板块后重试）")
-                        .font(.caption).foregroundStyle(.secondary)
+                        .font(AppFont.caption).foregroundStyle(.secondary)
                 } else {
                     ForEach(Array(shownMembers.enumerated()), id: \.offset) { _, s in
-                        HStack(spacing: 6) {
+                        HStack(spacing: 8) {
                             Text(s.name).font(AppFont.bodySmall).lineLimit(1)
                             Text(s.code).font(AppFont.monoSmall).foregroundStyle(.secondary)
                             Spacer(minLength: 4)
@@ -572,26 +585,26 @@ struct BoardView: View {
 
             // 一句话分析（**只陈述事实**，不给预测/建议）
             Text(narrative(r, b))
-                .font(.caption).foregroundStyle(.secondary)
+                .font(AppFont.caption).foregroundStyle(.secondary)
                 .fixedSize(horizontal: false, vertical: true)
         }
     }
 
     private func metric(_ label: String, _ value: String, _ color: Color) -> some View {
-        VStack(alignment: .leading, spacing: 1) {
-            Text(label).font(.caption2).foregroundStyle(.secondary)
+        VStack(alignment: .leading, spacing: 4) {
+            Text(label).font(AppFont.micro).foregroundStyle(.secondary)
             Text(value).font(AppFont.numeric(.caption.weight(.medium))).foregroundStyle(color)
                 .lineLimit(1).minimumScaleFactor(0.8)
         }
     }
 
     private func factorBar(_ label: String, _ pctile: Double, _ weight: String) -> some View {
-        HStack(spacing: 6) {
-            Text(label).font(.caption2).foregroundStyle(.secondary).frame(width: 56, alignment: .leading)
+        HStack(spacing: 8) {
+            Text(label).font(AppFont.micro).foregroundStyle(.secondary).frame(width: 56, alignment: .leading)
             GeometryReader { geo in
                 ZStack(alignment: .leading) {
-                    RoundedRectangle(cornerRadius: 2).fill(Tok.chip)
-                    RoundedRectangle(cornerRadius: 2)
+                    RoundedRectangle(cornerRadius: Radius.xs).fill(Tok.chip)
+                    RoundedRectangle(cornerRadius: Radius.xs)
                         .fill(Tok.tint(Sem.info, .strong))
                         .frame(width: max(geo.size.width * min(max(pctile, 0), 1), 2))
                 }
@@ -600,7 +613,7 @@ struct BoardView: View {
             Text(String(format: "%.0f%%", pctile * 100))
                 .font(AppFont.numeric(.caption2)).foregroundStyle(.secondary)
                 .frame(width: 34, alignment: .trailing)
-            Text(weight).font(.caption2).foregroundStyle(.secondary).frame(width: 28, alignment: .trailing)
+            Text(weight).font(AppFont.micro).foregroundStyle(.secondary).frame(width: 28, alignment: .trailing)
         }
     }
 

@@ -10,7 +10,7 @@ struct ChartSettingsCard: View {
         Card("图表") {
             HStack(spacing: 8) {
                 Text("副图")
-                    .font(.callout.weight(.medium))
+                    .font(AppFont.bodySmall.weight(.medium))
                 Picker("", selection: $subPlotRaw) {
                     ForEach(ChartSubPlot.allCases) { p in
                         Text(p.title).tag(p.rawValue)

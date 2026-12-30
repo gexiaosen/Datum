@@ -92,16 +92,16 @@ struct EtfView: View {
                         // 设计稿 `.sec-title`：一行「指数视角 + 操作提示」
                         HStack(alignment: .firstTextBaseline, spacing: 8) {
                             Text("指数视角")
-                                .font(AppFont.body.weight(.semibold))
+                                .font(AppFont.section)
                                 .foregroundStyle(.primary)
                             Text("点指数卡筛基金 → 点行看分析 → 双击行（或「展开完整详情」）看弹窗")
-                                .font(AppFont.detail)
+                                .font(AppFont.caption)
                                 .foregroundStyle(.tertiary)
                                 .lineLimit(1)
                             Spacer(minLength: 0)
                         }
-                        .padding(.horizontal, 2)
-                        .padding(.bottom, 10)
+                        .padding(.horizontal, 4)
+                        .padding(.bottom, 12)
 
                         EtfIndexCards(rows: rows, settings: monitor.settings, isLive: isLive, selection: indexFilter) { picked in
                             applyIndex(picked)
@@ -168,16 +168,16 @@ struct EtfView: View {
 
     private func chip(_ text: String, dot: Bool, dotColor: Color = Sem.brand,
                       textColor: Color? = nil, help: String) -> some View {
-        HStack(spacing: 6) {
+        HStack(spacing: 8) {
             if dot {
                 Circle().fill(dotColor).frame(width: 6, height: 6)
             }
             Text(text)
-                .font(AppFont.detail)
+                .font(AppFont.caption)
                 .foregroundStyle(textColor ?? Color.primary)
                 .lineLimit(1)
         }
-        .padding(.horizontal, 11)
+        .padding(.horizontal, 12)
         .frame(height: 26)
         .background(Tok.cardFill, in: Capsule())
         .overlay(Capsule().strokeBorder(Tok.hairline, lineWidth: 1))
@@ -283,11 +283,11 @@ struct EtfView: View {
         return VStack(alignment: .leading, spacing: 0) {
             HStack(alignment: .firstTextBaseline, spacing: 8) {
                 Text("监控清单")
-                    .font(AppFont.body.weight(.semibold))
+                    .font(AppFont.section)
                     .foregroundStyle(.primary)
                 Spacer(minLength: 0)
                 Text(listSubtitle)
-                    .font(AppFont.detail)
+                    .font(AppFont.caption)
                     .foregroundStyle(.tertiary)
                     .monospacedDigit()
                     .lineLimit(1)
@@ -295,17 +295,17 @@ struct EtfView: View {
             }
             .padding(.horizontal, 16)
             .padding(.top, 13)
-            .padding(.bottom, 10)
+            .padding(.bottom, 12)
 
             if !isLive {
-                HStack(spacing: 6) {
+                HStack(spacing: 8) {
                     Image(systemName: "moon.zzz")
                     Text(monitor.settings.enabled
                          ? "已收盘：窗口放量只在连续交易时段判定，现在看「累计放量」与当日成交额"
                          : "监测已暂停：到「设置 › ETF 异动」重新开启")
                     Spacer(minLength: 0)
                 }
-                .font(AppFont.detail)
+                .font(AppFont.caption)
                 .foregroundStyle(.secondary)
                 .padding(.horizontal, 16)
                 .padding(.bottom, 8)
@@ -319,7 +319,7 @@ struct EtfView: View {
                     .font(AppFont.bodySmall)
                     .foregroundStyle(.secondary)
                     .frame(maxWidth: .infinity, alignment: .center)
-                    .padding(.vertical, 28)
+                    .padding(.vertical, 32)
                 Spacer(minLength: 0)
             } else {
                 // 表头固定、行在卡内纵向滚动（带触底停顿：滚到底先顶住再放行给整页）
@@ -345,7 +345,7 @@ struct EtfView: View {
 
             TableRule()
             Text("单击选中并看右侧分析卡 · 双击弹出完整详情 · Esc 逐级退回")
-                .font(AppFont.detail)
+                .font(AppFont.caption)
                 .foregroundStyle(.tertiary)
                 .frame(maxWidth: .infinity, alignment: .leading)
                 .padding(.horizontal, 16)
@@ -393,7 +393,7 @@ struct EtfView: View {
             Button {
                 sortKey = sortKey == key ? .none : key
             } label: {
-                HStack(spacing: 2) {
+                HStack(spacing: 4) {
                     Text(title)
                     if sortKey == key {
                         Image(systemName: "chevron.down").font(AppFont.micro)
@@ -429,18 +429,18 @@ struct EtfView: View {
             // 设计稿 `.card-head`：标题左、代码（或范围）右
             HStack(alignment: .firstTextBaseline, spacing: 8) {
                 Text("分析")
-                    .font(AppFont.body.weight(.semibold))
+                    .font(AppFont.section)
                     .foregroundStyle(.primary)
                 Spacer(minLength: 0)
                 Text(headSub)
-                    .font(AppFont.detail)
+                    .font(AppFont.caption)
                     .foregroundStyle(.tertiary)
                     .monospacedDigit()
                     .lineLimit(1)
             }
             .padding(.horizontal, 16)
             .padding(.top, 13)
-            .padding(.bottom, 2)
+            .padding(.bottom, 4)
 
             // 2026-12-16 老板：分析卡直接完整展示所有内容（不截断、不在卡内滚动）。
             // 内容多高卡片就多高，整行跟着撑开（清单卡同时长高，整页滚动交给外层）。
@@ -476,7 +476,7 @@ struct EtfView: View {
     /// 全部 › 当前指数 › 当前这只；每一段都能点回去（设计稿 `.crumb`）
     private var breadcrumb: some View {
         let row = selectedRow
-        return HStack(spacing: 6) {
+        return HStack(spacing: 8) {
             if indexFilter == nil {
                 Text("全部")
                     .foregroundStyle(.primary)
@@ -514,7 +514,7 @@ struct EtfView: View {
                     .help("更大的分布图与逐分钟图；双击清单行同样打开")
             }
         }
-        .font(AppFont.detail)
+        .font(AppFont.caption)
         .padding(.top, 8)
     }
 
@@ -526,8 +526,8 @@ struct EtfView: View {
                 .font(AppFont.bodySmall)
                 .foregroundStyle(.secondary)
                 .fixedSize(horizontal: false, vertical: true)
-                .padding(.top, 10)
-            HStack(spacing: 9) {
+                .padding(.top, 12)
+            HStack(spacing: 8) {
                 EtfMetricTile(label: "现价",
                               value: row.quote.map { String(format: "%.3f", $0.price) } ?? "—",
                               hint: "最后成交价")
@@ -543,9 +543,9 @@ struct EtfView: View {
                               hint: "对比同时段历史",
                               valueColor: (row.cumulativeRatio ?? 0) >= monitor.settings.volumeRatio ? Sem.warn : .primary)
             }
-            .padding(.top, 14)
+            .padding(.top, 16)
             Text("基线 \(row.window.baselineDays) 日 · \(monitor.settings.baselineStat.title)")
-                .font(AppFont.detail)
+                .font(AppFont.caption)
                 .foregroundStyle(.tertiary)
                 .padding(.top, 12)
         }
@@ -600,7 +600,7 @@ struct EtfView: View {
         // 2026-12-16 老板：卡头压成一行 —— 日期 | 时间线/按标的 | 细竖线 | 全部/确认/早期 | 全池/只看当前
         //   … 数量 · 搜索（最右）；不要「信号流」标题、不要「导出 CSV」。
         VStack(alignment: .leading, spacing: 0) {
-            HStack(spacing: 6) {
+            HStack(spacing: 8) {
                 dayPicker
                 GlassSegmented(selection: $mode, options: [
                     (value: .timeline, label: "时间线"), (value: .symbol, label: "按标的"),
@@ -609,7 +609,7 @@ struct EtfView: View {
                 Rectangle()
                     .fill(Tok.hairline)
                     .frame(width: 1, height: 20)
-                    .padding(.horizontal, 1)
+                    .padding(.horizontal, 4)
                 GlassSegmented(selection: $stage, options: [
                     (value: .all, label: "全部"), (value: .single, label: "确认"), (value: .early, label: "早期"),
                 ])
@@ -620,7 +620,7 @@ struct EtfView: View {
                 .fixedSize()
                 Spacer(minLength: 6)
                 Text("\(activeDayStat.early) 早期 · \(activeDayStat.single) 确认 · \(activeDayStat.pool) 全池")
-                    .font(AppFont.detail)
+                    .font(AppFont.caption)
                     .foregroundStyle(.secondary)
                     .monospacedDigit()
                     .lineLimit(1)
@@ -629,14 +629,14 @@ struct EtfView: View {
             }
             .padding(.horizontal, 16)
             .padding(.top, 12)
-            .padding(.bottom, 10)
+            .padding(.bottom, 12)
 
             // 2026-12-16 老板：信号流卡片限高，超出部分在卡内滚动（带触底停顿）
             HoldScrollView(axes: .vertical, holdDistance: 44) {
                 VStack(alignment: .leading, spacing: 0) {
                 if let feedError {
                     Label("信号流读取失败，当前保留上次成功结果", systemImage: "exclamationmark.triangle.fill")
-                        .font(AppFont.detail)
+                        .font(AppFont.caption)
                         .foregroundStyle(Sem.down)
                         .help(feedError)
                         .padding(.vertical, 8)
@@ -674,7 +674,7 @@ struct EtfView: View {
                 }
                 .frame(maxWidth: .infinity, alignment: .leading)
                 .padding(.horizontal, 16)
-                .padding(.bottom, 14)
+                .padding(.bottom, 16)
             }
             .frame(maxHeight: .infinity)
         }
@@ -683,15 +683,15 @@ struct EtfView: View {
     }
 
     private var searchField: some View {
-        HStack(spacing: 5) {
-            Image(systemName: "magnifyingglass").font(AppFont.detailSmall).foregroundStyle(.tertiary)
+        HStack(spacing: 8) {
+            Image(systemName: "magnifyingglass").font(AppFont.micro).foregroundStyle(.tertiary)
             TextField("代码或名称", text: $search)
                 .textFieldStyle(.plain)
                 .focusEffectDisabled()          // 自定义胶囊外框：关掉系统焦点环/悬停框，避免闪一下
                 .font(AppFont.bodySmall)
                 .frame(width: 84)
         }
-        .padding(.horizontal, 9)
+        .padding(.horizontal, 8)
         .frame(height: 26)
         .background(Tok.cardFill, in: Capsule())
         .overlay(Capsule().strokeBorder(Tok.hairline, lineWidth: 1))
@@ -702,16 +702,16 @@ struct EtfView: View {
             loadDayRows()
             showDayMenu = true
         } label: {
-            HStack(spacing: 5) {
+            HStack(spacing: 8) {
                 Image(systemName: "calendar")
                 Text(dayTitle(activeDay))
-                    .font(AppFont.detail.weight(.medium))
+                    .font(AppFont.caption.weight(.medium))
                     .monospacedDigit()
                 Image(systemName: "chevron.down")
                     .font(AppFont.micro.weight(.semibold))
                     .foregroundStyle(.secondary)
             }
-            .padding(.horizontal, 11)
+            .padding(.horizontal, 12)
             .frame(height: 28)
             .background(activeDay == today ? Tok.cardFill : Tok.tint(Sem.brand, .chip), in: Capsule())
             .overlay(Capsule().strokeBorder(activeDay == today ? Tok.hairline : Sem.brand, lineWidth: 1))
@@ -729,21 +729,21 @@ struct EtfView: View {
     /// 日期下拉：实底面板 + 单行对齐（左日期、右计数、最右选中勾），不再透出底下的字
     private var dayMenu: some View {
         VStack(alignment: .leading, spacing: 0) {
-            HStack(spacing: 6) {
+            HStack(spacing: 8) {
                 Text("有记录的交易日")
-                    .font(AppFont.detail.weight(.semibold))
+                    .font(AppFont.caption.weight(.semibold))
                     .foregroundStyle(.secondary)
                 Spacer(minLength: 0)
                 Text("早期 · 确认 · 全池")
-                    .font(AppFont.detail)
+                    .font(AppFont.caption)
                     .foregroundStyle(.secondary)
             }
-            .padding(.horizontal, 14)
-            .padding(.top, 10)
-            .padding(.bottom, 7)
+            .padding(.horizontal, 16)
+            .padding(.top, 12)
+            .padding(.bottom, 8)
             Divider()
             ScrollView {
-                VStack(spacing: 2) {
+                VStack(spacing: 4) {
                     ForEach(dayRows) { row in
                         let on = row.day == activeDay
                         Button {
@@ -758,35 +758,35 @@ struct EtfView: View {
                                     .fixedSize()
                                 Spacer(minLength: 8)
                                 Text(row.detail)
-                                    .font(AppFont.detail)
+                                    .font(AppFont.caption)
                                     .foregroundStyle(.secondary)
                                     .monospacedDigit()
                                     .lineLimit(1)
                                 Image(systemName: "checkmark")
-                                    .font(AppFont.detailSmall.weight(.semibold))
+                                    .font(AppFont.micro.weight(.semibold))
                                     .foregroundStyle(Sem.brand)
                                     .frame(width: 12)
                                     .opacity(on ? 1 : 0)
                             }
-                            .padding(.horizontal, 10)
+                            .padding(.horizontal, 12)
                             .frame(height: 36)
                             .contentShape(Rectangle())
                             .background(
-                                RoundedRectangle(cornerRadius: 8, style: .continuous)
+                                RoundedRectangle(cornerRadius: Radius.sm, style: .continuous)
                                     .fill(on ? Tok.tint(Sem.brand, .chip) : Color.clear)
                             )
                         }
                         .buttonStyle(.plain)
                     }
                 }
-                .padding(.horizontal, 6)
-                .padding(.vertical, 6)
+                .padding(.horizontal, 8)
+                .padding(.vertical, 8)
             }
             .frame(height: min(CGFloat(max(dayRows.count, 1)) * 38 + 12, 304))
         }
         .frame(width: 300)
         .background(Tok.cardFill)
-        .clipShape(RoundedRectangle(cornerRadius: 12, style: .continuous))
+        .clipShape(RoundedRectangle(cornerRadius: Radius.md, style: .continuous))
     }
 
     private func loadDayRows() {
@@ -979,20 +979,20 @@ struct EtfView: View {
         let hasEarly = chain.entries.contains { $0.kind == "early" }
         let hasSingle = chain.entries.contains { $0.kind == "single" }
         let families = Set(chain.entries.map(\.family))
-        HStack(spacing: 10) {
-            VStack(alignment: .leading, spacing: 1) {
+        HStack(spacing: 12) {
+            VStack(alignment: .leading, spacing: 4) {
                 Text("\(minuteKey(first))–\(minuteKey(last))")
                     .font(AppFont.monoSmall)
                     .foregroundStyle(.secondary)
                 Text("\(chain.entries.count) 条")
-                    .font(AppFont.detailSmall)
+                    .font(AppFont.micro)
                     .foregroundStyle(.tertiary)
             }
             .frame(width: 82, alignment: .leading)
 
-            HStack(alignment: .firstTextBaseline, spacing: 6) {
+            HStack(alignment: .firstTextBaseline, spacing: 8) {
                 Text(chain.name).font(AppFont.bodySmall).lineLimit(1)
-                Text(chain.id).font(AppFont.detailSmall).foregroundStyle(.tertiary)
+                Text(chain.id).font(AppFont.micro).foregroundStyle(.tertiary)
             }
             .frame(width: 180, alignment: .leading)
 
@@ -1001,7 +1001,7 @@ struct EtfView: View {
                 if hasEarly { feedPill("早期预警", color: Sem.warn) }
                 ForEach(Array(families).sorted(), id: \.self) { f in
                     Text(bucketLabel(f))
-                        .font(AppFont.detailSmall)
+                        .font(AppFont.micro)
                         .foregroundStyle(familyColor(f))
                         .lineLimit(1)
                 }
@@ -1009,19 +1009,19 @@ struct EtfView: View {
             Spacer(minLength: 6)
             HStack(spacing: 4) {
                 Text(String(format: "%.2f×", lead.ratio))
-                    .font(AppFont.numeric(AppFont.detailSmall).weight(.semibold))
+                    .font(AppFont.numeric(AppFont.micro).weight(.semibold))
                     .foregroundStyle(Sem.warn)
                 Text(String(format: "· %.2f 亿%@", lead.amountYi,
                             lead.percentile.map { String(format: " · 分位 %.0f%%", $0 * 100) } ?? ""))
-                    .font(AppFont.detailSmall)
+                    .font(AppFont.micro)
                     .foregroundStyle(.secondary)
             }
             .monospacedDigit()
             .lineLimit(1)
-            Image(systemName: "arrow.up.right").font(AppFont.glyph(9)).foregroundStyle(.tertiary)
+            Image(systemName: "arrow.up.right").font(AppFont.glyph(12)).foregroundStyle(.tertiary)
         }
-        .padding(.vertical, 7)
-        .padding(.horizontal, 6)
+        .padding(.vertical, 8)
+        .padding(.horizontal, 8)
         .contentShape(Rectangle())
         .onTapGesture { selected = chain.id }
         .clickableRow()
@@ -1031,12 +1031,12 @@ struct EtfView: View {
     /// 设计稿 `.pill`：确认=靛青软底、早期预警=琥珀软底
     private func feedPill(_ text: String, color: Color) -> some View {
         Text(text)
-            .font(AppFont.detailSmall.weight(.medium))
+            .font(AppFont.micro.weight(.medium))
             .foregroundStyle(color)
-            .padding(.horizontal, 5)
-            .padding(.vertical, 1)
+            .padding(.horizontal, 8)
+            .padding(.vertical, 4)
             .background(Tok.tint(color, .chip),
-                        in: RoundedRectangle(cornerRadius: 5, style: .continuous))
+                        in: RoundedRectangle(cornerRadius: Radius.xs, style: .continuous))
             .lineLimit(1)
     }
 
@@ -1048,20 +1048,20 @@ struct EtfView: View {
         let count = buckets.reduce(0) { $0 + $1.entries.count }
         VStack(alignment: .leading, spacing: 0) {
             // 设计稿 `.grp .gt`：「确认 1 条」
-            HStack(spacing: 6) {
+            HStack(spacing: 8) {
                 Text(stageFeedTitle(stage))
                     .font(AppFont.bodySmall.weight(.semibold))
                     .foregroundStyle(.primary)
                 Text("\(count) 条")
-                    .font(AppFont.detailSmall)
+                    .font(AppFont.micro)
                     .foregroundStyle(.tertiary)
                 if let span = spanText(buckets) {
-                    Text(span).font(AppFont.detailSmall).foregroundStyle(.tertiary)
+                    Text(span).font(AppFont.micro).foregroundStyle(.tertiary)
                 }
                 Spacer()
             }
-            .padding(.horizontal, 2)
-            .padding(.top, 10)
+            .padding(.horizontal, 4)
+            .padding(.top, 12)
             .padding(.bottom, 4)
 
             ForEach(buckets) { bucket in
@@ -1092,7 +1092,7 @@ struct EtfView: View {
         let lead = bucket.entries.max { $0.ratio < $1.ratio } ?? bucket.entries[0]
         VStack(alignment: .leading, spacing: 0) {
             // 设计稿 `.fitem`：时间 44 · 胶囊+名称+代码 · 右侧倍数（琥珀加粗）· 金额 · 说明
-            HStack(spacing: 10) {
+            HStack(spacing: 12) {
                 Text(minuteKey(bucket.ts))
                     .font(AppFont.monoSmall)
                     .foregroundStyle(.secondary)
@@ -1108,7 +1108,7 @@ struct EtfView: View {
                              color: bucket.kind == "early" ? Sem.warn : Sem.brand)
                     if multi {
                         Text("\(bucket.entries.count) 只")
-                            .font(AppFont.detailSmall.weight(.semibold))
+                            .font(AppFont.micro.weight(.semibold))
                             .foregroundStyle(familyColor(bucket.family))
                             .monospacedDigit()
                         Text(namesText(bucket.entries))
@@ -1119,7 +1119,7 @@ struct EtfView: View {
                             .font(AppFont.bodySmall)
                             .lineLimit(1)
                         Text(lead.code)
-                            .font(AppFont.detailSmall)
+                            .font(AppFont.micro)
                             .foregroundStyle(.tertiary)
                             .lineLimit(1)
                     }
@@ -1128,21 +1128,21 @@ struct EtfView: View {
                 if bucket.kind != "pool" {
                     HStack(spacing: 4) {
                         Text(String(format: "%.2f×", lead.ratio))
-                            .font(AppFont.numeric(AppFont.detailSmall).weight(.semibold))
+                            .font(AppFont.numeric(AppFont.micro).weight(.semibold))
                             .foregroundStyle(Sem.warn)
                         Text("·")
-                            .font(AppFont.detailSmall)
+                            .font(AppFont.micro)
                             .foregroundStyle(.tertiary)
                         Text(String(format: "%.2f 亿", lead.amountYi))
-                            .font(AppFont.detailSmall)
+                            .font(AppFont.micro)
                             .foregroundStyle(.secondary)
                         if let p = lead.percentile {
                             Text(String(format: "· 分位 %.0f%%", p * 100))
-                                .font(AppFont.detailSmall)
+                                .font(AppFont.micro)
                                 .foregroundStyle(.secondary)
                         }
                         Text(feedNote(bucket, lead))
-                            .font(AppFont.detailSmall)
+                            .font(AppFont.micro)
                             .foregroundStyle(.tertiary)
                             .lineLimit(1)
                     }
@@ -1154,39 +1154,39 @@ struct EtfView: View {
                         if open { expanded.remove(bucket.id) } else { expanded.insert(bucket.id) }
                     } label: {
                         Image(systemName: open ? "chevron.up" : "chevron.down")
-                            .font(AppFont.glyph(9))
+                            .font(AppFont.glyph(12))
                             .foregroundStyle(.secondary)
                     }
                     .buttonStyle(.plain)
                 }
             }
-            .padding(.vertical, 7)
-            .padding(.horizontal, 6)
+            .padding(.vertical, 8)
+            .padding(.horizontal, 8)
             .contentShape(Rectangle())
             .help(lead.reason)
 
             if open {
                 ForEach(bucket.entries) { entry in
-                    HStack(spacing: 10) {
+                    HStack(spacing: 12) {
                         Text(ChinaTime.hhmmss(entry.ts))
                             .font(AppFont.monoSmall)
                             .foregroundStyle(.tertiary)
                             .frame(width: 44, alignment: .leading)
                         Text(entry.name)
-                            .font(AppFont.detailSmall)
+                            .font(AppFont.micro)
                             .lineLimit(1)
                             .frame(width: 150, alignment: .leading)
                         Text(entry.label)
-                            .font(AppFont.detailSmall)
+                            .font(AppFont.micro)
                             .foregroundStyle(familyColor(entry.family))
                             .lineLimit(1)
                         Spacer()
                         Text(String(format: "%.2f 亿 · %.2f× · %+.2f%% · 确认 %d",
                                     entry.amountYi, entry.ratio, entry.returnPct, entry.confirmCount))
-                            .font(AppFont.numeric(AppFont.detailSmall))
+                            .font(AppFont.numeric(AppFont.micro))
                             .foregroundStyle(.secondary)
                     }
-                    .padding(.leading, 54)
+                    .padding(.leading, 48)
                     .padding(.vertical, 4)
                 }
             }
@@ -1402,7 +1402,7 @@ private struct EtfRowView: View, Equatable {
                     .fill(directionColor(row.window.direction))
                     .frame(width: 5, height: 5)
                 Text(row.window.direction.shortLabel)
-                    .font(AppFont.detailSmall)
+                    .font(AppFont.micro)
                     .foregroundStyle(directionColor(row.window.direction))
                     .lineLimit(1)
             }

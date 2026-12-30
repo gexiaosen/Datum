@@ -55,7 +55,7 @@ struct GlobalStockDetailSheet: View {
             Divider()
             // 行情头部固定在滚动区上方：价格 / 涨跌额永远可见，不随资料滚动跑掉。
             quoteHeadline
-                .padding(.horizontal, 16).padding(.vertical, 10)
+                .padding(.horizontal, 16).padding(.vertical, 12)
             Divider()
             ScrollView {
                 VStack(alignment: .leading, spacing: 12) {
@@ -110,14 +110,14 @@ struct GlobalStockDetailSheet: View {
         HStack(spacing: 8) {
             Image(systemName: "globe")
                 .foregroundStyle(Sem.brand)
-            VStack(alignment: .leading, spacing: 2) {
+            VStack(alignment: .leading, spacing: 4) {
                 Text(displayName.isEmpty ? instrument.name : displayName)
-                    .font(.headline)
+                    .font(AppFont.section)
                     .lineLimit(1)
-                HStack(spacing: 6) {
-                    MarketCodeLabel(code: instrument.watchCode, font: .caption)
+                HStack(spacing: 8) {
+                    MarketCodeLabel(code: instrument.watchCode, font: AppFont.caption)
                     Text(instrument.tab.title)
-                        .font(.caption)
+                        .font(AppFont.caption)
                         .foregroundStyle(Tok.labelSecondary)
                 }
             }
@@ -166,34 +166,34 @@ struct GlobalStockDetailSheet: View {
         VStack(alignment: .leading, spacing: 4) {
             HStack(alignment: .firstTextBaseline, spacing: 8) {
                 Text(StockFmt.price(currentPrice, code: instrument.watchCode))
-                    .font(AppFont.displayNumeric(28, weight: .bold))
+                    .font(AppFont.displayNumeric(30, weight: .bold))
                     .foregroundStyle(Tok.label)
                     .contentTransition(.numericText(value: currentPrice ?? 0))
                     .motionAware(Mot.value, value: currentPrice ?? 0)
                 PnlText(value: currentPercent)
-                    .font(.callout.bold())
+                    .font(AppFont.bodySmall.weight(.semibold))
                 Text(StockFmt.signedPrice(currentChange, code: instrument.watchCode))
-                    .font(.caption.monospacedDigit())
+                    .font(AppFont.caption.monospacedDigit())
                     .foregroundStyle(Sem.pnl(currentPercent))
             }
             if let at = detail?.updatedAt {
                 Text("行情时间 \(Self.timeFormatter.string(from: at))（北京时间）· 延迟行情")
-                    .font(AppFont.detail)
+                    .font(AppFont.caption)
                     .foregroundStyle(Tok.labelSecondary)
             } else if quoteLoading, quote == nil {
-                HStack(spacing: 6) {
+                HStack(spacing: 8) {
                     ThinkingDot(design: .connecting, diameter: 14)
                     Text("正在获取全球行情…")
-                        .font(AppFont.detail)
+                        .font(AppFont.caption)
                         .foregroundStyle(Tok.labelSecondary)
                 }
             } else if quoteFailed, quote == nil, liveQuote == nil {
                 Text("行情未取到，点右上角刷新重试")
-                    .font(AppFont.detail)
+                    .font(AppFont.caption)
                     .foregroundStyle(Tok.labelSecondary)
             } else {
                 Text("延迟行情 · 无涨跌停价")
-                    .font(AppFont.detail)
+                    .font(AppFont.caption)
                     .foregroundStyle(Tok.labelSecondary)
             }
         }
@@ -220,11 +220,11 @@ struct GlobalStockDetailSheet: View {
                             klineLoading = true
                         } label: {
                             Text(p.displayName)
-                                .font(AppFont.detail.weight(.medium))
-                                .padding(.horizontal, 12).padding(.vertical, 5)
+                                .font(AppFont.caption.weight(.medium))
+                                .padding(.horizontal, 12).padding(.vertical, 8)
                                 .background(
                                     chartPeriod == p ? AnyShapeStyle(Sem.brand) : AnyShapeStyle(Tok.chip),
-                                    in: RoundedRectangle(cornerRadius: 6)
+                                    in: RoundedRectangle(cornerRadius: Radius.sm)
                                 )
                                 .foregroundStyle(chartPeriod == p ? Tok.onAccent : .secondary)
                                 .contentShape(Rectangle())
@@ -233,24 +233,24 @@ struct GlobalStockDetailSheet: View {
                     }
                     Spacer()
                     Text(chartStatusText)
-                        .font(.caption2).foregroundStyle(Tok.labelSecondary)
+                        .font(AppFont.micro).foregroundStyle(Tok.labelSecondary)
                 }
-                HStack(spacing: 6) {
+                HStack(spacing: 8) {
                     Button {
                         showBoll.toggle()
                     } label: {
                         Text("BOLL")
-                            .font(AppFont.detail.weight(.medium))
+                            .font(AppFont.caption.weight(.medium))
                             .padding(.horizontal, 8).padding(.vertical, 4)
                             .background(showBoll ? AnyShapeStyle(Sem.brand) : AnyShapeStyle(Tok.chip),
-                                        in: RoundedRectangle(cornerRadius: 6))
+                                        in: RoundedRectangle(cornerRadius: Radius.sm))
                             .foregroundStyle(showBoll ? Tok.onAccent : .secondary)
                             .contentShape(Rectangle())
                     }
                     .buttonStyle(.plain)
                     .help(showBoll ? "关闭 BOLL(20,2) 布林带" : "叠加 BOLL(20,2) 布林带")
                     Text("均线")
-                        .font(AppFont.detail)
+                        .font(AppFont.caption)
                         .foregroundStyle(.secondary)
                     ForEach(KLineMA.allCases) { ma in
                         let on = selectedMAs.contains(ma)
@@ -258,10 +258,10 @@ struct GlobalStockDetailSheet: View {
                             toggleMA(ma)
                         } label: {
                             Text(ma.title)
-                                .font(AppFont.detail.weight(.medium))
+                                .font(AppFont.caption.weight(.medium))
                                 .padding(.horizontal, 8).padding(.vertical, 4)
                                 .background(on ? AnyShapeStyle(Sem.brand) : AnyShapeStyle(Tok.chip),
-                                            in: RoundedRectangle(cornerRadius: 6))
+                                            in: RoundedRectangle(cornerRadius: Radius.sm))
                                 .foregroundStyle(on ? Tok.onAccent : .secondary)
                                 .contentShape(Rectangle())
                         }
@@ -281,15 +281,15 @@ struct GlobalStockDetailSheet: View {
     @ViewBuilder
     private var chartBody: some View {
         if klineLoading && kline.isEmpty {
-            RoundedRectangle(cornerRadius: 8)
+            RoundedRectangle(cornerRadius: Radius.sm)
                 .fill(Tok.skeleton)
                 .frame(maxWidth: .infinity, minHeight: 260)
                 .overlay(ProgressView().controlSize(.small))
         } else if let msg = klineError, kline.isEmpty {
             VStack(spacing: 8) {
                 Image(systemName: "exclamationmark.triangle")
-                    .font(.title2).foregroundStyle(Sem.warn)
-                Text(msg).font(.caption).foregroundStyle(Tok.labelSecondary)
+                    .font(AppFont.glyph(28)).foregroundStyle(Sem.warn)
+                Text(msg).font(AppFont.caption).foregroundStyle(Tok.labelSecondary)
                     .multilineTextAlignment(.center)
                 Button("重试") {
                     klineLoading = true
@@ -303,7 +303,7 @@ struct GlobalStockDetailSheet: View {
             VStack(spacing: 8) {
                 Image(systemName: "chart.bar.xaxis.ascending")
                     .font(AppFont.glyph(28)).foregroundStyle(Tok.dim)
-                Text("暂无 K 线数据").font(.caption).foregroundStyle(Tok.labelSecondary)
+                Text("暂无 K 线数据").font(AppFont.caption).foregroundStyle(Tok.labelSecondary)
             }
             .frame(maxWidth: .infinity, minHeight: 260)
         } else {
@@ -314,7 +314,7 @@ struct GlobalStockDetailSheet: View {
                                 showBoll: showBoll,
                                 selectedMAs: selectedMAs)
                     .frame(height: 260)
-                    .clipShape(RoundedRectangle(cornerRadius: 10))
+                    .clipShape(RoundedRectangle(cornerRadius: Radius.md))
             }
             .id(chartPeriod)
         }
@@ -325,7 +325,7 @@ struct GlobalStockDetailSheet: View {
     private var footer: some View {
         HStack(spacing: 8) {
             Text("全球行情延迟展示，不参与 A 股评分与大盘灯；可在自选列表中设置提醒")
-                .font(AppFont.detail)
+                .font(AppFont.caption)
                 .foregroundStyle(Tok.labelSecondary)
                 .lineLimit(1)
             Spacer(minLength: 8)
@@ -339,7 +339,7 @@ struct GlobalStockDetailSheet: View {
             .btnSecondary()
             .controlSize(.small)
         }
-        .padding(.horizontal, 16).padding(.vertical, 10)
+        .padding(.horizontal, 16).padding(.vertical, 12)
     }
 
     // MARK: 加载

@@ -14,7 +14,7 @@ extension DashboardView {
             Card {
                 HStack(spacing: 12) {
                     Text("历史日不展示实时持仓盈亏，避免把今天的价格混进历史视图。")
-                        .font(.caption)
+                        .font(AppFont.caption)
                         .foregroundStyle(Tok.labelSecondary)
                     Spacer(minLength: 8)
                     Button(store.dashboardDefaultDate == store.today ? "回到当日" : "回到最近交易日") {
@@ -26,21 +26,28 @@ extension DashboardView {
             }
         } else if let pnl = store.holdingDayPnl {
             Card {
-                VStack(alignment: .leading, spacing: 6) {
+                VStack(alignment: .leading, spacing: 8) {
                     if pnl.hasAnyQuote {
                         // 左：市值/盈亏汇总（总市值在第一行） | 中：当日盈亏 | 右：今日贡献。
-                        // 左右都吃 maxWidth ⇒ 两翼等宽，当日盈亏真正居中。
+                        // ⚠ 中翼必须是**独立固定宽**的子项，左右两翼各吃 maxWidth 才能等宽、
+                        //   中翼才真正落在卡片正中（2026-12-30：中翼原先和左翼裹在同一个 Button 里，
+                        //   被挤到左半右侧，左翼 296pt vs 右翼 451pt 肉眼可见偏左）。
                         HStack(alignment: .center, spacing: 12) {
                             Button {
                                 Page.select(.watch)
                             } label: {
-                                HStack(alignment: .center, spacing: 12) {
-                                    holdingsLeftMetrics(pnl)
-                                        .frame(maxWidth: .infinity, alignment: .leading)
-                                    Divider().frame(height: 54)
-                                    holdingsDayPnl(pnl)
-                                }
-                                .contentShape(Rectangle())
+                                holdingsLeftMetrics(pnl)
+                                    .frame(maxWidth: .infinity, alignment: .leading)
+                                    .contentShape(Rectangle())
+                            }
+                            .buttonStyle(.plain)
+                            .help("查看自选持仓")
+                            Divider().frame(height: 54)
+                            Button {
+                                Page.select(.watch)
+                            } label: {
+                                holdingsDayPnl(pnl)
+                                    .contentShape(Rectangle())
                             }
                             .buttonStyle(.plain)
                             .help("查看自选持仓")
@@ -50,12 +57,12 @@ extension DashboardView {
                         }
                     } else {
                         Text("持仓行情获取中… 自选/持仓行情会在后台每 5~60 秒刷新。")
-                            .font(.callout)
+                            .font(AppFont.bodySmall)
                             .foregroundStyle(Tok.labelSecondary)
                     }
                     if pnl.missingCount > 0 || pnl.missingPrevCloseCount > 0 {
                         Text(holdingMissingText(pnl))
-                            .font(.caption2)
+                            .font(AppFont.micro)
                             .foregroundStyle(Tok.labelSecondary)
                     }
                 }
@@ -64,7 +71,7 @@ extension DashboardView {
             Card {
                 HStack(spacing: 12) {
                     Text("暂无持仓 · 在自选页右键「添加持仓」填写成本与数量")
-                        .font(.callout)
+                        .font(AppFont.bodySmall)
                         .foregroundStyle(Tok.labelSecondary)
                     Spacer(minLength: 8)
                     Button("去自选") { Page.select(.watch) }
@@ -88,12 +95,12 @@ extension DashboardView {
 
     private func holdingMetricColumn(_ label: String, _ value: String,
                                      _ color: Color) -> some View {
-        VStack(spacing: 1) {
+        VStack(spacing: 4) {
             Text(label)
-                .font(.caption2)
+                .font(AppFont.micro)
                 .foregroundStyle(Tok.labelSecondary)
             Text(value)
-                .font(.callout.monospacedDigit())
+                .font(AppFont.bodySmall.monospacedDigit())
                 .foregroundStyle(color)
                 .lineLimit(1)
                 .minimumScaleFactor(0.65)
@@ -103,18 +110,18 @@ extension DashboardView {
 
     /// 中翼：当日盈亏。标题、金额、百分比整体居中。
     private func holdingsDayPnl(_ pnl: HoldingDayPnl) -> some View {
-        VStack(spacing: 1) {
+        VStack(spacing: 4) {
             Text("当日盈亏")
-                .font(.caption2).foregroundStyle(Tok.labelSecondary)
+                .font(AppFont.micro).foregroundStyle(Tok.labelSecondary)
             Text(StockFmt.signedMoney(pnl.dayPnl))
-                .font(AppFont.displayNumeric(25, weight: .bold))
+                .font(AppFont.displayNumeric(30, weight: .bold))
                 .foregroundStyle(Sem.pnl(pnl.dayPnl))
                 .contentTransition(.numericText(value: pnl.dayPnl))
                 .motionAware(Mot.value, value: pnl.dayPnl)
                 .lineLimit(1)
                 .minimumScaleFactor(0.7)
             Text(String(format: "%+.2f%%", pnl.dayPnlPct))
-                .font(.caption.bold())
+                .font(AppFont.caption.weight(.semibold))
                 .foregroundStyle(Sem.pnl(pnl.dayPnl))
         }
         .multilineTextAlignment(.center)
@@ -123,25 +130,25 @@ extension DashboardView {
 
     /// 右翼：今日贡献（已去掉「查看持仓」按钮）。
     private func holdingsContributions(_ pnl: HoldingDayPnl) -> some View {
-        VStack(alignment: .leading, spacing: 2) {
+        VStack(alignment: .leading, spacing: 4) {
             Text("今日贡献")
-                .font(.caption2).foregroundStyle(Tok.labelSecondary)
+                .font(AppFont.micro).foregroundStyle(Tok.labelSecondary)
             if pnl.topMovers.isEmpty {
                 Text("昨收缺失，暂无法计算当日盈亏")
-                    .font(.caption2).foregroundStyle(Tok.labelSecondary)
+                    .font(AppFont.micro).foregroundStyle(Tok.labelSecondary)
             } else {
                 ForEach(pnl.topMovers.prefix(3), id: \.code) { line in
-                    HStack(spacing: 6) {
-                        Text(line.name).font(.caption)
+                    HStack(spacing: 8) {
+                        Text(line.name).font(AppFont.caption)
                             .foregroundStyle(Tok.label)
                             .lineLimit(1)
                         Text(line.code)
-                            .font(.caption2).foregroundStyle(Tok.labelSecondary)
+                            .font(AppFont.micro).foregroundStyle(Tok.labelSecondary)
                         Spacer(minLength: 6)
                         PnlText(value: line.dayPct)
-                            .font(.caption2.bold())
+                            .font(AppFont.micro.weight(.semibold))
                         Text(line.dayPnl.map { StockFmt.signedMoney($0) } ?? "—")
-                            .font(.caption2.monospacedDigit())
+                            .font(AppFont.micro.monospacedDigit())
                             .foregroundStyle(Sem.pnl(line.dayPnl))
                             .frame(width: 62, alignment: .trailing)
                     }
@@ -183,35 +190,35 @@ extension DashboardView {
             if let s, s.sample > 0 {
                 let trend = ztTrend(useLive: useLive, live: live)
                 VStack(alignment: .leading, spacing: 8) {
-                    HStack(alignment: .firstTextBaseline, spacing: 18) {
-                        VStack(alignment: .leading, spacing: 2) {
-                            Text("平均").font(.caption2).foregroundStyle(Tok.labelSecondary)
+                    HStack(alignment: .firstTextBaseline, spacing: 16) {
+                        VStack(alignment: .leading, spacing: 4) {
+                            Text("平均").font(AppFont.micro).foregroundStyle(Tok.labelSecondary)
                             RollingNumber(s.avgPct, format: "%+.2f%%",
-                                          font: .title3, color: Sem.pnl(s.avgPct))
+                                          font: AppFont.metric, color: Sem.pnl(s.avgPct))
                         }
-                        VStack(alignment: .leading, spacing: 2) {
-                            Text("中位").font(.caption2).foregroundStyle(Tok.labelSecondary)
+                        VStack(alignment: .leading, spacing: 4) {
+                            Text("中位").font(AppFont.micro).foregroundStyle(Tok.labelSecondary)
                             RollingNumber(s.medianPct, format: "%+.2f%%",
-                                          font: .title3, color: Sem.pnl(s.medianPct))
+                                          font: AppFont.metric, color: Sem.pnl(s.medianPct))
                         }
-                        VStack(alignment: .leading, spacing: 2) {
-                            Text("晋级").font(.caption2).foregroundStyle(Tok.labelSecondary)
+                        VStack(alignment: .leading, spacing: 4) {
+                            Text("晋级").font(AppFont.micro).foregroundStyle(Tok.labelSecondary)
                             Text("\(s.promoted)/\(s.sample)")
-                                .font(.title3.monospacedDigit())
+                                .font(AppFont.metric.monospacedDigit())
                                 .foregroundStyle(Tok.label)
                         }
-                        VStack(alignment: .leading, spacing: 2) {
-                            Text("亏损面").font(.caption2).foregroundStyle(Tok.labelSecondary)
+                        VStack(alignment: .leading, spacing: 4) {
+                            Text("亏损面").font(AppFont.micro).foregroundStyle(Tok.labelSecondary)
                             Text(String(format: "%.0f%%", s.lossRate * 100))
-                                .font(.title3.monospacedDigit())
+                                .font(AppFont.metric.monospacedDigit())
                                 .foregroundStyle(s.lossRate > 0.5 ? Sem.down : Tok.labelSecondary)
                         }
                         Spacer(minLength: 0)
                         if useLive {
                             Text("盘中")
-                                .font(.caption2.bold())
+                                .font(AppFont.micro.weight(.semibold))
                                 .foregroundStyle(Sem.warn)
-                                .padding(.horizontal, 7).padding(.vertical, 2)
+                                .padding(.horizontal, 8).padding(.vertical, 4)
                                 .background(Tok.tint(Sem.warn), in: Capsule())
                         }
                     }
@@ -233,7 +240,7 @@ extension DashboardView {
                          + (s.missing > 0 ? "｜停牌/缺价 \(s.missing) 只未计" : "")
                          + (useLive && live?.backfilledPool == true ? "｜已补昨日涨停池" : "")
                          + " · \(statusText)")
-                        .font(.caption2).foregroundStyle(Tok.labelSecondary)
+                        .font(AppFont.micro).foregroundStyle(Tok.labelSecondary)
                 }
             } else {
                 let emptyHint: String = {
@@ -288,21 +295,21 @@ extension DashboardView {
                                hint: "盘中每 60 秒抓取当日 Top5；收盘后 \(ScheduleTimes.shared.clock("boardheat")) 全量定稿",
                                compact: true)
             } else {
-                VStack(alignment: .leading, spacing: 5) {
+                VStack(alignment: .leading, spacing: 8) {
                     ForEach(top) { r in
                         Button {
                             BoardRoute.pendingCode = r.boardCode
                             Page.select(.board)
                         } label: {
                             HStack(spacing: 8) {
-                                Text(r.boardName).font(.callout)
+                                Text(r.boardName).font(AppFont.bodySmall)
                                     .foregroundStyle(Tok.label)
                                     .lineLimit(1)
                                 Spacer(minLength: 8)
                                 Text(StockFmt.signedFlowYi(r.mainNet))
-                                    .font(.caption.monospacedDigit()).foregroundStyle(Sem.pnl(r.mainNet))
+                                    .font(AppFont.caption.monospacedDigit()).foregroundStyle(Sem.pnl(r.mainNet))
                                 Text(String(format: "%+.2f%%", r.changePct))
-                                    .font(.callout.monospacedDigit()).foregroundStyle(Sem.pnl(r.changePct))
+                                    .font(AppFont.bodySmall.monospacedDigit()).foregroundStyle(Sem.pnl(r.changePct))
                                     .frame(width: 62, alignment: .trailing)
                             }
                             .contentShape(Rectangle())
@@ -312,7 +319,7 @@ extension DashboardView {
                     }
                     if let subtitle {
                         Text(subtitle)
-                            .font(.caption2)
+                            .font(AppFont.micro)
                             .foregroundStyle(Tok.labelSecondary)
                     }
                 }
@@ -328,12 +335,12 @@ extension DashboardView {
                 VStack(alignment: .leading, spacing: 8) {
                     HStack(spacing: 8) {
                         Text(sig.gateOn ? "闸门开" : "闸门关")
-                            .font(.caption2.bold())
+                            .font(AppFont.micro.weight(.semibold))
                             .foregroundStyle(sig.gateOn ? Sem.up : Sem.warn)
-                            .padding(.horizontal, 7).padding(.vertical, 2)
+                            .padding(.horizontal, 8).padding(.vertical, 4)
                             .background(Tok.tint(sig.gateOn ? Sem.up : Sem.warn), in: Capsule())
                         Text("调仓单 \(sig.date)")
-                            .font(.caption2)
+                            .font(AppFont.micro)
                             .foregroundStyle(Tok.labelSecondary)
                         Spacer(minLength: 8)
                         Button("查看") { Page.select(.rotation) }
@@ -342,7 +349,7 @@ extension DashboardView {
                             .help("查看 ETF 轮动")
                     }
                     Text(rotationHeadline(sig))
-                        .font(.title3.bold())
+                        .font(AppFont.metric)
                         .foregroundStyle(Tok.label)
                         .lineLimit(1)
                         .minimumScaleFactor(0.75)
@@ -355,7 +362,7 @@ extension DashboardView {
                                             color: Sem.pnl(sig.shGapPct))
                     }
                     Text("每周最后交易日收盘出单 · 下一交易日开盘执行")
-                        .font(.caption2)
+                        .font(AppFont.micro)
                         .foregroundStyle(Tok.labelSecondary)
                 }
                 .frame(maxWidth: .infinity, alignment: .leading)
@@ -373,7 +380,7 @@ extension DashboardView {
             VStack(alignment: .leading, spacing: 8) {
                 if let s = store.limitUpSummary {
                     Text("\(s.date) 涨停池")
-                        .font(.caption2)
+                        .font(AppFont.micro)
                         .foregroundStyle(Tok.labelSecondary)
                     HStack(spacing: 8) {
                         dashboardMetricCell("涨停家数", "\(s.count)")
@@ -385,13 +392,13 @@ extension DashboardView {
                     if !s.topIndustries.isEmpty {
                         Text("集中行业 " + s.topIndustries.map { "\($0.name) \($0.count)" }
                             .joined(separator: " · "))
-                            .font(.caption2)
+                            .font(AppFont.micro)
                             .foregroundStyle(Tok.labelSecondary)
                             .lineLimit(1)
                     }
                     if s.resealed > 0 {
                         Text("含回封 \(s.resealed) 只")
-                            .font(.caption2)
+                            .font(AppFont.micro)
                             .foregroundStyle(Tok.labelSecondary)
                     }
                 } else {
@@ -423,7 +430,7 @@ extension DashboardView {
     var breadthLeftCard: some View {
         Card {
             if let s = store.marketBreadth, s.hasCounts {
-                VStack(alignment: .leading, spacing: 9) {
+                VStack(alignment: .leading, spacing: 8) {
                     BreadthSummaryGrid(snapshot: s, prevAmount: store.marketBreadthPrevAmount,
                                        includeAmounts: false)
                         .contentShape(Rectangle())
@@ -435,7 +442,7 @@ extension DashboardView {
                         if let d = store.breadthDistribution {
                             breadthDistributionChart(d)
                         } else if store.breadthDistributionFetching {
-                            RoundedRectangle(cornerRadius: 6)
+                            RoundedRectangle(cornerRadius: Radius.sm)
                                 .fill(Tok.skeleton)
                                 .frame(height: 82)
                                 .revealIn(0)
@@ -466,7 +473,7 @@ extension DashboardView {
                 HStack(spacing: 8) {
                     ProgressView().controlSize(.small)
                     Text("加载市场宽度…")
-                        .font(AppFont.detail)
+                        .font(AppFont.caption)
                         .foregroundStyle(Tok.labelSecondary)
                 }
                 .frame(maxWidth: .infinity, minHeight: 64)
@@ -482,16 +489,16 @@ extension DashboardView {
     /// 涨跌分布条：上涨占比一条（红）+ 文字占比（数值变化按位滚动）
     private func breadthRatioRow(_ s: MarketBreadthSnapshot) -> some View {
         VStack(alignment: .leading, spacing: 4) {
-            HStack(spacing: 6) {
+            HStack(spacing: 8) {
                 Text("涨跌分布")
-                    .font(AppFont.detailSmall)
+                    .font(AppFont.micro)
                     .foregroundStyle(Tok.labelSecondary)
                 Spacer(minLength: 8)
                 Text("上涨占比")
-                    .font(AppFont.detailSmall)
+                    .font(AppFont.micro)
                     .foregroundStyle(Tok.labelSecondary)
                 Text(String(format: "%.1f%%", s.upRatio * 100))
-                    .font(AppFont.detailSmall.monospacedDigit())
+                    .font(AppFont.micro.monospacedDigit())
                     .foregroundStyle(Tok.label)
                     .contentTransition(.numericText(value: s.upRatio))
                     .motionAware(Mot.value, value: s.upRatio)
@@ -513,21 +520,21 @@ extension DashboardView {
     /// 柱高用幂次（0.32）压缩：最跌/最涨两侧常有大单边桶，线性刻度会把中间桶压成看不见。
     private func breadthDistributionChart(_ d: BreadthDistribution) -> some View {
         VStack(alignment: .leading, spacing: 4) {
-            HStack(spacing: 6) {
+            HStack(spacing: 8) {
                 Text("涨跌分布 · 分段")
-                    .font(AppFont.detailSmall)
+                    .font(AppFont.micro)
                     .foregroundStyle(Tok.labelSecondary)
                 Spacer(minLength: 8)
                 Text(breadthDistributionSourceText(d))
-                    .font(AppFont.detailSmall)
+                    .font(AppFont.micro)
                     .foregroundStyle(Tok.labelSecondary)
                     .lineLimit(1)
             }
             HStack(alignment: .bottom, spacing: 4) {
                 ForEach(d.buckets) { b in
-                    VStack(spacing: 2) {
+                    VStack(spacing: 4) {
                         Text("\(b.count)")
-                            .font(AppFont.detailSmall.monospacedDigit())
+                            .font(AppFont.micro.monospacedDigit())
                             .foregroundStyle(b.count == 0 ? Tok.labelSecondary : Tok.label)
                             .lineLimit(1)
                             .minimumScaleFactor(0.55)
@@ -535,16 +542,16 @@ extension DashboardView {
                             let ratio = Double(b.count) / Double(max(1, d.maxCount))
                             let h = max(3, geo.size.height * CGFloat(pow(ratio, 0.32)))
                             ZStack(alignment: .bottom) {
-                                RoundedRectangle(cornerRadius: 2)
+                                RoundedRectangle(cornerRadius: Radius.xs)
                                     .fill(Tok.sunken)
-                                RoundedRectangle(cornerRadius: 2)
+                                RoundedRectangle(cornerRadius: Radius.xs)
                                     .fill(breadthBucketColor(b))
                                     .frame(height: h)
                             }
                         }
                         .frame(height: 44)
                         Text(b.shortLabel)
-                            .font(AppFont.detailSmall)
+                            .font(AppFont.micro)
                             .foregroundStyle(Tok.labelSecondary)
                             .lineLimit(1)
                             .minimumScaleFactor(0.55)
@@ -563,9 +570,9 @@ extension DashboardView {
                 Text("涨 \(d.up)")
                     .foregroundStyle(Sem.up)
             }
-            .font(AppFont.detailSmall.monospacedDigit())
+            .font(AppFont.micro.monospacedDigit())
         }
-        .padding(.vertical, 2)
+        .padding(.vertical, 4)
         .revealIn(1)
         .help("全市场涨跌区间分布（同花顺实时口径）：跌 \(d.down) 家 / 平 \(d.flat) 家 / 涨 \(d.up) 家，涨停 \(d.limitUp) / 跌停 \(d.limitDown)。只展示、不进评分。")
     }
@@ -586,26 +593,26 @@ extension DashboardView {
     /// 市场宽度格：数字走 `RollingNumber`（盘中值变化时按位滚动）
     private func breadthMetricCell(_ label: String, _ value: Double, text: String,
                                    color: Color? = nil) -> some View {
-        VStack(alignment: .leading, spacing: 2) {
+        VStack(alignment: .leading, spacing: 4) {
             RollingNumber(value, text: text,
-                          font: AppFont.numeric(AppFont.body.weight(.semibold)),
+                          font: AppFont.numeric(AppFont.section),
                           color: color ?? Tok.label)
                 .lineLimit(1)
                 .minimumScaleFactor(0.7)
             Text(label)
-                .font(AppFont.detailSmall)
+                .font(AppFont.micro)
                 .foregroundStyle(Tok.labelSecondary)
                 .lineLimit(1)
         }
         .frame(maxWidth: .infinity, alignment: .leading)
         .padding(.horizontal, 8)
-        .padding(.vertical, 6)
-        .background(Tok.sunken, in: RoundedRectangle(cornerRadius: 6))
+        .padding(.vertical, 8)
+        .background(Tok.sunken, in: RoundedRectangle(cornerRadius: Radius.sm))
     }
 
     /// 两融余额脚注（沪深两市，T+1 披露）：只展示、不进评分 / 不进大盘灯。
     private func marginTradingFootnote(_ m: MarginTradingRow) -> some View {
-        HStack(spacing: 6) {
+        HStack(spacing: 8) {
             Text("两融余额")
                 .foregroundStyle(Tok.labelSecondary)
             Text(String(m.date.suffix(5)))
@@ -618,7 +625,7 @@ extension DashboardView {
                 .foregroundStyle(Sem.pnl(m.financingNetBuy))
             Spacer(minLength: 0)
         }
-        .font(AppFont.detailSmall.monospacedDigit())
+        .font(AppFont.micro.monospacedDigit())
         .lineLimit(1)
         .help("沪深两市融资融券余额（东财，T+1 披露）：余额 \(String(format: "%.2f", m.balanceYi)) 亿，融资净买入 \(String(format: "%+.1f", m.financingNetBuyYi)) 亿。只展示、不进评分。")
     }
@@ -630,21 +637,21 @@ extension DashboardView {
 
     private func dashboardMetricCell(_ label: String, _ value: String,
                                      color: Color? = nil) -> some View {
-        VStack(alignment: .leading, spacing: 2) {
+        VStack(alignment: .leading, spacing: 4) {
             Text(value)
-                .font(AppFont.numeric(AppFont.body.weight(.semibold)))
+                .font(AppFont.numeric(AppFont.section))
                 .foregroundStyle(color ?? Tok.label)
                 .lineLimit(1)
                 .minimumScaleFactor(0.7)
             Text(label)
-                .font(AppFont.detailSmall)
+                .font(AppFont.micro)
                 .foregroundStyle(Tok.labelSecondary)
                 .lineLimit(1)
         }
         .frame(maxWidth: .infinity, alignment: .leading)
         .padding(.horizontal, 8)
-        .padding(.vertical, 6)
-        .background(Tok.sunken, in: RoundedRectangle(cornerRadius: 6))
+        .padding(.vertical, 8)
+        .background(Tok.sunken, in: RoundedRectangle(cornerRadius: Radius.sm))
     }
 }
 

@@ -14,12 +14,12 @@ struct EtfSettingsPage: View {
     @State private var saved = false
 
     private let columns = [
-        GridItem(.flexible(minimum: 160), spacing: 20, alignment: .leading),
-        GridItem(.flexible(minimum: 160), spacing: 20, alignment: .leading),
+        GridItem(.flexible(minimum: 160), spacing: 24, alignment: .leading),
+        GridItem(.flexible(minimum: 160), spacing: 24, alignment: .leading),
     ]
 
     var body: some View {
-        VStack(spacing: 14) {
+        VStack(spacing: 16) {
             switchCard
             coreCard
             advancedCard
@@ -44,7 +44,7 @@ struct EtfSettingsPage: View {
 
     private var switchCard: some View {
         Card("开关") {
-            LazyVGrid(columns: columns, alignment: .leading, spacing: 10) {
+            LazyVGrid(columns: columns, alignment: .leading, spacing: 12) {
                 Toggle("盘中监测", isOn: $draft.enabled)
                     .toggleStyle(.switch)
                 Toggle("系统通知", isOn: $draft.notifyEnabled)
@@ -64,7 +64,7 @@ struct EtfSettingsPage: View {
 
     private var coreCard: some View {
         Card("核心阈值") {
-            LazyVGrid(columns: columns, alignment: .leading, spacing: 10) {
+            LazyVGrid(columns: columns, alignment: .leading, spacing: 12) {
                 field("放量门槛", "倍", value: $draft.volumeRatio, digits: 2)
                 field("方向差额", "%", value: percentBinding($draft.imbalance), digits: 0)
                 field("1 分钟倍数", "倍", value: $draft.earlyVolumeRatio, digits: 1)
@@ -79,13 +79,13 @@ struct EtfSettingsPage: View {
     private var advancedCard: some View {
         Card("高级参数") {
             DisclosureGroup(isExpanded: $showAdvanced) {
-                VStack(alignment: .leading, spacing: 14) {
+                VStack(alignment: .leading, spacing: 16) {
                     advancedGroup("基线") {
-                        LazyVGrid(columns: columns, alignment: .leading, spacing: 10) {
+                        LazyVGrid(columns: columns, alignment: .leading, spacing: 12) {
                             field("基线天数", "交易日", value: intBinding($draft.baselineDays), digits: 0)
                             field("窗口长度", "分钟", value: intBinding($draft.windowMinutes), digits: 0)
                         }
-                        HStack(spacing: 10) {
+                        HStack(spacing: 12) {
                             Text("统计口径")
                                 .font(AppFont.bodySmall)
                                 .foregroundStyle(.secondary)
@@ -102,7 +102,7 @@ struct EtfSettingsPage: View {
                     }
                     Divider()
                     advancedGroup("确认与冷却") {
-                        LazyVGrid(columns: columns, alignment: .leading, spacing: 10) {
+                        LazyVGrid(columns: columns, alignment: .leading, spacing: 12) {
                             field("单只确认倍数", "倍", value: $draft.activityVolumeRatio, digits: 2)
                             field("单只成交额", "亿元", value: $draft.activityMinYi, digits: 1)
                             field("连续确认", "分钟", value: intBinding($draft.confirmMinutes), digits: 0)
@@ -111,7 +111,7 @@ struct EtfSettingsPage: View {
                     }
                     Divider()
                     advancedGroup("全池共振") {
-                        LazyVGrid(columns: columns, alignment: .leading, spacing: 10) {
+                        LazyVGrid(columns: columns, alignment: .leading, spacing: 12) {
                             field("命中只数", "只", value: intBinding($draft.minHitCount), digits: 0)
                             field("广度门槛", "%", value: percentBinding($draft.minBreadth), digits: 0)
                         }
@@ -123,10 +123,10 @@ struct EtfSettingsPage: View {
                             .font(AppFont.bodySmall)
                     }
                 }
-                .padding(.top, 10)
+                .padding(.top, 12)
             } label: {
                 Text("基线 · 窗口 · 全池 · 休市日")
-                    .font(.caption)
+                    .font(AppFont.caption)
                     .foregroundStyle(.secondary)
             }
         }
@@ -136,7 +136,7 @@ struct EtfSettingsPage: View {
                                               @ViewBuilder content: () -> Content) -> some View {
         VStack(alignment: .leading, spacing: 8) {
             Text(title)
-                .font(.caption.weight(.semibold))
+                .font(AppFont.caption.weight(.semibold))
                 .foregroundStyle(.secondary)
             content()
         }
@@ -145,7 +145,7 @@ struct EtfSettingsPage: View {
     // MARK: - 保存
 
     private var saveBar: some View {
-        HStack(spacing: 10) {
+        HStack(spacing: 12) {
             Button("恢复默认") {
                 draft = EtfSettings()
                 holidayText = ""
@@ -155,14 +155,14 @@ struct EtfSettingsPage: View {
             Spacer()
             if saved {
                 Label("已保存", systemImage: "checkmark.circle.fill")
-                    .font(.caption)
+                    .font(AppFont.caption)
                     .foregroundStyle(Sem.info)
             }
             Button("保存") { save() }
                 .btnPrimary()
         }
-        .padding(.horizontal, 2)
-        .padding(.top, 2)
+        .padding(.horizontal, 4)
+        .padding(.top, 4)
     }
 
     private func save() {
@@ -204,7 +204,7 @@ struct EtfSettingsPage: View {
                 .multilineTextAlignment(.trailing)
                 .frame(width: 58)
             Text(unit)
-                .font(AppFont.detailSmall)
+                .font(AppFont.micro)
                 .foregroundStyle(.secondary)
                 .lineLimit(1)
                 .frame(width: 42, alignment: .leading)

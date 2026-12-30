@@ -269,13 +269,13 @@ struct WatchHeaderCell: View {
     var onSort: (WatchSortKey) -> Void = { _ in }
 
     var body: some View {
-        let label = HStack(spacing: 2) {
+        let label = HStack(spacing: 4) {
             Text(title)
                 .lineLimit(1)
                 .minimumScaleFactor(0.6)
             if let sortKey, active?.key == sortKey {
                 Image(systemName: active!.ascending ? "chevron.up" : "chevron.down")
-                    .font(AppFont.glyph(8).weight(.semibold))
+                    .font(AppFont.glyph(12).weight(.semibold))
                     .foregroundStyle(Sem.brand)
             }
         }

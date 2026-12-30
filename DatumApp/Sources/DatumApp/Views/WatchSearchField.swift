@@ -88,15 +88,15 @@ struct WatchSearchField: View {
     }
 
     var body: some View {
-        HStack(spacing: 6) {
+        HStack(spacing: 8) {
             Image(systemName: "magnifyingglass")
-                .font(.caption).foregroundStyle(.secondary)
+                .font(AppFont.caption).foregroundStyle(.secondary)
             TextField("搜索代码或名称（A股 / 基金 / 港股 / 全球）", text: $query)
                 .textFieldStyle(.plain)
                 // 关掉系统给输入框的焦点环 / 悬停高亮：macOS 26 下鼠标移入会闪一下方框；
                 // 聚焦态已有光标与结果浮层，不需要这层系统框
                 .focusEffectDisabled()
-                .font(.callout)
+                .font(AppFont.bodySmall)
                 .frame(width: fieldWidth)
                 .focused($focused)
                 .onChange(of: focusTick) { _, _ in focused = true }
@@ -127,15 +127,15 @@ struct WatchSearchField: View {
                     showResults = false
                 } label: {
                     Image(systemName: "xmark.circle.fill")
-                        .font(.caption).foregroundStyle(.secondary)
+                        .font(AppFont.caption).foregroundStyle(.secondary)
                 }
                 .buttonStyle(.plain)
                 .help("清空")
             }
         }
         .padding(.horizontal, 8)
-        .padding(.vertical, 5)
-        .background(RoundedRectangle(cornerRadius: 7).fill(Tok.chip))
+        .padding(.vertical, 8)
+        .background(RoundedRectangle(cornerRadius: Radius.sm).fill(Tok.chip))
         .help("搜索添加自选：支持 A 股、场内基金、港股与全球行情（美股 / 美股 ETF / 港股 ETF / 期货，"
               + "按代码 / 名称 / 类型模糊匹配）；点结果加到当前分组，「+」上停留可选择分组")
         // 结果浮层：锚在输入框右下角、向下展开（同窗口，不用 popover —— 见类型注释）
@@ -203,12 +203,12 @@ struct WatchSearchField: View {
 
         return ScrollViewReader { proxy in
             ScrollView {
-                LazyVStack(spacing: 1) {
+                LazyVStack(spacing: 4) {
                 if (store.fundListLoading || store.hkListLoading) && h.isEmpty {
                     HStack(spacing: 8) {
                         ThinkingDot(design: .connecting, diameter: 16)
                         Text("正在加载场内基金 / 港股列表（首次约 10 秒）…")
-                            .font(.caption).foregroundStyle(.secondary)
+                            .font(AppFont.caption).foregroundStyle(.secondary)
                     }
                     .padding(12)
                 } else if h.isEmpty {
@@ -220,7 +220,7 @@ struct WatchSearchField: View {
                     }
                 }
                 }
-                .padding(6)
+                .padding(8)
             }
             .onChange(of: hi) { _, new in
                 guard let new else { return }
@@ -234,17 +234,17 @@ struct WatchSearchField: View {
         .frame(width: Self.panelWidth, height: Self.panelHeight - 22)
         .overlay(alignment: .bottom) {
             // 键位提示：键盘能力必须**可见**，否则等于没有（本项目"出口/入口要写在界面上"的同一条纪律）
-            HStack(spacing: 6) {
+            HStack(spacing: 8) {
                 Text("↑↓ 或 Tab 选择 · ⏎ 添加 · Esc 取消")
-                    .font(.caption).foregroundStyle(.secondary)
+                    .font(AppFont.caption).foregroundStyle(.secondary)
                 Spacer(minLength: 0)
             }
-            .padding(.horizontal, 10).padding(.vertical, 4)
+            .padding(.horizontal, 12).padding(.vertical, 4)
             .background(Tok.float)
         }
         // ⚠ 表面色走 Tok 出口（`Tok.float`），不就地写系统色
-        .background(RoundedRectangle(cornerRadius: 8).fill(Tok.float))
-        .overlay(RoundedRectangle(cornerRadius: 8).stroke(Tok.stroke))
+        .background(RoundedRectangle(cornerRadius: Radius.sm).fill(Tok.float))
+        .overlay(RoundedRectangle(cornerRadius: Radius.sm).stroke(Tok.stroke))
         .shadow(color: Tok.shadow, radius: 10, y: 4)
         .onHover { panelHovered = $0 }
     }
@@ -256,7 +256,7 @@ struct WatchSearchField: View {
         // "池子没加载"谎报成"确实没有这只标的" —— 必须给出重试入口
         let fundPoolMissing = store.fundList.isEmpty && !store.fundListLoading
         let hkPoolMissing = store.hkList.isEmpty && !store.hkListLoading
-        VStack(alignment: .leading, spacing: 1) {
+        VStack(alignment: .leading, spacing: 4) {
             if fundPoolMissing {
                 retryRow("重新加载场内基金列表", hint: "（当前搜索不含基金）",
                          help: "重新抓取 ETF/LOF/封闭式基金列表（约 10 秒）") {
@@ -277,22 +277,22 @@ struct WatchSearchField: View {
                     HStack(spacing: 8) {
                         if directAdding {
                             ThinkingDot(design: .searching, diameter: 16)
-                            Text("正在获取 \(q) 信息…").font(.callout).foregroundStyle(.secondary)
+                            Text("正在获取 \(q) 信息…").font(AppFont.bodySmall).foregroundStyle(.secondary)
                         } else {
                             Image(systemName: "plus.circle.fill").foregroundStyle(Sem.brand)
-                            Text("直接添加 \(q)").font(.callout)
-                            Text("（列表外代码，实时取名称）").font(.caption).foregroundStyle(.secondary)
+                            Text("直接添加 \(q)").font(AppFont.bodySmall)
+                            Text("（列表外代码，实时取名称）").font(AppFont.caption).foregroundStyle(.secondary)
                         }
                         Spacer()
                     }
-                    .padding(.horizontal, 10).padding(.vertical, 8)
+                    .padding(.horizontal, 12).padding(.vertical, 8)
                     .contentShape(Rectangle())
                 }
                 .buttonStyle(.plain)
                 .disabled(directAdding)
             }
             if !fundPoolMissing && !hkPoolMissing && !isCodeLike(q) {
-                Text("没有匹配的股票 / 基金 / 港股 / 全球标的").font(.caption).foregroundStyle(.secondary)
+                Text("没有匹配的股票 / 基金 / 港股 / 全球标的").font(AppFont.caption).foregroundStyle(.secondary)
                     .padding(12)
             }
         }
@@ -304,11 +304,11 @@ struct WatchSearchField: View {
         Button(action: action) {
             HStack(spacing: 8) {
                 Image(systemName: "arrow.clockwise").foregroundStyle(Sem.brand)
-                Text(title).font(.callout)
-                Text(hint).font(.caption).foregroundStyle(.secondary)
+                Text(title).font(AppFont.bodySmall)
+                Text(hint).font(AppFont.caption).foregroundStyle(.secondary)
                 Spacer()
             }
-            .padding(.horizontal, 10).padding(.vertical, 8)
+            .padding(.horizontal, 12).padding(.vertical, 8)
             .contentShape(Rectangle())
         }
         .buttonStyle(.plain)
@@ -322,17 +322,17 @@ struct WatchSearchField: View {
         return HStack(spacing: 8) {
             // 行主体（可点区）：刻意排除行尾「+」，避免两个点击热区互相抢事件
             HStack(spacing: 8) {
-                HStack(spacing: 5) {
+                HStack(spacing: 8) {
                     // 徽章 + 交易所前缀与自选列表同源（StockQuotes.marketInfo 单一实现）；
                     // 优先级高于名称，空间不足时先截断名称而不是代码
-                    MarketCodeLabel(code: hit.code, font: .callout)
+                    MarketCodeLabel(code: hit.code, font: AppFont.bodySmall)
                         .layoutPriority(1)
                         .help(hit.isGlobal ? "\(hit.name)（\(hit.globalTab)）"
                               : (hit.isFund ? "\(hit.name)（\(kindLabel(hit.kind))）" : hit.name))
-                    Text(hit.name).font(.callout).lineLimit(1)
+                    Text(hit.name).font(AppFont.bodySmall).lineLimit(1)
                     if hit.isGlobal {
                         Text(hit.globalTab)
-                            .font(.caption2)
+                            .font(AppFont.micro)
                             .foregroundStyle(Tok.labelSecondary)
                             .lineLimit(1)
                     }
@@ -345,14 +345,14 @@ struct WatchSearchField: View {
             .help(added ? "已在自选中" : "加到当前选中分组")
 
             if added {
-                Text("已添加").font(.caption).foregroundStyle(.secondary)
+                Text("已添加").font(AppFont.caption).foregroundStyle(.secondary)
             } else {
                 // 「+」：停留 0.3 秒或点击 → 就地弹出分组菜单（NSMenu）
                 Button {
                     popGroupMenu(for: hit)
                 } label: {
                     Image(systemName: hoveredCode == hit.code ? "plus.circle.fill" : "plus.circle")
-                        .font(.callout)
+                        .font(AppFont.bodySmall)
                         .foregroundStyle(Sem.brand)
                         .frame(width: 20, height: 20)
                         .contentShape(Rectangle())
@@ -368,16 +368,16 @@ struct WatchSearchField: View {
                 .help("停留在「+」上或点击：选择要加入的分组")
             }
         }
-        .padding(.horizontal, 10).padding(.vertical, 6)
+        .padding(.horizontal, 12).padding(.vertical, 8)
         // 键盘高亮与 hover 都是"当前项"指示：键盘态要能盖过鼠标残留
         .background(highlighted || hoveredCode == hit.code ? Tok.chip : Color.clear,
-                    in: RoundedRectangle(cornerRadius: 5))
+                    in: RoundedRectangle(cornerRadius: Radius.xs))
         .overlay(alignment: .leading) {
             if highlighted {
-                RoundedRectangle(cornerRadius: 1)
+                RoundedRectangle(cornerRadius: Radius.xs)
                     .fill(Sem.brand)
                     .frame(width: 2)
-                    .padding(.vertical, 3)
+                    .padding(.vertical, 4)
             }
         }
         .onHover { hoveredCode = $0 ? hit.code : (hoveredCode == hit.code ? nil : hoveredCode) }

@@ -8,14 +8,15 @@ import DatumCore
 
 enum TableMetrics {
     /// 表头：11pt Medium + 次级色（取代各页的 10pt tertiary）
-    static let headerFont = AppFont.detail.weight(.medium)
+    static let headerFont = AppFont.caption.weight(.medium)
     static let headerColor = Color.secondary
     /// 普通/数字单元格：12pt
     static let rowFont = AppFont.bodySmall
     static let rowNumericFont = AppFont.numeric(AppFont.bodySmall)
-    static let headerHeight: CGFloat = 26
-    /// 行高：30 → 34（白卡上给数字一点呼吸；再高就不适合盘中扫表）
-    static let rowHeight: CGFloat = 34
+    /// 表头高：28（2026-12-30 统一：表头 28 / 行 32）
+    static let headerHeight: CGFloat = 28
+    /// 行高：32（全站表格同一档，盘中扫表密度不丢）
+    static let rowHeight: CGFloat = 32
 }
 
 struct TableRule: View {
@@ -59,7 +60,7 @@ enum ColumnLayout {
     static let headerNS = NSFont.systemFont(ofSize: 11, weight: .medium)
     static let rowNS = NSFont.systemFont(ofSize: 12)
     static let rowBoldNS = NSFont.boldSystemFont(ofSize: 12)
-    /// 微字档（`AppFont.detailSmall` 的 NSFont 孪生）：图表线尾标注之类要**量宽度**时用，
+    /// 微字档（`AppFont.micro` 的 NSFont 孪生）：图表线尾标注之类要**量宽度**时用，
     /// 字号必须和视图里真正用的那支一致，否则量窄了截字、量宽了留白。
     static let microNS = NSFont.systemFont(ofSize: 10)
 

@@ -295,7 +295,7 @@ struct StockKLineChart: View {
             VStack(spacing: 8) {
                 Image(systemName: "chart.bar.xaxis.ascending")
                     .font(AppFont.glyph(28)).foregroundStyle(Tok.dim)
-                Text("暂无数据").font(.caption).foregroundStyle(.secondary)
+                Text("暂无数据").font(AppFont.caption).foregroundStyle(.secondary)
             }
             .frame(maxWidth: .infinity, maxHeight: .infinity)
         } else {

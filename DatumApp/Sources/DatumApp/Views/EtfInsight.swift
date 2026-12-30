@@ -33,9 +33,10 @@ private struct EtfCardSurface: ViewModifier {
     func body(content: Content) -> some View {
         let shape = RoundedRectangle(cornerRadius: radius, style: .continuous)
         content
-            .background(shape.fill(Tok.cardFill)
-                .shadow(color: Tok.cardShadow, radius: 10, x: 0, y: 3))
-            .overlay(shape.strokeBorder(Tok.hairline, lineWidth: 1))
+            .background(shape.fill(Tok.cardFill))
+            .overlay(shape.strokeBorder(
+                LinearGradient(colors: [Tok.rim, Color.clear], startPoint: .top, endPoint: .bottom),
+                lineWidth: 0.5).allowsHitTesting(false))
     }
 }
 
@@ -97,7 +98,7 @@ struct EtfIndexCards: View, Equatable {
 
     var body: some View {
         ScrollView(.horizontal, showsIndicators: false) {
-            HStack(alignment: .top, spacing: 10) {
+            HStack(alignment: .top, spacing: 12) {
                 card(id: nil, title: "全部指数", hits: totalHits, count: rows.count,
                      median: EtfMath.median(rows.compactMap { EtfHitRule.ratio($0, isLive: isLive) }),
                      ratios: rows.compactMap { EtfHitRule.ratio($0, isLive: isLive) })
@@ -107,8 +108,8 @@ struct EtfIndexCards: View, Equatable {
                 }
             }
             .padding(.top, 4)
-            .padding(.horizontal, 2)
-            .padding(.bottom, 10)
+            .padding(.horizontal, 4)
+            .padding(.bottom, 12)
         }
         .scrollIndicators(.hidden)
     }
@@ -119,7 +120,7 @@ struct EtfIndexCards: View, Equatable {
         let dot: Color = hits >= 2 ? Sem.brand : (hits == 1 ? Sem.warn : Tok.dim)
         return Button { onSelect(id) } label: {
             VStack(alignment: .leading, spacing: 0) {
-                HStack(spacing: 5) {
+                HStack(spacing: 8) {
                     Circle()
                         .fill(dot)
                         .frame(width: 6, height: 6)
@@ -130,7 +131,7 @@ struct EtfIndexCards: View, Equatable {
                         .truncationMode(.middle)
                     Spacer(minLength: 4)
                     Text("\(count) 只")
-                        .font(AppFont.detailSmall)
+                        .font(AppFont.micro)
                         .foregroundStyle(.tertiary)
                         .monospacedDigit()
                 }
@@ -139,31 +140,30 @@ struct EtfIndexCards: View, Equatable {
                         .font(AppFont.displayNumeric(20, weight: .semibold))
                         .foregroundStyle(hits > 0 ? Color.primary : Tok.dim)
                     Text("命中")
-                        .font(AppFont.detail)
+                        .font(AppFont.caption)
                         .foregroundStyle(.tertiary)
                     Spacer(minLength: 4)
                     Text(median.map { String(format: "中位 %.2f×", $0) } ?? "中位 —")
-                        .font(AppFont.detail)
+                        .font(AppFont.caption)
                         .foregroundStyle(.secondary)
                         .monospacedDigit()
                         .lineLimit(1)
                 }
-                .padding(.top, 6)
+                .padding(.top, 8)
 
                 EtfMiniBars(values: ratios, threshold: settings.volumeRatio, height: 16)
                     .padding(.top, 8)
             }
-            .padding(.top, 11)
+            .padding(.top, 12)
             .padding(.horizontal, 12)
-            .padding(.bottom, 9)
+            .padding(.bottom, 8)
             .frame(width: 172, alignment: .leading)
             .background {
-                RoundedRectangle(cornerRadius: 14, style: .continuous)
+                RoundedRectangle(cornerRadius: Radius.md, style: .continuous)
                     .fill(Tok.cardFill)
-                    .shadow(color: Tok.cardShadow, radius: isOn ? 14 : 8, x: 0, y: isOn ? 8 : 3)
             }
             .overlay {
-                RoundedRectangle(cornerRadius: 14, style: .continuous)
+                RoundedRectangle(cornerRadius: Radius.md, style: .continuous)
                     .strokeBorder(isOn ? Sem.brand : Tok.hairline, lineWidth: isOn ? 1.5 : 1)
             }
             .offset(y: isOn ? -3 : 0)
@@ -187,16 +187,16 @@ struct EtfMiniBars: View {
     var body: some View {
         let shown = Array(values.prefix(10))
         let peak = max(values.max() ?? 1, threshold * 1.5, 0.01)
-        HStack(alignment: .bottom, spacing: 2) {
+        HStack(alignment: .bottom, spacing: 4) {
             if shown.isEmpty {
-                RoundedRectangle(cornerRadius: 1.5, style: .continuous)
+                RoundedRectangle(cornerRadius: Radius.xs, style: .continuous)
                     .fill(Tok.dim)
                     .frame(maxWidth: .infinity)
                     .frame(height: 2)
             } else {
                 ForEach(Array(shown.enumerated()), id: \.offset) { _, v in
                     let h = height * CGFloat(log(1 + max(v, 0)) / log(1 + peak))
-                    RoundedRectangle(cornerRadius: 1.5, style: .continuous)
+                    RoundedRectangle(cornerRadius: Radius.xs, style: .continuous)
                         .fill(v >= threshold ? Sem.brand : Tok.dim)
                         .frame(maxWidth: .infinity)
                         .frame(height: max(2, h))
@@ -223,7 +223,7 @@ struct EtfSummaryBar: View {
         let hitRows = rows.filter { EtfHitRule.isHit($0, settings: settings, isLive: isLive) }
             .sorted { (EtfHitRule.ratio($0, isLive: isLive) ?? 0) > (EtfHitRule.ratio($1, isLive: isLive) ?? 0) }
         let names = hitRows.prefix(3).map(\.fund.name).joined(separator: "、")
-        HStack(spacing: 6) {
+        HStack(spacing: 8) {
             if let indexFilter {
                 k("指数")
                 b(indexFilter)
@@ -246,13 +246,13 @@ struct EtfSummaryBar: View {
                 .foregroundStyle(.secondary)
                 .lineLimit(1)
         }
-        .padding(.horizontal, 14)
-        .padding(.vertical, 10)
+        .padding(.horizontal, 16)
+        .padding(.vertical, 12)
         .background {
-            RoundedRectangle(cornerRadius: 12, style: .continuous).fill(Tok.cardFill)
+            RoundedRectangle(cornerRadius: Radius.md, style: .continuous).fill(Tok.cardFill)
         }
         .overlay {
-            RoundedRectangle(cornerRadius: 12, style: .continuous)
+            RoundedRectangle(cornerRadius: Radius.md, style: .continuous)
                 .strokeBorder(Tok.hairline, lineWidth: 1)
         }
     }
@@ -308,21 +308,21 @@ struct EtfAnalysisPanel: View {
     }
 
     private var head: some View {
-        VStack(alignment: .leading, spacing: 3) {
+        VStack(alignment: .leading, spacing: 4) {
             HStack(alignment: .firstTextBaseline, spacing: 8) {
                 Text(row.window.direction.label)
-                    .font(AppFont.display(17, weight: .semibold))
+                    .font(AppFont.display(20, weight: .semibold))
                     .foregroundStyle(row.window.direction.isActionable ? Color.primary : Color.secondary)
                 if let r = row.window.ratio { ratioBadge(r) }
                 Spacer(minLength: 0)
             }
             Text(subline)
-                .font(AppFont.detail)
+                .font(AppFont.caption)
                 .foregroundStyle(.tertiary)
                 .lineLimit(1)
         }
-        .padding(.top, 6)
-        .padding(.bottom, 2)
+        .padding(.top, 8)
+        .padding(.bottom, 4)
     }
 
     private var subline: String {
@@ -344,19 +344,19 @@ struct EtfAnalysisPanel: View {
                         : String(format: "差 %.2f×", max(0, settings.volumeRatio - r))
         let color = pass ? Sem.brand : Sem.warn
         return Text(text)
-            .font(AppFont.detailSmall.weight(.medium))
+            .font(AppFont.micro.weight(.medium))
             .foregroundStyle(color)
-            .padding(.horizontal, 6)
-            .padding(.vertical, 1)
+            .padding(.horizontal, 8)
+            .padding(.vertical, 4)
             .background(Tok.tint(color, .chip),
-                        in: RoundedRectangle(cornerRadius: 6, style: .continuous))
+                        in: RoundedRectangle(cornerRadius: Radius.sm, style: .continuous))
             .help("窗口成交额 ÷ 基线同时段数值（近 \(settings.baselineDays) 日\(settings.baselineStat.title)），门槛 \(String(format: "%.1f×", settings.volumeRatio))")
     }
 
     private func block<C: View>(_ title: String, @ViewBuilder content: () -> C) -> some View {
-        VStack(alignment: .leading, spacing: 5) {
+        VStack(alignment: .leading, spacing: 8) {
             Text(title)
-                .font(AppFont.detailSmall.weight(.medium))
+                .font(AppFont.micro.weight(.medium))
                 .foregroundStyle(.tertiary)
                 .kerning(0.6)
             content()
@@ -369,24 +369,24 @@ struct EtfAnalysisPanel: View {
     private var percentileBlock: some View {
         block("同时段分位") {
             if let p = row.window.percentile {
-                VStack(spacing: 2) {
+                VStack(spacing: 4) {
                     EtfPercentileScale(value: p)
-                    HStack(spacing: 6) {
+                    HStack(spacing: 8) {
                         Text("近 \(row.window.baselineDays) 日最低")
                         Spacer(minLength: 4)
                         Text(String(format: "第 %d 成 · %.0f%%", min(10, Int(p * 10)) + 1, p * 100))
-                            .font(AppFont.detailSmall.weight(.semibold))
+                            .font(AppFont.micro.weight(.semibold))
                             .foregroundStyle(.secondary)
                             .monospacedDigit()
                         Spacer(minLength: 4)
                         Text("最高")
                     }
-                    .font(AppFont.detailSmall)
+                    .font(AppFont.micro)
                     .foregroundStyle(.tertiary)
                 }
             } else {
                 Text("分位暂不可用：基线或窗口尚未就绪")
-                    .font(AppFont.detailSmall)
+                    .font(AppFont.micro)
                     .foregroundStyle(.tertiary)
             }
         }
@@ -403,12 +403,12 @@ struct EtfAnalysisPanel: View {
                 EtfMinuteBars(values: mins, height: 40,
                               labels: row.window.minuteLabels ?? [],
                               highlight: base)
-                HStack(spacing: 6) {
+                HStack(spacing: 8) {
                     Text(base.map { String(format: "基线同时段中位 %.2f 亿/分钟", $0) } ?? "基线中位 —")
                     Spacer(minLength: 4)
                     Text(row.window.amountYi.map { String(format: "窗口合计 %.2f 亿", $0) } ?? "合计 —")
                 }
-                .font(AppFont.detailSmall)
+                .font(AppFont.micro)
                 .foregroundStyle(.tertiary)
                 .monospacedDigit()
             }
@@ -422,7 +422,7 @@ struct EtfAnalysisPanel: View {
                 EtfBaselineScale(p10: row.window.baselineP10Yi, p50: row.window.baselineP50Yi,
                                  p90: row.window.baselineP90Yi, peak: row.window.baselineMaxYi,
                                  today: row.window.amountYi)
-                HStack(spacing: 6) {
+                HStack(spacing: 8) {
                     Text(String(format: "P10 %@ · 中位 %@ · P90 %@ · 最高 %@ 亿",
                                 plain(row.window.baselineP10Yi), plain(row.window.baselineP50Yi),
                                 plain(row.window.baselineP90Yi), plain(row.window.baselineMaxYi)))
@@ -432,7 +432,7 @@ struct EtfAnalysisPanel: View {
                         .monospacedDigit()
                         .lineLimit(1)
                 }
-                .font(AppFont.detailSmall)
+                .font(AppFont.micro)
                 .foregroundStyle(.tertiary)
             }
         }
@@ -443,7 +443,7 @@ struct EtfAnalysisPanel: View {
         let imb = row.window.imbalance
         let pass = abs(imb ?? 0) >= settings.imbalance
         return block("方向与累计") {
-            HStack(spacing: 9) {
+            HStack(spacing: 8) {
                 EtfMetricTile(label: "方向差额",
                               value: imb.map { String(format: "%+.0f%%", $0 * 100) } ?? "—",
                               hint: String(format: "门槛 %.0f%%", settings.imbalance * 100),
@@ -467,7 +467,7 @@ struct EtfAnalysisPanel: View {
     private var closedBlock: some View {
         VStack(alignment: .leading, spacing: 0) {
             block("当日口径") {
-                HStack(spacing: 9) {
+                HStack(spacing: 8) {
                     EtfMetricTile(label: "当日成交额",
                                   value: row.quote.map { String(format: "%.1f 亿", $0.amountYuan / 1e8) } ?? "—",
                                   hint: "今日累计")
@@ -482,7 +482,7 @@ struct EtfAnalysisPanel: View {
                 }
             }
             block("累计与末窗") {
-                HStack(spacing: 9) {
+                HStack(spacing: 8) {
                     EtfMetricTile(label: "累计放量",
                                   value: row.cumulativeRatio.map { String(format: "%.2f×", $0) } ?? "—",
                                   hint: "对比同时段历史",
@@ -497,7 +497,7 @@ struct EtfAnalysisPanel: View {
                 }
             }
             Text("已收盘：窗口类指标（放量倍数、分位、逐分钟）在下一个连续交易时段重新判定，现在看当日累计口径。")
-                .font(AppFont.detailSmall)
+                .font(AppFont.micro)
                 .foregroundStyle(.tertiary)
                 .fixedSize(horizontal: false, vertical: true)
                 .padding(.top, 12)
@@ -512,11 +512,11 @@ struct EtfAnalysisPanel: View {
             .lineSpacing(3)
             .fixedSize(horizontal: false, vertical: true)
             .padding(.horizontal, 12)
-            .padding(.vertical, 10)
+            .padding(.vertical, 12)
             .frame(maxWidth: .infinity, alignment: .leading)
             .background(Tok.tint(Sem.brand, .chip),
-                        in: RoundedRectangle(cornerRadius: 10, style: .continuous))
-            .padding(.top, 10)
+                        in: RoundedRectangle(cornerRadius: Radius.md, style: .continuous))
+            .padding(.top, 12)
     }
 
     private func splitVerdict(_ s: String) -> (String, String) {
@@ -543,36 +543,36 @@ struct EtfMetricTile: View {
     var compact: Bool = false
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 2) {
+        VStack(alignment: .leading, spacing: 4) {
             HStack(spacing: 4) {
                 Text(label)
-                    .font(AppFont.detailSmall)
+                    .font(AppFont.micro)
                     .foregroundStyle(.secondary)
                     .lineLimit(1)
                 if let mark {
                     Image(systemName: mark ? "checkmark" : "xmark")
-                        .font(AppFont.glyph(9).weight(.semibold))
+                        .font(AppFont.glyph(12).weight(.semibold))
                         .foregroundStyle(mark ? Sem.brand : Sem.warn)
                 }
                 Spacer(minLength: 0)
             }
             Text(value)
-                .font(AppFont.numeric(AppFont.display(compact ? 14 : 15, weight: .semibold)))
+                .font(AppFont.numeric(AppFont.display(16, weight: .semibold)))
                 .foregroundStyle(valueColor)
                 .lineLimit(1)
                 .minimumScaleFactor(0.7)
             if let hint {
                 Text(hint)
-                    .font(AppFont.detailSmall)
+                    .font(AppFont.micro)
                     .foregroundStyle(.tertiary)
                     .lineLimit(1)
                     .minimumScaleFactor(0.8)
             }
         }
-        .padding(.horizontal, compact ? 8 : 10)
-        .padding(.vertical, compact ? 5 : 8)
+        .padding(.horizontal, compact ? 8 : 12)
+        .padding(.vertical, compact ? 8 : 8)
         .frame(maxWidth: .infinity, alignment: .leading)
-        .background(Tok.sunken, in: RoundedRectangle(cornerRadius: 10, style: .continuous))
+        .background(Tok.sunken, in: RoundedRectangle(cornerRadius: Radius.md, style: .continuous))
     }
 }
 
@@ -585,16 +585,16 @@ struct EtfPercentileScale: View {
             let w = geo.size.width
             let p = min(max(value ?? 0, 0), 1)
             ZStack(alignment: .topLeading) {
-                RoundedRectangle(cornerRadius: 3, style: .continuous)
+                RoundedRectangle(cornerRadius: Radius.xs, style: .continuous)
                     .fill(Tok.chipStrong)
                     .frame(width: w, height: 6)
                     .offset(y: 9)
-                RoundedRectangle(cornerRadius: 3, style: .continuous)
+                RoundedRectangle(cornerRadius: Radius.xs, style: .continuous)
                     .fill(Tok.tint(Sem.brand, .strong))
                     .frame(width: w * p, height: 6)
                     .offset(y: 9)
                 if value != nil {
-                    RoundedRectangle(cornerRadius: 1, style: .continuous)
+                    RoundedRectangle(cornerRadius: Radius.xs, style: .continuous)
                         .fill(Sem.brand)
                         .frame(width: 2, height: 16)
                         .offset(x: max(0, min(w - 2, w * p - 1)), y: 4)
@@ -620,7 +620,7 @@ struct EtfBaselineScale: View {
             let lane = max(1, w - 3)
             let top = max(peak ?? 0, today ?? 0, 0.01)
             ZStack(alignment: .topLeading) {
-                RoundedRectangle(cornerRadius: 3, style: .continuous)
+                RoundedRectangle(cornerRadius: Radius.xs, style: .continuous)
                     .fill(Tok.chipStrong)
                     .frame(width: w, height: 6)
                     .offset(y: 14)
@@ -629,17 +629,17 @@ struct EtfBaselineScale: View {
                 tick(p90, top: top, lane: lane)
                 if let xm = pos(p50, top: top, lane: lane), (p50 ?? 0) > 0 {
                     Text("中位")
-                        .font(AppFont.detailSmall)
+                        .font(AppFont.micro)
                         .foregroundStyle(.tertiary)
                         .offset(x: clamp(xm, text: "中位", width: w), y: -1)
                 }
                 if let xt = pos(today, top: top, lane: lane) {
-                    RoundedRectangle(cornerRadius: 1.5, style: .continuous)
+                    RoundedRectangle(cornerRadius: Radius.xs, style: .continuous)
                         .fill(Sem.brand)
                         .frame(width: 3, height: 22)
                         .offset(x: xt, y: 6)
                     Text("今天")
-                        .font(AppFont.detailSmall.weight(.semibold))
+                        .font(AppFont.micro.weight(.semibold))
                         .foregroundStyle(Sem.brand)
                         .offset(x: clamp(xt, text: "今天", width: w), y: -1)
                 }
@@ -652,7 +652,7 @@ struct EtfBaselineScale: View {
     @ViewBuilder
     private func tick(_ v: Double?, top: Double, lane: CGFloat) -> some View {
         if let x = pos(v, top: top, lane: lane) {
-            RoundedRectangle(cornerRadius: 1, style: .continuous)
+            RoundedRectangle(cornerRadius: Radius.xs, style: .continuous)
                 .fill(Tok.dim)
                 .frame(width: 2, height: 16)
                 .offset(x: x, y: 9)
@@ -684,24 +684,24 @@ struct EtfMinuteBars: View {
     var body: some View {
         if values.isEmpty {
             Text("逐分钟额暂不可用：分钟采样不足（断档或刚补齐窗口）")
-                .font(AppFont.detailSmall)
+                .font(AppFont.micro)
                 .foregroundStyle(.tertiary)
                 .frame(maxWidth: .infinity, alignment: .leading)
                 .frame(height: height)
         } else {
             let peak = max(values.max() ?? 0.01, highlight ?? 0, 0.0001)
             let barArea = max(8, height - 16)
-            HStack(alignment: .bottom, spacing: 6) {
+            HStack(alignment: .bottom, spacing: 8) {
                 ForEach(Array(values.enumerated()), id: \.offset) { i, v in
-                    VStack(spacing: 3) {
+                    VStack(spacing: 4) {
                         Spacer(minLength: 0)
-                        RoundedRectangle(cornerRadius: 3, style: .continuous)
+                        RoundedRectangle(cornerRadius: Radius.xs, style: .continuous)
                             .fill(isHigh(v) ? Sem.brand : Tok.tint(Sem.brand, .strong))
                             .frame(maxWidth: 26)
                             .frame(height: max(3, barArea * CGFloat(v / peak)))
                         if i < labels.count {
                             Text(labels[i])
-                                .font(AppFont.detailSmall)
+                                .font(AppFont.micro)
                                 .foregroundStyle(.tertiary)
                                 .lineLimit(1)
                                 .monospacedDigit()
@@ -812,20 +812,20 @@ struct EtfGroupPanel: View {
                               valueColor: stats.ups >= stats.downs ? Sem.up : Sem.down,
                               compact: true)
             }
-            VStack(alignment: .leading, spacing: 5) {
+            VStack(alignment: .leading, spacing: 8) {
                 Text(isLive ? "倍数分布（窗口）" : "倍数分布（累计）")
-                    .font(AppFont.detailSmall.weight(.medium))
+                    .font(AppFont.micro.weight(.medium))
                     .foregroundStyle(.tertiary)
                     .kerning(0.6)
                 HStack(alignment: .bottom, spacing: 8) {
                     let peak = max(stats.buckets.map { $0.count }.max() ?? 1, 1)
                     ForEach(Array(stats.buckets.enumerated()), id: \.offset) { _, b in
-                        VStack(spacing: 3) {
+                        VStack(spacing: 4) {
                             Text("\(b.count)")
-                                .font(AppFont.detailSmall)
+                                .font(AppFont.micro)
                                 .foregroundStyle(.secondary)
                                 .monospacedDigit()
-                            RoundedRectangle(cornerRadius: 2, style: .continuous)
+                            RoundedRectangle(cornerRadius: Radius.xs, style: .continuous)
                                 .fill(b.label == "<1×" ? Tok.dim : Sem.brand)
                                 .frame(width: 20,
                                        height: b.count == 0 ? 2 : max(3, 24 * CGFloat(b.count) / CGFloat(peak)))
@@ -930,10 +930,10 @@ struct EtfFundSheetView: View {
         // 2026-12-16 老板：弹窗底部被压得只露一点点、只有「今日信号」那小条在滚。
         // 改为整张弹窗固定尺寸 + 整页滚动；今日信号不再单独嵌套滚动，全部条目直接列出。
         ScrollView {
-        VStack(alignment: .leading, spacing: 14) {
+        VStack(alignment: .leading, spacing: 16) {
             header
 
-            HStack(spacing: 9) {
+            HStack(spacing: 8) {
                 EtfMetricTile(label: "现价",
                               value: row.quote.map { String(format: "%.3f", $0.price) } ?? "—",
                               hint: "最后成交价")
@@ -946,7 +946,7 @@ struct EtfFundSheetView: View {
                               hint: "窗口起止价差",
                               valueColor: Sem.pnl(w.returnPct))
             }
-            HStack(spacing: 9) {
+            HStack(spacing: 8) {
                 EtfMetricTile(label: "窗口成交额",
                               value: w.amountYi.map { String(format: "%.2f 亿", $0) } ?? "—",
                               hint: String(format: "窗口 %d 分钟", settings.windowMinutes))
@@ -959,7 +959,7 @@ struct EtfFundSheetView: View {
                               value: w.percentile.map { String(format: "%.0f%%", $0 * 100) } ?? "—",
                               hint: "近 \(w.baselineDays) 日")
             }
-            HStack(spacing: 9) {
+            HStack(spacing: 8) {
                 EtfMetricTile(label: "方向差额",
                               value: w.imbalance.map { String(format: "%+.0f%%", $0 * 100) } ?? "—",
                               hint: String(format: "门槛 %.0f%%", settings.imbalance * 100),
@@ -975,12 +975,12 @@ struct EtfFundSheetView: View {
 
             VStack(alignment: .leading, spacing: 4) {
                 Text("基线分布 · \(w.baselineDays) 日同时段 · \(settings.baselineStat.title)")
-                    .font(AppFont.detailSmall.weight(.medium))
+                    .font(AppFont.micro.weight(.medium))
                     .foregroundStyle(.tertiary)
                 EtfBaselineScale(p10: w.baselineP10Yi, p50: w.baselineP50Yi,
                                  p90: w.baselineP90Yi, peak: w.baselineMaxYi,
                                  today: w.amountYi)
-                HStack(spacing: 14) {
+                HStack(spacing: 16) {
                     legend("P10", w.baselineP10Yi)
                     legend("中位", w.baselineP50Yi)
                     legend("P90", w.baselineP90Yi)
@@ -992,7 +992,7 @@ struct EtfFundSheetView: View {
 
             VStack(alignment: .leading, spacing: 4) {
                 Text("窗口逐分钟成交额（亿元 / 分钟）")
-                    .font(AppFont.detailSmall.weight(.medium))
+                    .font(AppFont.micro.weight(.medium))
                     .foregroundStyle(.tertiary)
                 let mins = w.minuteAmountsYi ?? []
                 EtfMinuteBars(values: mins, height: 56,
@@ -1000,18 +1000,18 @@ struct EtfFundSheetView: View {
                               highlight: w.baselineP50Yi.map { $0 / Double(max(settings.windowMinutes, 1)) })
             }
 
-            VStack(alignment: .leading, spacing: 5) {
+            VStack(alignment: .leading, spacing: 8) {
                 Text("今日信号")
-                    .font(AppFont.detailSmall.weight(.medium))
+                    .font(AppFont.micro.weight(.medium))
                     .foregroundStyle(.tertiary)
                 if let loadError {
                     Label("信号或行情读取失败，请稍后重试", systemImage: "exclamationmark.triangle.fill")
-                        .font(AppFont.detail)
+                        .font(AppFont.caption)
                         .foregroundStyle(Sem.down)
                         .help(loadError)
                 } else if timeline.isEmpty {
                     Text("这只今天还没有落库信号。命中门槛的那一分钟才会写一条。")
-                        .font(AppFont.detail)
+                        .font(AppFont.caption)
                         .foregroundStyle(.secondary)
                 } else {
                     VStack(spacing: 0) {
@@ -1024,7 +1024,7 @@ struct EtfFundSheetView: View {
                                     .fill(item.kind == "early" ? Sem.warn : Sem.brand)
                                     .frame(width: 6, height: 6)
                                 Text(item.kind == "early" ? "早期" : "确认")
-                                    .font(AppFont.detail.weight(.medium))
+                                    .font(AppFont.caption.weight(.medium))
                                     .foregroundStyle(item.kind == "early" ? Sem.warn : Sem.brand)
                                     .frame(width: 30, alignment: .leading)
                                 Text(item.label)
@@ -1047,12 +1047,12 @@ struct EtfFundSheetView: View {
                 .foregroundStyle(Color.primary)
                 .fixedSize(horizontal: false, vertical: true)
                 .padding(.horizontal, 12)
-                .padding(.vertical, 10)
+                .padding(.vertical, 12)
                 .frame(maxWidth: .infinity, alignment: .leading)
                 .background(Tok.tint(Sem.brand, .chip),
-                            in: RoundedRectangle(cornerRadius: 10, style: .continuous))
+                            in: RoundedRectangle(cornerRadius: Radius.md, style: .continuous))
         }
-        .padding(20)
+        .padding(24)
         .frame(width: 640, alignment: .leading)
         }
         .frame(width: 640, height: 660)
@@ -1062,24 +1062,24 @@ struct EtfFundSheetView: View {
     private var header: some View {
         HStack(alignment: .firstTextBaseline, spacing: 8) {
             Text(row.fund.name)
-                .font(AppFont.display(15, weight: .semibold))
+                .font(AppFont.display(16, weight: .semibold))
             Text(row.fund.code)
                 .font(AppFont.monoSmall)
                 .foregroundStyle(.secondary)
             Text(row.fund.indexName)
-                .font(AppFont.detail)
+                .font(AppFont.caption)
                 .foregroundStyle(.tertiary)
             Spacer(minLength: 0)
             Text(row.window.direction.label)
-                .font(AppFont.detail.weight(.medium))
+                .font(AppFont.caption.weight(.medium))
                 .foregroundStyle(row.window.direction.isActionable ? Sem.brand : .secondary)
-                .padding(.horizontal, 6)
-                .padding(.vertical, 1)
+                .padding(.horizontal, 8)
+                .padding(.vertical, 4)
                 .background(Tok.tint(Sem.brand, .chip),
-                            in: RoundedRectangle(cornerRadius: 6, style: .continuous))
+                            in: RoundedRectangle(cornerRadius: Radius.sm, style: .continuous))
             Button { onClose() } label: {
                 Image(systemName: "xmark")
-                    .font(AppFont.glyph(10).weight(.semibold))
+                    .font(AppFont.glyph(12).weight(.semibold))
                     .foregroundStyle(.secondary)
                     .frame(width: 24, height: 24)
                     .background(Tok.chip, in: Circle())
@@ -1091,10 +1091,10 @@ struct EtfFundSheetView: View {
     }
 
     private func legend(_ label: String, _ value: Double?) -> some View {
-        HStack(spacing: 3) {
-            Text(label).font(AppFont.detailSmall).foregroundStyle(.tertiary)
+        HStack(spacing: 4) {
+            Text(label).font(AppFont.micro).foregroundStyle(.tertiary)
             Text(value.map { String(format: "%.2f", $0) } ?? "—")
-                .font(AppFont.detailSmall).foregroundStyle(.secondary).monospacedDigit()
+                .font(AppFont.micro).foregroundStyle(.secondary).monospacedDigit()
         }
     }
 

@@ -36,37 +36,37 @@ extension SettingsView {
     /// 数据健康卡下半部：取数日志摘要 + 默认折叠的原始日志。
     var diagnosticsSection: some View {
         let _ = diagTick
-        return VStack(alignment: .leading, spacing: 10) {
-            HStack(spacing: 6) {
-                Text("取数日志").font(.callout.bold())
-                Text("库内保留 30 天").font(.caption).foregroundStyle(.secondary)
+        return VStack(alignment: .leading, spacing: 12) {
+            HStack(spacing: 8) {
+                Text("取数日志").font(AppFont.bodySmall.weight(.semibold))
+                Text("库内保留 30 天").font(AppFont.caption).foregroundStyle(.secondary)
                 Spacer(minLength: 0)
             }
             summaryRow
 
             if let err = diagStore.loadError {
                 Text(err)
-                    .font(.caption)
+                    .font(AppFont.caption)
                     .foregroundStyle(Sem.warn)
             } else if diagStore.loadedAt == nil {
-                HStack(spacing: 6) {
+                HStack(spacing: 8) {
                     if diagStore.isLoading {
                         ProgressView().controlSize(.small)
-                        Text("正在读取…").font(.caption).foregroundStyle(.secondary)
+                        Text("正在读取…").font(AppFont.caption).foregroundStyle(.secondary)
                     } else {
                         Text("点上方「加载日志」查看最近 \(DataSourceLogStore.defaultLimit) 条取数日志。")
-                            .font(.caption).foregroundStyle(.secondary)
+                            .font(AppFont.caption).foregroundStyle(.secondary)
                     }
                 }
             } else {
                 DisclosureGroup(isExpanded: $showDiagLogs) {
-                    VStack(alignment: .leading, spacing: 10) {
+                    VStack(alignment: .leading, spacing: 12) {
                         filterBar
                         if diagStore.entries.isEmpty {
                             Text(diagStore.diagFilter.isEmpty
                                  ? "暂无日志（数据源还没被调用过）"
                                  : "该筛选下没有记录")
-                                .font(.caption).foregroundStyle(.secondary)
+                                .font(AppFont.caption).foregroundStyle(.secondary)
                         } else {
                             logList
                             loadOlderButton
@@ -75,7 +75,7 @@ extension SettingsView {
                     .padding(.top, 8)
                 } label: {
                     Text("原始日志（\(diagStore.entries.count) 条）")
-                        .font(.caption)
+                        .font(AppFont.caption)
                         .foregroundStyle(.secondary)
                 }
             }
@@ -114,7 +114,7 @@ extension SettingsView {
                 statusBadge
                 if let t = diagStore.loadedAt {
                     Text("截至 \(Self.hm(t))")
-                        .font(.caption).foregroundStyle(.secondary)
+                        .font(AppFont.caption).foregroundStyle(.secondary)
                 }
             }
             Spacer()
@@ -124,7 +124,7 @@ extension SettingsView {
         //   而「没有」和「没查」在界面上长得一模一样，这正是本条要消灭的歧义。
         if let from = diagStore.coveredFrom, !from.isEmpty {
             Text(coverageText(from))
-                .font(.caption).foregroundStyle(.secondary)
+                .font(AppFont.caption).foregroundStyle(.secondary)
         }
         }
     }
@@ -145,7 +145,7 @@ extension SettingsView {
                 badgeText("最近 \(loaded) 条里有 \(errCount) 条错误", color: Sem.up)
             } else {
                 Label("最近 \(loaded) 条无错误", systemImage: "checkmark.circle")
-                    .font(.caption).foregroundStyle(.secondary)
+                    .font(AppFont.caption).foregroundStyle(.secondary)
             }
         } else {
             let f = diagStore.diagFilter
@@ -162,8 +162,8 @@ extension SettingsView {
     ///   正确写法与 `LightBadge` / `SignalTag` 一致：淡底 + **语义色本身**当文字色。
     private func badgeText(_ text: String, color: Color) -> some View {
         Text(text)
-            .font(.caption)
-            .padding(.horizontal, 8).padding(.vertical, 3)
+            .font(AppFont.caption)
+            .padding(.horizontal, 8).padding(.vertical, 4)
             .background(Tok.tint(color, .block), in: Capsule())
             .foregroundStyle(color)
     }
@@ -190,7 +190,7 @@ extension SettingsView {
     ///   （不另存一份 `@State` —— 两份状态早晚不一致）。
     private var filterBar: some View {
         DiagChipFlow(hSpacing: 6, vSpacing: 6) {
-            Text("只看").font(.caption).foregroundStyle(.secondary)
+            Text("只看").font(AppFont.caption).foregroundStyle(.secondary)
             filterChip("", label: "全部", count: diagStore.totalCount)
             ForEach(chipEvents) { ec in
                 filterChip(ec.event, label: DataSourceLogStore.eventLabel(ec.event), count: ec.count)
@@ -230,15 +230,15 @@ extension SettingsView {
             HStack(spacing: 4) {
                 Text(label)
                 Text(Self.grouped(count))
-                    .font(.caption2.monospacedDigit())
+                    .font(AppFont.micro.monospacedDigit())
                     .foregroundStyle(.secondary)
             }
-            .font(.caption)
+            .font(AppFont.caption)
             .padding(.horizontal, 8)
-            .padding(.vertical, 3)
-            .background(RoundedRectangle(cornerRadius: 6, style: .continuous)
+            .padding(.vertical, 4)
+            .background(RoundedRectangle(cornerRadius: Radius.sm, style: .continuous)
                 .fill(selected ? Tok.tint(Sem.brand, .strong) : Color.clear))
-            .overlay(RoundedRectangle(cornerRadius: 6, style: .continuous)
+            .overlay(RoundedRectangle(cornerRadius: Radius.sm, style: .continuous)
                 .strokeBorder(selected ? Color.clear : Tok.stroke))
             .contentShape(Rectangle())
         }
@@ -258,13 +258,13 @@ extension SettingsView {
                 }
             }
         } label: {
-            HStack(spacing: 3) {
+            HStack(spacing: 4) {
                 Text("更多")
-                Image(systemName: "chevron.down").font(.caption2)
+                Image(systemName: "chevron.down").font(AppFont.micro)
             }
-            .font(.caption)
+            .font(AppFont.caption)
             .padding(.horizontal, 8)
-            .padding(.vertical, 3)
+            .padding(.vertical, 4)
             .overlay(Capsule().strokeBorder(Tok.stroke))
         }
         .menuStyle(.borderlessButton)
@@ -290,7 +290,7 @@ extension SettingsView {
                     }
                 }
             }
-            .padding(.trailing, 2)   // 让内容别贴着滚动条
+            .padding(.trailing, 4)   // 让内容别贴着滚动条
         }
         .frame(height: Self.diagListHeight)
     }
@@ -309,7 +309,7 @@ extension SettingsView {
                 diagTick += 1
             } label: {
                 Label("再往前 \(DataSourceLogStore.defaultLimit) 条\(suffix)（更早）", systemImage: "arrow.down")
-                    .font(.caption)
+                    .font(AppFont.caption)
             }
             .buttonStyle(.borderless)
             .disabled(diagStore.isLoading)
@@ -317,17 +317,17 @@ extension SettingsView {
     }
 
     private func logRow(_ e: DataSourceLogStore.Entry) -> some View {
-        VStack(alignment: .leading, spacing: 2) {
-            HStack(spacing: 6) {
+        VStack(alignment: .leading, spacing: 4) {
+            HStack(spacing: 8) {
                 Text(Self.hmOnly(e.ts))
-                    .font(.caption.monospacedDigit())
+                    .font(AppFont.caption.monospacedDigit())
                     .foregroundStyle(.secondary)
                 Text(DataSourceLogStore.eventLabel(e.event))
-                    .font(.caption.bold())
+                    .font(AppFont.caption.weight(.semibold))
                     .foregroundStyle(e.event == "error" ? Sem.up : .secondary)
                 if !e.source.isEmpty {
                     Text(e.source)
-                        .font(.caption)
+                        .font(AppFont.caption)
                         .foregroundStyle(.secondary)
                 }
                 Spacer()
@@ -346,18 +346,18 @@ extension SettingsView {
                 // ⚠ detail 可能是完整 URL + 响应体开头（≤500 字）⇒ 必须可选中复制，
                 //   否则用户看到关键信息却抄不出来（那等于没显示）
                 Text(e.detail)
-                    .font(.caption.monospaced())
+                    .font(AppFont.monoSmall)
                     .textSelection(.enabled)
-                    .padding(.leading, 2)
+                    .padding(.leading, 4)
             } else if !e.detail.isEmpty {
                 // 折叠态给一行摘要：多数事故的关键词在这一行里
                 Text(e.detail.prefix(90) + (e.detail.count > 90 ? "…" : ""))
-                    .font(.caption)
+                    .font(AppFont.caption)
                     .foregroundStyle(.secondary)
                     .lineLimit(1)
             }
         }
-        .padding(.vertical, 3)
+        .padding(.vertical, 4)
         .contentShape(Rectangle())
         .onTapGesture {
             guard !e.detail.isEmpty else { return }

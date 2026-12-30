@@ -29,7 +29,7 @@ struct ForecastSheet: View {
             header
             Divider()
             ScrollView {
-                VStack(alignment: .leading, spacing: 14) {
+                VStack(alignment: .leading, spacing: 16) {
                     inputRow
                     if loading {
                         loadingSkeleton
@@ -61,7 +61,7 @@ struct ForecastSheet: View {
         HStack {
             Image(systemName: "scope")
                 .foregroundStyle(Sem.info)
-            Text("次日高低点区间").font(.headline)
+            Text("次日高低点区间").font(AppFont.section)
             Spacer()
             Button("关闭") { dismiss() }
                 .btnSecondary()
@@ -105,11 +105,11 @@ struct ForecastSheet: View {
                                 query()
                             } label: {
                                 HStack {
-                                    Text(c).font(.callout.monospacedDigit()).foregroundStyle(.secondary)
-                                    Text(n).font(.callout)
+                                    Text(c).font(AppFont.bodySmall.monospacedDigit()).foregroundStyle(.secondary)
+                                    Text(n).font(AppFont.bodySmall)
                                     Spacer()
                                 }
-                                .padding(.horizontal, 10).padding(.vertical, 6)
+                                .padding(.horizontal, 12).padding(.vertical, 8)
                                 .contentShape(Rectangle())
                             }
                             .buttonStyle(.plain)
@@ -118,8 +118,8 @@ struct ForecastSheet: View {
                 }
                 .frame(maxHeight: 180)
                 .background(.regularMaterial)
-                .clipShape(RoundedRectangle(cornerRadius: 8))
-                .padding(.top, 2)
+                .clipShape(RoundedRectangle(cornerRadius: Radius.sm))
+                .padding(.top, 4)
             }
         }
     }
@@ -138,7 +138,7 @@ struct ForecastSheet: View {
     private var loadingSkeleton: some View {
         VStack(alignment: .leading, spacing: 12) {
             ForEach(0..<3, id: \.self) { _ in
-                RoundedRectangle(cornerRadius: 8)
+                RoundedRectangle(cornerRadius: Radius.sm)
                     .fill(Tok.skeleton)
                     .frame(height: 64)
             }
@@ -147,26 +147,26 @@ struct ForecastSheet: View {
 
     private func errorView(_ msg: String) -> some View {
         Card("查询失败") {
-            Text(msg).font(.callout).foregroundStyle(Sem.warn)
+            Text(msg).font(AppFont.bodySmall).foregroundStyle(Sem.warn)
             Text("常见原因：代码位数不对（需 6 位）、该股停牌/次新股导致历史数据不足。")
-                .font(.caption).foregroundStyle(.secondary)
+                .font(AppFont.caption).foregroundStyle(.secondary)
             HStack(spacing: 8) {
                 Button("重试") { query() }
                     .btnSecondary()
                 Text("输入框内可修改代码后重试。")
-                    .font(.caption).foregroundStyle(.secondary)
+                    .font(AppFont.caption).foregroundStyle(.secondary)
             }
         }
     }
 
     private var hintView: some View {
         Card("用法") {
-            VStack(alignment: .leading, spacing: 6) {
-                Text("输入 6 位代码（可带 sh/sz 前缀）查询次日区间。").font(.callout)
+            VStack(alignment: .leading, spacing: 8) {
+                Text("输入 6 位代码（可带 sh/sz 前缀）查询次日区间。").font(AppFont.bodySmall)
                 Text("区间来自该股自身历史波动分布 + 近期波动状态，并附逐日滚动回测命中率。")
-                    .font(.caption).foregroundStyle(.secondary)
+                    .font(AppFont.caption).foregroundStyle(.secondary)
                 Text("⚠ 属统计估计，不是预测承诺；大盘剧烈波动或一字板时区间会失效。")
-                    .font(.caption).foregroundStyle(Sem.warn)
+                    .font(AppFont.caption).foregroundStyle(Sem.warn)
             }
         }
     }
@@ -186,17 +186,17 @@ struct ForecastSheet: View {
         let bl = r.baseline
         let rc = r.recent
 
-        return VStack(alignment: .leading, spacing: 14) {
+        return VStack(alignment: .leading, spacing: 16) {
             // 标的与基准
             HStack(spacing: 8) {
-                Text("\(r.code) \(name)").font(.headline)
+                Text("\(r.code) \(name)").font(AppFont.section)
                 Spacer()
                 Text("基准日 \(r.asOfDash) · 前收 \(fmt(base))")
-                    .font(.caption).foregroundStyle(.secondary)
+                    .font(AppFont.caption).foregroundStyle(.secondary)
             }
             if !r.adjusted {
                 Text("⚠ 前复权数据获取失败，已回落不复权口径：除权日可能造成假跳变，区间参考性下降")
-                    .font(.caption).foregroundStyle(Sem.warn)
+                    .font(AppFont.caption).foregroundStyle(Sem.warn)
             }
 
             // 核心：次日区间
@@ -209,7 +209,7 @@ struct ForecastSheet: View {
                               color: Sem.down, note: "约 2/3 的交易日日内低点不破下限")
                 }
                 Text("预期振幅 \(fmtPct(r.expectedRangePct))")
-                    .font(.caption).foregroundStyle(.secondary)
+                    .font(AppFont.caption).foregroundStyle(.secondary)
             }
 
             // 回测
@@ -244,10 +244,10 @@ struct ForecastSheet: View {
             Card("局限说明") {
                 VStack(alignment: .leading, spacing: 4) {
                     ForEach(r.caveats.indices, id: \.self) { i in
-                        HStack(alignment: .top, spacing: 6) {
+                        HStack(alignment: .top, spacing: 8) {
                             Text("·").foregroundStyle(.secondary)
                             Text(r.caveats[i])
-                                .font(.caption).foregroundStyle(.secondary)
+                                .font(AppFont.caption).foregroundStyle(.secondary)
                         }
                     }
                 }
@@ -257,16 +257,16 @@ struct ForecastSheet: View {
 
     private func rangeCell(_ title: String, central: Double, edge: Double,
                            edgeLabel: String, color: Color, note: String) -> some View {
-        VStack(alignment: .leading, spacing: 3) {
-            Text(title).font(.caption).foregroundStyle(.secondary)
-            HStack(alignment: .firstTextBaseline, spacing: 6) {
-                Text(fmt(central)).font(AppFont.display(26))
+        VStack(alignment: .leading, spacing: 4) {
+            Text(title).font(AppFont.caption).foregroundStyle(.secondary)
+            HStack(alignment: .firstTextBaseline, spacing: 8) {
+                Text(fmt(central)).font(AppFont.display(30))
                     .monospacedDigit().foregroundStyle(color)
-                Text("中枢").font(AppFont.detail).foregroundStyle(.secondary)
+                Text("中枢").font(AppFont.caption).foregroundStyle(.secondary)
             }
             Text("\(edgeLabel) \(fmt(edge))")
-                .font(.callout).monospacedDigit().foregroundStyle(color)
-            Text(note).font(.caption).foregroundStyle(.secondary).lineLimit(2)
+                .font(AppFont.bodySmall).monospacedDigit().foregroundStyle(color)
+            Text(note).font(AppFont.caption).foregroundStyle(.secondary).lineLimit(2)
         }
         .frame(maxWidth: .infinity, alignment: .leading)
         .padding(.trailing, 8)
@@ -274,9 +274,9 @@ struct ForecastSheet: View {
 
     private func row2(_ k: String, _ v: String) -> some View {
         HStack {
-            Text(k).font(.caption).foregroundStyle(.secondary)
+            Text(k).font(AppFont.caption).foregroundStyle(.secondary)
             Spacer()
-            Text(v).font(.caption.monospacedDigit())
+            Text(v).font(AppFont.caption.monospacedDigit())
         }
     }
 

@@ -29,19 +29,19 @@ struct EmptyStateView: View {
         // ⚠ 试过给这块加 `Tok.sunken` 底 + 图标小方块：落在白卡上就是一块灰斑
         //   （底和卡面明度差太小，只显得脏），反而比一行灰字更像渲染错误。
         //   最终只留图标 + 两行文字，靠图标和字重区分"占位"，不靠底衬。
-        HStack(alignment: .top, spacing: 9) {
+        HStack(alignment: .top, spacing: 8) {
             Image(systemName: icon)
-                .font(AppFont.glyph(13))
+                .font(AppFont.glyph(16))
                 .foregroundStyle(Tok.dim)
-                .padding(.top, 1)
-            VStack(alignment: .leading, spacing: 3) {
+                .padding(.top, 4)
+            VStack(alignment: .leading, spacing: 4) {
                 Text(title)
                     .font(AppFont.body)
                     .fontWeight(.semibold)
                     .foregroundStyle(Tok.labelSecondary)
                 if let hint {
                     Text(hint)
-                        .font(AppFont.detailSmall)
+                        .font(AppFont.micro)
                         .foregroundStyle(Tok.dim)
                         .fixedSize(horizontal: false, vertical: true)
                 }
@@ -49,7 +49,7 @@ struct EmptyStateView: View {
                     Button(actionTitle, action: action)
                         .btnSecondary()
                         .disabled(actionDisabled)
-                        .padding(.top, 3)
+                        .padding(.top, 4)
                 }
             }
             Spacer(minLength: 0)
@@ -144,13 +144,13 @@ struct ErrorView: View {
         HStack(alignment: .firstTextBaseline, spacing: 8) {
             Image(systemName: "exclamationmark.triangle.fill")
                 .foregroundStyle(Sem.warn)
-            VStack(alignment: .leading, spacing: 2) {
+            VStack(alignment: .leading, spacing: 4) {
                 Text(message)
-                    .font(.callout)
+                    .font(AppFont.bodySmall)
                     .foregroundStyle(.primary)
                 if let hint {
                     Text(hint)
-                        .font(.caption)
+                        .font(AppFont.caption)
                         .foregroundStyle(.secondary)
                 }
             }
@@ -163,7 +163,7 @@ struct ErrorView: View {
         }
         .padding(12)
         .frame(maxWidth: .infinity, alignment: .leading)
-        .background(Tok.tint(Sem.warn, .block), in: RoundedRectangle(cornerRadius: 10, style: .continuous))
+        .background(Tok.tint(Sem.warn, .block), in: RoundedRectangle(cornerRadius: Radius.md, style: .continuous))
     }
 }
 
@@ -217,7 +217,7 @@ struct LoadingView: View {
     var design: OrbDesign = .working
 
     var body: some View {
-        HStack(spacing: 10) {
+        HStack(spacing: 12) {
             ThinkingOrb(design, size: .small)
             Text(text).foregroundStyle(.secondary)
         }
@@ -252,7 +252,7 @@ struct KVRow: View {
             Spacer(minLength: 12)
             Text(value).foregroundStyle(valueColor).monospacedDigit()
         }
-        .font(.callout)
+        .font(AppFont.bodySmall)
         .frame(maxWidth: maxWidth, alignment: .leading)
     }
 }
@@ -289,17 +289,17 @@ struct MetricCell: View {
                     .foregroundStyle(valueColor ?? Color.primary)
                 if let t = trailing {
                     Text(t)
-                        .font(AppFont.detailSmall).monospacedDigit()
+                        .font(AppFont.micro).monospacedDigit()
                         .foregroundStyle(.secondary)
                 }
             }
-            Text(label).font(AppFont.detailSmall).foregroundStyle(.secondary)
+            Text(label).font(AppFont.micro).foregroundStyle(.secondary)
         }
         .frame(maxWidth: .infinity, alignment: .leading)
-        .padding(.horizontal, boxed ? 10 : 0)
-        .padding(.vertical, boxed ? 7 : 0)
+        .padding(.horizontal, boxed ? 12 : 0)
+        .padding(.vertical, boxed ? 8 : 0)
         .background(boxed ? Tok.sunken : Color.clear,
-                    in: RoundedRectangle(cornerRadius: 8))
+                    in: RoundedRectangle(cornerRadius: Radius.sm))
     }
 }
 
@@ -337,7 +337,7 @@ struct DataTableHeader: View {
         HStack(spacing: 8) {
             ForEach(columns) { col in
                 Text(col.title)
-                    .font(.caption.bold())
+                    .font(AppFont.caption.weight(.semibold))
                     .foregroundStyle(.secondary)
                     .tableCell(col)
             }

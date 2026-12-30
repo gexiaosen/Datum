@@ -90,7 +90,7 @@ struct SortableDataTable<Row, Cell: View>: View {
             Button {
                 cycle(key)
             } label: {
-                HStack(spacing: 2) {
+                HStack(spacing: 4) {
                     Text(c.title)
                     if sort?.key == key {
                         Image(systemName: sort?.order == .desc ? "chevron.down" : "chevron.up")

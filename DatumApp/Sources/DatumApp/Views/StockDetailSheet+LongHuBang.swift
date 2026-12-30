@@ -59,7 +59,7 @@ extension StockDetailSheet {
                 }
             } else if lhbHistoryLoaded && lhbHistoryDates.isEmpty {
                 Text("该股票目前没有可展示的龙虎榜历史")
-                    .font(AppFont.detail)
+                    .font(AppFont.caption)
                     .foregroundStyle(Tok.labelSecondary)
             } else {
                 lhbMainPanel
@@ -80,7 +80,7 @@ extension StockDetailSheet {
 
     @ViewBuilder
     private var lhbMainPanel: some View {
-        VStack(alignment: .leading, spacing: 10) {
+        VStack(alignment: .leading, spacing: 12) {
             lhbHistoryHeader
             if lhbDetailLoading && lhbDetail == nil {
                 researchSkeleton
@@ -97,22 +97,22 @@ extension StockDetailSheet {
                            + "", title: "龙虎榜口径")
             } else {
                 Text("该股票目前没有可展示的龙虎榜历史")
-                    .font(AppFont.detail)
+                    .font(AppFont.caption)
                     .foregroundStyle(Tok.labelSecondary)
             }
         }
     }
 
     private var lhbHistoryHeader: some View {
-        VStack(alignment: .leading, spacing: 7) {
+        VStack(alignment: .leading, spacing: 8) {
             HStack(alignment: .firstTextBaseline, spacing: 8) {
                 Text("上榜记录")
-                    .font(AppFont.detail.weight(.semibold))
+                    .font(AppFont.caption.weight(.semibold))
                     .foregroundStyle(Tok.label)
                 Spacer()
                 if let idx = lhbCurrentIndex {
                     Text("第 \(idx + 1) / \(lhbHistoryDates.count) 次")
-                        .font(AppFont.detailSmall.monospacedDigit())
+                        .font(AppFont.micro.monospacedDigit())
                         .foregroundStyle(Tok.labelSecondary)
                     if idx > 0 {
                         Button("回到最新") {
@@ -127,15 +127,15 @@ extension StockDetailSheet {
             }
             if lhbHistoryDates.isEmpty {
                 Text("上榜日期加载中…")
-                    .font(AppFont.detailSmall)
+                    .font(AppFont.micro)
                     .foregroundStyle(Tok.labelSecondary)
             } else if let idx = lhbCurrentIndex {
-                HStack(spacing: 6) {
+                HStack(spacing: 8) {
                     Button {
                         if idx + 1 < lhbHistoryDates.count { selectLhbDate(lhbHistoryDates[idx + 1]) }
                     } label: {
-                        HStack(spacing: 3) {
-                            Image(systemName: "chevron.left").font(.caption2)
+                        HStack(spacing: 4) {
+                            Image(systemName: "chevron.left").font(AppFont.micro)
                             Text("上一日")
                         }
                     }
@@ -153,14 +153,14 @@ extension StockDetailSheet {
                     } label: {
                         HStack(spacing: 4) {
                             Text(lhbSelectedDate ?? "选择日期")
-                                .font(AppFont.detailSmall.monospacedDigit())
+                                .font(AppFont.micro.monospacedDigit())
                                 .foregroundStyle(Tok.label)
                             Image(systemName: "chevron.down")
-                                .font(.caption2)
+                                .font(AppFont.micro)
                                 .foregroundStyle(Tok.labelSecondary)
                         }
-                        .padding(.horizontal, 9).padding(.vertical, 4)
-                        .background(Tok.chip, in: RoundedRectangle(cornerRadius: 6))
+                        .padding(.horizontal, 8).padding(.vertical, 4)
+                        .background(Tok.chip, in: RoundedRectangle(cornerRadius: Radius.sm))
                         .contentShape(Rectangle())
                     }
                     .menuStyle(.borderlessButton)
@@ -171,9 +171,9 @@ extension StockDetailSheet {
                     Button {
                         if idx > 0 { selectLhbDate(lhbHistoryDates[idx - 1]) }
                     } label: {
-                        HStack(spacing: 3) {
+                        HStack(spacing: 4) {
                             Text("下一日")
-                            Image(systemName: "chevron.right").font(.caption2)
+                            Image(systemName: "chevron.right").font(AppFont.micro)
                         }
                     }
                     .btnSecondary()
@@ -191,7 +191,7 @@ extension StockDetailSheet {
         if d.ranges.count > 1 {
             HStack(spacing: 8) {
                 Text("榜单周期")
-                    .font(AppFont.detailSmall)
+                    .font(AppFont.micro)
                     .foregroundStyle(Tok.labelSecondary)
                 ScrollView(.horizontal, showsIndicators: false) {
                     HStack(spacing: 4) {
@@ -200,11 +200,11 @@ extension StockDetailSheet {
                                 lhbSelectedRangeDays = r.rangeDays
                             } label: {
                                 Text(r.rangeTitle)
-                                    .font(AppFont.detailSmall.weight(.medium))
-                                    .padding(.horizontal, 10).padding(.vertical, 4)
+                                    .font(AppFont.micro.weight(.medium))
+                                    .padding(.horizontal, 12).padding(.vertical, 4)
                                     .background(lhbSelectedRangeDays == r.rangeDays || active.rangeDays == r.rangeDays
                                                 ? AnyShapeStyle(Sem.brand) : AnyShapeStyle(Tok.chip),
-                                                in: RoundedRectangle(cornerRadius: 6))
+                                                in: RoundedRectangle(cornerRadius: Radius.sm))
                                     .foregroundStyle(lhbSelectedRangeDays == r.rangeDays || active.rangeDays == r.rangeDays
                                                      ? Tok.onAccent : .secondary)
                                     .contentShape(Rectangle())
@@ -216,16 +216,16 @@ extension StockDetailSheet {
                 Spacer(minLength: 0)
             }
         } else {
-            HStack(spacing: 6) {
+            HStack(spacing: 8) {
                 Text(active.rangeTitle)
                     .font(AppFont.micro.weight(.semibold))
                     .foregroundStyle(Tok.labelSecondary)
-                    .padding(.horizontal, 7).padding(.vertical, 3)
-                    .background(Tok.chip, in: RoundedRectangle(cornerRadius: 5))
+                    .padding(.horizontal, 8).padding(.vertical, 4)
+                    .background(Tok.chip, in: RoundedRectangle(cornerRadius: Radius.xs))
                 if !active.startDate.isEmpty {
                     Text(active.endDate.isEmpty || active.startDate == active.endDate
                          ? active.startDate : "\(active.startDate) ~ \(active.endDate)")
-                        .font(AppFont.detailSmall.monospacedDigit())
+                        .font(AppFont.micro.monospacedDigit())
                         .foregroundStyle(Tok.labelSecondary)
                 }
                 Spacer()
@@ -235,23 +235,23 @@ extension StockDetailSheet {
 
     @ViewBuilder
     private func lhbOverview(_ d: LhbDetail, r: LhbRangeDetail) -> some View {
-        VStack(alignment: .leading, spacing: 9) {
-            HStack(alignment: .top, spacing: 10) {
-                VStack(alignment: .leading, spacing: 2) {
+        VStack(alignment: .leading, spacing: 8) {
+            HStack(alignment: .top, spacing: 12) {
+                VStack(alignment: .leading, spacing: 4) {
                     Text("净买额")
-                        .font(AppFont.detailSmall)
+                        .font(AppFont.micro)
                         .foregroundStyle(Tok.labelSecondary)
                     Text(StockFmt.signedFlow(r.netValue))
                         .font(AppFont.displayNumeric(20, weight: .bold))
                         .foregroundStyle(Sem.pnl(r.netValue))
                 }
                 Spacer(minLength: 8)
-                VStack(alignment: .trailing, spacing: 3) {
+                VStack(alignment: .trailing, spacing: 4) {
                     Text("买入 \(StockFmt.compact(r.buyValue))")
-                        .font(AppFont.detailSmall)
+                        .font(AppFont.micro)
                         .foregroundStyle(Sem.up)
                     Text("卖出 \(StockFmt.compact(r.sellValue))")
-                        .font(AppFont.detailSmall)
+                        .font(AppFont.micro)
                         .foregroundStyle(Sem.down)
                     if let pct = r.changePct {
                         Text(String(format: "%+.2f%%", pct))
@@ -271,24 +271,24 @@ extension StockDetailSheet {
                 researchMetric("成交额", StockFmt.compact(r.amount))
             }
             if !r.reasons.isEmpty {
-                VStack(alignment: .leading, spacing: 3) {
+                VStack(alignment: .leading, spacing: 4) {
                     Text("上榜原因")
-                        .font(AppFont.detailSmall.weight(.semibold))
+                        .font(AppFont.micro.weight(.semibold))
                         .foregroundStyle(Tok.labelSecondary)
                     Text(r.reasonText)
-                        .font(AppFont.detail)
+                        .font(AppFont.caption)
                         .foregroundStyle(Tok.label)
                         .fixedSize(horizontal: false, vertical: true)
                 }
             }
             if !d.concepts.isEmpty {
                 ScrollView(.horizontal, showsIndicators: false) {
-                    HStack(spacing: 5) {
+                    HStack(spacing: 8) {
                         ForEach(Array(d.concepts.prefix(10)), id: \.self) { concept in
                             Text(concept)
                                 .font(AppFont.micro)
                                 .foregroundStyle(Tok.labelSecondary)
-                                .padding(.horizontal, 7).padding(.vertical, 3)
+                                .padding(.horizontal, 8).padding(.vertical, 4)
                                 .background(Tok.chip, in: Capsule())
                         }
                     }
@@ -303,11 +303,11 @@ extension StockDetailSheet {
         let buyRatio = min(1, max(0, r.buyValue / total))
         VStack(spacing: 4) {
             GeometryReader { geo in
-                HStack(spacing: 2) {
-                    RoundedRectangle(cornerRadius: 3)
+                HStack(spacing: 4) {
+                    RoundedRectangle(cornerRadius: Radius.xs)
                         .fill(Tok.tint(Sem.up, .strong))
                         .frame(width: max(3, (geo.size.width - 2) * CGFloat(buyRatio)))
-                    RoundedRectangle(cornerRadius: 3)
+                    RoundedRectangle(cornerRadius: Radius.xs)
                         .fill(Tok.tint(Sem.down, .strong))
                 }
             }
@@ -326,8 +326,8 @@ extension StockDetailSheet {
 
     @ViewBuilder
     private func lhbSeatTabs(_ r: LhbRangeDetail) -> some View {
-        VStack(alignment: .leading, spacing: 6) {
-            HStack(spacing: 5) {
+        VStack(alignment: .leading, spacing: 8) {
+            HStack(spacing: 8) {
                 ForEach(LhbSeatSide.allCases, id: \.rawValue) { side in
                     let count = side == .buy ? r.buyItems.count : r.sellItems.count
                     Button {
@@ -339,10 +339,10 @@ extension StockDetailSheet {
                                 .font(AppFont.micro)
                                 .foregroundStyle(lhbSeatSide == side ? Tok.onAccent : Tok.labelSecondary)
                         }
-                        .font(AppFont.detailSmall.weight(.medium))
-                        .padding(.horizontal, 10).padding(.vertical, 5)
+                        .font(AppFont.micro.weight(.medium))
+                        .padding(.horizontal, 12).padding(.vertical, 8)
                         .background(lhbSeatSide == side ? AnyShapeStyle(Sem.brand) : AnyShapeStyle(Tok.chip),
-                                    in: RoundedRectangle(cornerRadius: 6))
+                                    in: RoundedRectangle(cornerRadius: Radius.sm))
                         .foregroundStyle(lhbSeatSide == side ? Tok.onAccent : .secondary)
                         .contentShape(Rectangle())
                     }
@@ -356,7 +356,7 @@ extension StockDetailSheet {
             let seats = lhbSeatSide == .buy ? r.buyItems : r.sellItems
             if seats.isEmpty {
                 Text("无席位明细")
-                    .font(AppFont.detailSmall)
+                    .font(AppFont.micro)
                     .foregroundStyle(Tok.labelSecondary)
             } else {
                 SharedDataTable(columns: Self.lhbSeatColumns, rows: seats) { seat, col in
@@ -385,7 +385,7 @@ extension StockDetailSheet {
                             .foregroundStyle(Tok.label)
                             .lineLimit(1)
                         Image(systemName: "chevron.right")
-                            .font(.caption2)
+                            .font(AppFont.micro)
                             .foregroundStyle(Tok.labelSecondary)
                     }
                     .contentShape(Rectangle())
@@ -403,7 +403,7 @@ extension StockDetailSheet {
                 Text("—").foregroundStyle(Tok.labelSecondary)
             } else {
                 Text(s.tagText)
-                    .font(AppFont.detailSmall.weight(.medium))
+                    .font(AppFont.micro.weight(.medium))
                     .foregroundStyle(Sem.warn)
                     .lineLimit(1)
                     .help(s.tagText)
@@ -416,21 +416,21 @@ extension StockDetailSheet {
         Text("机构")
             .font(AppFont.micro.weight(.semibold))
             .foregroundStyle(Sem.info)
-            .padding(.horizontal, 4).padding(.vertical, 1)
-            .background(Tok.tint(Sem.info, .chip), in: RoundedRectangle(cornerRadius: 4))
+            .padding(.horizontal, 4).padding(.vertical, 4)
+            .background(Tok.tint(Sem.info, .chip), in: RoundedRectangle(cornerRadius: Radius.xs))
     }
 
     // MARK: - 营业部详情（内联下钻，不叠 sheet）
 
     @ViewBuilder
     private func lhbSeatBranchPanel(_ branchID: String) -> some View {
-        VStack(alignment: .leading, spacing: 10) {
+        VStack(alignment: .leading, spacing: 12) {
             HStack(spacing: 8) {
                 Button {
                     closeLhbSeatBranch()
                 } label: {
-                    HStack(spacing: 3) {
-                        Image(systemName: "chevron.left").font(.caption2)
+                    HStack(spacing: 4) {
+                        Image(systemName: "chevron.left").font(AppFont.micro)
                         Text("返回上榜记录")
                     }
                 }
@@ -447,15 +447,15 @@ extension StockDetailSheet {
                 .controlSize(.mini)
                 .help(isLhbBranchFollowed(branchID) ? "取消关注该营业部" : "关注后可在龙虎榜营业部查询页快速进入")
             }
-            VStack(alignment: .leading, spacing: 3) {
+            VStack(alignment: .leading, spacing: 4) {
                 Text(lhbSeatInfo?.displayName ?? (lhbSeatBranchName.isEmpty ? "营业部详情" : lhbSeatBranchName))
-                    .font(AppFont.detail.weight(.semibold))
+                    .font(AppFont.caption.weight(.semibold))
                     .foregroundStyle(Tok.label)
                     .fixedSize(horizontal: false, vertical: true)
                 if let info = lhbSeatInfo {
                     if !info.shortName.isEmpty, info.shortName != info.displayName {
                         Text(info.shortName)
-                            .font(AppFont.detailSmall)
+                            .font(AppFont.micro)
                             .foregroundStyle(Tok.labelSecondary)
                     }
                     if !info.orgId.isEmpty {
@@ -468,13 +468,13 @@ extension StockDetailSheet {
             if lhbSeatInfoLoading {
                 HStack(spacing: 8) {
                     ForEach(0..<3, id: \.self) { _ in
-                        RoundedRectangle(cornerRadius: 6).fill(Tok.skeleton).frame(height: 44)
+                        RoundedRectangle(cornerRadius: Radius.sm).fill(Tok.skeleton).frame(height: 44)
                     }
                 }
             } else if lhbSeatInfoFailed {
                 HStack(spacing: 8) {
                     Text("营业部基本信息未取到")
-                        .font(AppFont.detail)
+                        .font(AppFont.caption)
                         .foregroundStyle(Tok.labelSecondary)
                     Spacer()
                     Button("重试") { Task { await loadLhbSeatData(id: branchID) } }
@@ -493,10 +493,10 @@ extension StockDetailSheet {
                 }
             }
 
-            VStack(alignment: .leading, spacing: 6) {
-                HStack(spacing: 6) {
+            VStack(alignment: .leading, spacing: 8) {
+                HStack(spacing: 8) {
                     Text("操作记录")
-                        .font(AppFont.detailSmall.weight(.semibold))
+                        .font(AppFont.micro.weight(.semibold))
                         .foregroundStyle(Tok.labelSecondary)
                     if lhbSeatOpsTotal > 0 {
                         Text("共 \(lhbSeatOpsTotal) 条")
@@ -518,9 +518,9 @@ extension StockDetailSheet {
                         } label: {
                             Text(f.title)
                                 .font(AppFont.micro.weight(.medium))
-                                .padding(.horizontal, 7).padding(.vertical, 4)
+                                .padding(.horizontal, 8).padding(.vertical, 4)
                                 .background(lhbSeatFilter == f ? AnyShapeStyle(Sem.brand) : AnyShapeStyle(Tok.chip),
-                                            in: RoundedRectangle(cornerRadius: 5))
+                                            in: RoundedRectangle(cornerRadius: Radius.xs))
                                 .foregroundStyle(lhbSeatFilter == f ? Tok.onAccent : .secondary)
                                 .contentShape(Rectangle())
                         }
@@ -537,7 +537,7 @@ extension StockDetailSheet {
                     }
                 } else if filtered.isEmpty {
                     Text(lhbSeatFilter == .all ? "该营业部暂无上榜操作记录" : "当前档位下暂无符合条件的记录")
-                        .font(AppFont.detailSmall)
+                        .font(AppFont.micro)
                         .foregroundStyle(Tok.labelSecondary)
                 } else {
                     SharedDataTable(columns: Self.lhbBranchOpColumns, rows: filtered) { op, col in
@@ -572,7 +572,7 @@ extension StockDetailSheet {
     private func lhbBranchOpCell(_ op: BranchOperation, _ c: DataTableColumn) -> some View {
         switch c.id {
         case "date":
-            Text(op.tradeDate).font(AppFont.detailSmall.monospacedDigit())
+            Text(op.tradeDate).font(AppFont.micro.monospacedDigit())
         case "stock":
             Text(op.name).lineLimit(1).help(op.name)
         case "pct":

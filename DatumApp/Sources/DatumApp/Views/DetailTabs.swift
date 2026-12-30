@@ -8,29 +8,29 @@ struct DetailTabBar<Tab: Hashable>: View {
     let onSelect: (Tab) -> Void
 
     var body: some View {
-        HStack(spacing: 3) {
+        HStack(spacing: 4) {
             ForEach(tabs, id: \.self) { tab in
                 Button {
                     onSelect(tab)
                 } label: {
                     Text(title(tab))
-                        .font(AppFont.detailSmall.weight(selection == tab ? .semibold : .medium))
+                        .font(AppFont.micro.weight(selection == tab ? .semibold : .medium))
                         .foregroundStyle(selection == tab ? Tok.onAccent : Tok.labelSecondary)
                         .lineLimit(1)
                         .minimumScaleFactor(0.85)
                         .frame(maxWidth: .infinity)
-                        .padding(.vertical, 6)
+                        .padding(.vertical, 8)
                         .background(selection == tab ? Sem.brand : Color.clear,
-                                    in: RoundedRectangle(cornerRadius: 7))
+                                    in: RoundedRectangle(cornerRadius: Radius.sm))
                         .contentShape(Rectangle())
                 }
                 .buttonStyle(.plain)
                 .help(title(tab))
             }
         }
-        .padding(3)
-        .background(Tok.chip, in: RoundedRectangle(cornerRadius: 9))
-        .overlay(RoundedRectangle(cornerRadius: 9).stroke(Tok.hairline, lineWidth: 0.6))
+        .padding(4)
+        .background(Tok.chip, in: RoundedRectangle(cornerRadius: Radius.sm))
+        .overlay(RoundedRectangle(cornerRadius: Radius.sm).stroke(Tok.hairline, lineWidth: 0.6))
         .frame(maxWidth: .infinity)
     }
 }

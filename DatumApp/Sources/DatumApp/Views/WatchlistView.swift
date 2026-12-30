@@ -113,7 +113,7 @@ struct WatchlistView: View {
                 Spacer(minLength: 0)
             }
             .padding(.top, 8)
-            .padding(.bottom, 6)
+            .padding(.bottom, 8)
             .zIndex(1)
             VStack(spacing: 0) {
                 groupBar
@@ -143,19 +143,19 @@ struct WatchlistView: View {
         // 悬停提示：先告诉用户"松手会发生什么"，避免误拖把无关文本当成加自选
         .overlay {
             if dropTargeted {
-                RoundedRectangle(cornerRadius: 10, style: .continuous)
+                RoundedRectangle(cornerRadius: Radius.md, style: .continuous)
                     .fill(Tok.tint(Sem.brand, .block))
                     .overlay {
-                        RoundedRectangle(cornerRadius: 10, style: .continuous)
+                        RoundedRectangle(cornerRadius: Radius.md, style: .continuous)
                             .strokeBorder(Sem.brand, lineWidth: 2)
                     }
                     .overlay {
                         Text("松手加入自选")
-                            .font(.callout.weight(.medium))
+                            .font(AppFont.bodySmall.weight(.medium))
                             .foregroundStyle(Sem.brand)
                     }
                     .allowsHitTesting(false)
-                    .padding(6)
+                    .padding(8)
             }
         }
         .task {
@@ -324,7 +324,7 @@ struct WatchlistView: View {
                        action: @escaping () -> Void) -> some View {
         Button(action: action) {
             Image(systemName: icon)
-                .font(.caption2)
+                .font(AppFont.micro)
                 .foregroundStyle(tint)
                 .frame(width: 16, height: 16)
                 .contentShape(Rectangle())

@@ -154,10 +154,10 @@ struct LimitReviewSheet: View {
                         }
                         if limitUpFetchedLive {
                             Text("实时抓取 · 未落库")
-                                .font(.caption2.bold())
+                                .font(AppFont.micro.weight(.semibold))
                                 .foregroundStyle(Sem.info)
-                                .padding(.horizontal, 7)
-                                .padding(.vertical, 3)
+                                .padding(.horizontal, 8)
+                                .padding(.vertical, 4)
                                 .background(Tok.tint(Sem.info), in: Capsule())
                                 .help("本地库暂无该日涨停池，当前为接口按所选日期现抓（不落库；当日盘中为实时数据）")
                         }
@@ -175,9 +175,9 @@ struct LimitReviewSheet: View {
             Image(systemName: "flame")
                 .foregroundStyle(Sem.info)
             Text(embedded ? "涨跌停榜" : "涨停复盘")
-                .font(.headline)
+                .font(AppFont.section)
             Text(date)
-                .font(.callout.monospacedDigit())
+                .font(AppFont.bodySmall.monospacedDigit())
                 .foregroundStyle(Tok.labelSecondary)
             Spacer()
             if !embedded {
@@ -236,7 +236,7 @@ struct LimitReviewSheet: View {
                            hint: "涨停池由收盘任务落库；超出覆盖窗口的日期取不到",
                            compact: true)
         } else {
-            VStack(alignment: .leading, spacing: 10) {
+            VStack(alignment: .leading, spacing: 12) {
                 if limitUpMode == .table {
                     SharedDataTable(columns: Self.limitUpColumns, rows: limitUpRows) { r, c in
                         limitUpCell(r, c)
@@ -255,13 +255,13 @@ struct LimitReviewSheet: View {
         let groups = LimitUpLadder.groups(from: limitUpRows)
         return VStack(alignment: .leading, spacing: 12) {
             ForEach(groups) { g in
-                VStack(alignment: .leading, spacing: 6) {
-                    HStack(alignment: .firstTextBaseline, spacing: 6) {
+                VStack(alignment: .leading, spacing: 8) {
+                    HStack(alignment: .firstTextBaseline, spacing: 8) {
                         Text(g.title)
-                            .font(AppFont.body.weight(.semibold))
+                            .font(AppFont.section)
                             .foregroundStyle(g.boards >= 2 ? Sem.up : Tok.label)
                         Text("\(g.total) 家")
-                            .font(AppFont.detailSmall.monospacedDigit())
+                            .font(AppFont.micro.monospacedDigit())
                             .foregroundStyle(Tok.labelSecondary)
                         Spacer(minLength: 4)
                     }
@@ -281,51 +281,51 @@ struct LimitReviewSheet: View {
             openDetail(r.code, r.name)
         } label: {
             VStack(alignment: .leading, spacing: 4) {
-                HStack(spacing: 5) {
+                HStack(spacing: 8) {
                     Text(r.name)
-                        .font(AppFont.body.weight(.semibold))
+                        .font(AppFont.section)
                         .foregroundStyle(Tok.label)
                         .lineLimit(1)
                     Text(r.code)
-                        .font(AppFont.detailSmall.monospacedDigit())
+                        .font(AppFont.micro.monospacedDigit())
                         .foregroundStyle(Tok.labelSecondary)
                     Spacer(minLength: 4)
                     PnlText(value: r.changePct)
-                        .font(AppFont.detailSmall.monospacedDigit())
+                        .font(AppFont.micro.monospacedDigit())
                 }
                 HStack(spacing: 8) {
                     Text(StockFmt.price(r.price, code: r.code))
-                        .font(AppFont.detailSmall.monospacedDigit())
+                        .font(AppFont.micro.monospacedDigit())
                         .foregroundStyle(Tok.label)
                     Text("封单 \(StockFmt.turnover(r.sealFund / 10000))")
-                        .font(AppFont.detailSmall.monospacedDigit())
+                        .font(AppFont.micro.monospacedDigit())
                         .foregroundStyle(Tok.labelSecondary)
                     Spacer(minLength: 4)
                     Text(r.firstSeal.isEmpty ? "—" : r.firstSeal)
-                        .font(AppFont.detailSmall.monospacedDigit())
+                        .font(AppFont.micro.monospacedDigit())
                         .foregroundStyle(Tok.labelSecondary)
                     if r.brokenCount > 0 {
                         Text("炸 \(r.brokenCount)")
-                            .font(AppFont.detailSmall)
+                            .font(AppFont.micro)
                             .foregroundStyle(Sem.warn)
                     }
                 }
                 if let reason = limitUpReasons[r.code]?.reason, !reason.isEmpty {
                     Text(reason)
-                        .font(AppFont.detailSmall)
+                        .font(AppFont.micro)
                         .foregroundStyle(Tok.labelSecondary)
                         .lineLimit(1)
                 } else if !r.industry.isEmpty {
                     Text(r.industry)
-                        .font(AppFont.detailSmall)
+                        .font(AppFont.micro)
                         .foregroundStyle(Tok.labelSecondary)
                         .lineLimit(1)
                 }
             }
             .padding(8)
             .frame(maxWidth: .infinity, alignment: .leading)
-            .background(Tok.sunken, in: RoundedRectangle(cornerRadius: 8, style: .continuous))
-            .contentShape(RoundedRectangle(cornerRadius: 8, style: .continuous))
+            .background(Tok.sunken, in: RoundedRectangle(cornerRadius: Radius.sm, style: .continuous))
+            .contentShape(RoundedRectangle(cornerRadius: Radius.sm, style: .continuous))
         }
         .buttonStyle(.plain)
         .help("查看 \(r.name) 个股详情")
@@ -373,7 +373,7 @@ struct LimitReviewSheet: View {
     private var tableSkeleton: some View {
         VStack(alignment: .leading, spacing: 8) {
             ForEach(0..<3, id: \.self) { _ in
-                RoundedRectangle(cornerRadius: 4)
+                RoundedRectangle(cornerRadius: Radius.xs)
                     .fill(Tok.skeleton)
                     .frame(height: TableMetrics.rowHeight)
             }
@@ -396,7 +396,7 @@ struct LimitReviewSheet: View {
         case "reason":
             if let reason = limitUpReasons[r.code]?.reason, !reason.isEmpty {
                 Text(reason)
-                    .font(AppFont.detailSmall)
+                    .font(AppFont.micro)
                     .foregroundStyle(Tok.labelSecondary)
                     .lineLimit(1)
                     .help(reason)
@@ -446,7 +446,7 @@ struct LimitReviewSheet: View {
                     .foregroundStyle(Tok.label)
                     .lineLimit(1)
                 Text(code)
-                    .font(AppFont.detailSmall)
+                    .font(AppFont.micro)
                     .foregroundStyle(Tok.labelSecondary)
             }
             .contentShape(Rectangle())

@@ -36,14 +36,14 @@ struct OnboardingSheet: View {
 
             // 底部：小圆点居中 + 按钮右侧（ZStack 叠放，圆点不受按钮有无影响真正居中）
             ZStack {
-                HStack(spacing: 6) {
+                HStack(spacing: 8) {
                     ForEach(0..<Self.pageCount, id: \.self) { i in
                         Circle()
                             .fill(i == page ? Sem.brand : Tok.stroke)
                             .frame(width: 7, height: 7)
                     }
                 }
-                HStack(spacing: 10) {
+                HStack(spacing: 12) {
                     // ⚠ 「跳过」+ Escape（2026-10-16 审查 B6）：原先引导 4 页**只能一路点到底**，
                     //   连 `.cancelAction` 都没有 ⇒ 按 Escape 毫无反应。老手第一次打开就被锁在
                     //   一个必须点 4 次才能关掉的模态里，而它可能正开在 14:00 的盘中共。
@@ -72,8 +72,8 @@ struct OnboardingSheet: View {
                 }
                 .frame(maxWidth: .infinity, alignment: .trailing)
             }
-            .padding(.horizontal, 20)
-            .padding(.vertical, 14)
+            .padding(.horizontal, 24)
+            .padding(.vertical, 16)
         }
         .frame(width: 600, height: 520)
     }
@@ -81,46 +81,46 @@ struct OnboardingSheet: View {
     // MARK: 第 1 页 · 欢迎
 
     private var welcomePage: some View {
-        VStack(spacing: 18) {
+        VStack(spacing: 16) {
             Spacer()
             Image(systemName: "chart.line.uptrend.xyaxis")
-                .font(AppFont.glyph(52))
+                .font(AppFont.glyph(40))
                 .foregroundStyle(Sem.brand)
             VStack(spacing: 8) {
-                Text("Datum · 市场观察与 ETF 轮动").font(.title2.bold())
+                Text("Datum · 市场观察与 ETF 轮动").font(AppFont.pageTitle)
                 Text("ETF 轮动、自选持仓、指标筛选与板块热度，集中在一个本地工作台")
-                    .font(.callout).foregroundStyle(.secondary)
+                    .font(AppFont.bodySmall).foregroundStyle(.secondary)
             }
             VStack(alignment: .leading, spacing: 12) {
                 Label {
-                    VStack(alignment: .leading, spacing: 2) {
-                        Text("周频 ETF 动量轮动").font(.callout.bold())
+                    VStack(alignment: .leading, spacing: 4) {
+                        Text("周频 ETF 动量轮动").font(AppFont.bodySmall.weight(.semibold))
                         Text("每周按收盘信号给出目标持仓，核对后再按可用资金同步到自选持仓")
-                            .font(.caption).foregroundStyle(.secondary)
+                            .font(AppFont.caption).foregroundStyle(.secondary)
                     }
                 } icon: {
                     Image(systemName: "clock.badge.checkmark").foregroundStyle(Sem.brand).frame(width: 24)
                 }
                 Label {
-                    VStack(alignment: .leading, spacing: 2) {
-                        Text("本地存储 · 无云端账号").font(.callout.bold())
+                    VStack(alignment: .leading, spacing: 4) {
+                        Text("本地存储 · 无云端账号").font(AppFont.bodySmall.weight(.semibold))
                         Text("行情直连公开数据源，数据保存在本机，无云端依赖")
-                            .font(.caption).foregroundStyle(.secondary)
+                            .font(AppFont.caption).foregroundStyle(.secondary)
                     }
                 } icon: {
                     Image(systemName: "lock.shield").foregroundStyle(Sem.brand).frame(width: 24)
                 }
                 Label {
-                    VStack(alignment: .leading, spacing: 2) {
-                        Text("菜单栏常驻 · 不值守").font(.callout.bold())
+                    VStack(alignment: .leading, spacing: 4) {
+                        Text("菜单栏常驻 · 不值守").font(AppFont.bodySmall.weight(.semibold))
                         Text("到点自动抓取行情与信号，完成弹通知；关窗口不影响调度")
-                            .font(.caption).foregroundStyle(.secondary)
+                            .font(AppFont.caption).foregroundStyle(.secondary)
                     }
                 } icon: {
                     Image(systemName: "menubar.rectangle").foregroundStyle(Sem.brand).frame(width: 24)
                 }
             }
-            .padding(.horizontal, 36)
+            .padding(.horizontal, 32)
             Spacer()
         }
         .padding(.top, 24)
@@ -130,20 +130,20 @@ struct OnboardingSheet: View {
 
     private var schedulePage: some View {
         onboardingPage("每天自动做什么", subtitle: "全部由调度器到点执行，生效时刻以侧栏「调度任务」为准") {
-            VStack(alignment: .leading, spacing: 10) {
+            VStack(alignment: .leading, spacing: 12) {
                ForEach(Array(Self.timeline.enumerated()), id: \.offset) { _, item in
                     HStack(alignment: .top, spacing: 12) {
                         Text(ScheduleTimes.shared.clock(item.key))
-                            .font(.callout.bold().monospacedDigit())
+                            .font(AppFont.bodySmall.weight(.semibold).monospacedDigit())
                             .foregroundStyle(Sem.brand)
                             .frame(width: 52, alignment: .trailing)
-                        VStack(alignment: .leading, spacing: 2) {
-                            Text(item.title).font(.callout.bold())
-                            Text(item.detail).font(.caption).foregroundStyle(.secondary)
+                        VStack(alignment: .leading, spacing: 4) {
+                            Text(item.title).font(AppFont.bodySmall.weight(.semibold))
+                            Text(item.detail).font(AppFont.caption).foregroundStyle(.secondary)
                         }
                         Spacer()
                     }
-                    .padding(.vertical, 2)
+                    .padding(.vertical, 4)
                 }
             }
             .padding(.horizontal, 8)
@@ -176,9 +176,9 @@ struct OnboardingSheet: View {
     }
 
     private func ruleRow(_ title: String, _ detail: String) -> some View {
-        VStack(alignment: .leading, spacing: 3) {
-            Text(title).font(.callout.bold())
-            Text(detail).font(.caption).foregroundStyle(.secondary)
+        VStack(alignment: .leading, spacing: 4) {
+            Text(title).font(AppFont.bodySmall.weight(.semibold))
+            Text(detail).font(AppFont.caption).foregroundStyle(.secondary)
         }
     }
 
@@ -186,28 +186,28 @@ struct OnboardingSheet: View {
 
     private var startPage: some View {
         onboardingPage("开始之前", subtitle: "两件小事让体验完整") {
-            VStack(alignment: .leading, spacing: 14) {
+            VStack(alignment: .leading, spacing: 16) {
                 Label {
-                    VStack(alignment: .leading, spacing: 2) {
-                        Text("允许通知").font(.callout.bold())
+                    VStack(alignment: .leading, spacing: 4) {
+                        Text("允许通知").font(AppFont.bodySmall.weight(.semibold))
                         Text("定时任务完成、自选提醒都走系统通知；若刚才弹出的授权窗口点了拒绝，可到 系统设置 → 通知 中重新开启")
-                            .font(.caption).foregroundStyle(.secondary)
+                            .font(AppFont.caption).foregroundStyle(.secondary)
                     }
                 } icon: {
                     Image(systemName: "bell.badge").foregroundStyle(Sem.brand).frame(width: 24)
                 }
                 Label {
-                    VStack(alignment: .leading, spacing: 2) {
-                        Text("添加几只自选股").font(.callout.bold())
+                    VStack(alignment: .leading, spacing: 4) {
+                        Text("添加几只自选股").font(AppFont.bodySmall.weight(.semibold))
                         Text("自选页支持分组、手动持仓（成本/数量）与价格提醒，ETF 轮动目标持仓会自动同步到持仓列表")
-                            .font(.caption).foregroundStyle(.secondary)
+                            .font(AppFont.caption).foregroundStyle(.secondary)
                     }
                 } icon: {
                     Image(systemName: "star.circle").foregroundStyle(Sem.brand).frame(width: 24)
                 }
                 Divider()
                 Text("看板页每张卡片与右上角按钮都有悬停说明；侧栏可切换看板、自选、ETF 轮动、ETF 异动、指标筛选与板块热度。遇到问题先看「设置 → 数据 → 数据源自检」。")
-                    .font(.caption).foregroundStyle(.secondary)
+                    .font(AppFont.caption).foregroundStyle(.secondary)
                 Spacer()
             }
             .padding(.horizontal, 8)
@@ -220,8 +220,8 @@ struct OnboardingSheet: View {
                                                @ViewBuilder content: () -> Content) -> some View {
         VStack(alignment: .leading, spacing: 0) {
             VStack(alignment: .leading, spacing: 4) {
-                Text(title).font(.title3.bold())
-                Text(subtitle).font(.caption).foregroundStyle(.secondary)
+                Text(title).font(AppFont.metric)
+                Text(subtitle).font(AppFont.caption).foregroundStyle(.secondary)
             }
             .padding(.horizontal, 24)
             .padding(.top, 24)

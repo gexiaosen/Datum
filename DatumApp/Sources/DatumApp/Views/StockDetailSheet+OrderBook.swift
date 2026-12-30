@@ -112,7 +112,7 @@ extension StockDetailSheet {
         .overlay(alignment: .leading) {
             // 与图表之间的分隔只靠一条 hairline（不再加卡片底：这一列坐在图表卡里）
             Rectangle().fill(Tok.hairline).frame(width: 0.5)
-                .padding(.vertical, 2)
+                .padding(.vertical, 4)
         }
         .padding(.leading, 12)
     }
@@ -125,12 +125,12 @@ extension StockDetailSheet {
                 levels(d.bids, side: "买")
             } else if depthLoading {
                 ForEach(0..<11, id: \.self) { _ in
-                    RoundedRectangle(cornerRadius: 3).fill(Tok.skeleton)
-                        .frame(height: 12).padding(.vertical, 3)
+                    RoundedRectangle(cornerRadius: Radius.xs).fill(Tok.skeleton)
+                        .frame(height: 12).padding(.vertical, 4)
                 }
             } else {
                 Text(depthFailed ? "盘口取不到" : "暂无盘口")
-                    .font(AppFont.detail).foregroundStyle(.secondary)
+                    .font(AppFont.caption).foregroundStyle(.secondary)
                     .padding(.vertical, 8)
             }
         }
@@ -146,7 +146,7 @@ extension StockDetailSheet {
         return VStack(alignment: .leading, spacing: 0) {
             if rows.isEmpty {
                 Text(side == "卖" ? "卖盘无委托" : "买盘无委托")
-                    .font(AppFont.detail).foregroundStyle(.secondary)
+                    .font(AppFont.caption).foregroundStyle(.secondary)
                     .padding(.vertical, 4)
             } else {
                 ForEach(view, id: \.n) { item in
@@ -159,7 +159,7 @@ extension StockDetailSheet {
     private func levelRow(side: String, n: Int, level: QuoteLevel) -> some View {
         HStack(spacing: 4) {
             Text("\(side)\(n)")
-                .font(AppFont.detailSmall).foregroundStyle(.secondary)
+                .font(AppFont.micro).foregroundStyle(.secondary)
                 .frame(width: 24, alignment: .leading)
             Text(StockFmt.price(level.price, code: code))
                 .font(AppFont.numeric(AppFont.bodySmall))
@@ -169,9 +169,9 @@ extension StockDetailSheet {
                 .foregroundStyle(.secondary)
         }
         // 买一 / 卖一是当前最活跃的两档，给一层底色（不是隔行纹）
-        .padding(.vertical, 2).padding(.horizontal, 3)
+        .padding(.vertical, 4).padding(.horizontal, 4)
         .background(n == 1 ? Tok.chip : .clear,
-                    in: RoundedRectangle(cornerRadius: 4))
+                    in: RoundedRectangle(cornerRadius: Radius.xs))
     }
 
     private func midRow(_ d: QuoteDepth) -> some View {
@@ -181,9 +181,9 @@ extension StockDetailSheet {
                 .foregroundStyle(Sem.pnl(quote?.changePercent))
             Spacer(minLength: 2)
             Text(spreadText(d))
-                .font(AppFont.detailSmall).foregroundStyle(.secondary)
+                .font(AppFont.micro).foregroundStyle(.secondary)
         }
-        .padding(.vertical, 4).padding(.horizontal, 3)
+        .padding(.vertical, 4).padding(.horizontal, 4)
         .frame(maxWidth: .infinity)
         .overlay(alignment: .top) { Rectangle().fill(Tok.hairline).frame(height: 0.5) }
         .overlay(alignment: .bottom) { Rectangle().fill(Tok.hairline).frame(height: 0.5) }
@@ -206,8 +206,8 @@ extension StockDetailSheet {
                     Text(ticksUnavailable ? "该接口无数据"
                          : (ticksFailed ? "分笔获取失败"
                             : (depthLoading ? "" : "暂无成交")))
-                        .font(AppFont.detailSmall).foregroundStyle(.secondary)
-                        .padding(.vertical, 6)
+                        .font(AppFont.micro).foregroundStyle(.secondary)
+                        .padding(.vertical, 8)
                 } else {
                     ScrollView(.vertical, showsIndicators: true) {
                         LazyVStack(alignment: .leading, spacing: 0) {
@@ -228,17 +228,17 @@ extension StockDetailSheet {
             if ticksOpen { Task { await loadTicksIfNeeded(force: true) } }
         } label: {
             HStack(spacing: 4) {
-                Text("成交明细").font(AppFont.detail)
+                Text("成交明细").font(AppFont.caption)
                 Image(systemName: ticksOpen ? "chevron.up" : "chevron.down")
                     .font(AppFont.micro).foregroundStyle(.secondary)
                 Spacer(minLength: 2)
                 Text(ticksTail)
-                    .font(AppFont.detailSmall).foregroundStyle(.secondary)
+                    .font(AppFont.micro).foregroundStyle(.secondary)
             }
             // ⚠ 命中区 = 整行（撑满列宽 + 把上下内边距也算进去）：
             //   只让"成交明细"四个字能点，是这一列最容易踩的坏体验（与周期胶囊同一条纪律）。
             .frame(maxWidth: .infinity, alignment: .leading)
-            .padding(.vertical, 5)
+            .padding(.vertical, 8)
             .contentShape(Rectangle())
         }
         .buttonStyle(.plain)
@@ -255,17 +255,17 @@ extension StockDetailSheet {
     private func tickRow(_ t: TickTrade) -> some View {
         HStack(spacing: 4) {
             Text(String(t.time.prefix(5)))
-                .font(AppFont.detailSmall).foregroundStyle(.secondary)
+                .font(AppFont.micro).foregroundStyle(.secondary)
                 .frame(width: 34, alignment: .leading)
             Text(StockFmt.price(t.price, code: code))
-                .font(AppFont.numeric(AppFont.detail))
+                .font(AppFont.numeric(AppFont.caption))
             Spacer(minLength: 2)
             Text(lots(t.volumeLots))
-                .font(AppFont.numeric(AppFont.detail)).foregroundStyle(.secondary)
+                .font(AppFont.numeric(AppFont.caption)).foregroundStyle(.secondary)
             Circle().fill(sideColor(t.side)).frame(width: 4, height: 4)
-                .padding(.leading, 2)
+                .padding(.leading, 4)
         }
-        .padding(.vertical, 2.5).padding(.horizontal, 3)
+        .padding(.vertical, 4).padding(.horizontal, 4)
     }
 
     /// 方向只给一个 4pt 圆点：整行涂色会和"红涨绿跌"抢语义（这行的价格是成交价，不是涨跌）

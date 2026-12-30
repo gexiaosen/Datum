@@ -92,7 +92,7 @@ private struct ChartFirstFrameMask<Content: View>: View {
     var chartCard: some View {
         // 用主页面同款 Card 承载（tab 承担标题职责，故不再重复标题）
         Card {
-        VStack(spacing: 10) {
+        VStack(spacing: 12) {
             // 周期切换：分时/五日/日K/周K/月K/年K/120/60/30/15/5/1 分全量（横向滚动，640 宽可全选）
             ScrollView(.horizontal, showsIndicators: false) {
                 HStack(spacing: 4) {
@@ -110,11 +110,11 @@ private struct ChartFirstFrameMask<Content: View>: View {
                             //   （2026-11-02 他实测反馈"可点击范围只有文字"）。
                             //   收口写法与 `ParamsCenterView` 的域导航一致：内容 → padding → 底色 → contentShape。
                             Text(p.displayName)
-                                .font(AppFont.detail.weight(.medium))
-                                .padding(.horizontal, 10).padding(.vertical, 5)
+                                .font(AppFont.caption.weight(.medium))
+                                .padding(.horizontal, 12).padding(.vertical, 8)
                                 .background(
                                     period == p ? AnyShapeStyle(Sem.brand) : AnyShapeStyle(Tok.chip),
-                                    in: RoundedRectangle(cornerRadius: 6)
+                                    in: RoundedRectangle(cornerRadius: Radius.sm)
                                 )
                                 .foregroundStyle(period == p ? Tok.onAccent : .secondary)
                                 .contentShape(Rectangle())
@@ -139,10 +139,10 @@ private struct ChartFirstFrameMask<Content: View>: View {
                         showBoll.toggle()
                     } label: {
                         Text("BOLL")
-                            .font(AppFont.detail.weight(.medium))
-                            .padding(.horizontal, 10).padding(.vertical, 4)
+                            .font(AppFont.caption.weight(.medium))
+                            .padding(.horizontal, 12).padding(.vertical, 4)
                             .background(showBoll ? AnyShapeStyle(Sem.brand) : AnyShapeStyle(Tok.chip),
-                                        in: RoundedRectangle(cornerRadius: 6))
+                                        in: RoundedRectangle(cornerRadius: Radius.sm))
                             .foregroundStyle(showBoll ? Tok.onAccent : .secondary)
                             .contentShape(Rectangle())
                     }
@@ -165,7 +165,7 @@ private struct ChartFirstFrameMask<Content: View>: View {
                     .help("上一交易日分时")
 
                     Text(historyDate ?? "今日实时")
-                        .font(AppFont.detail.monospacedDigit())
+                        .font(AppFont.caption.monospacedDigit())
                         .foregroundStyle(historyDate == nil ? Tok.labelSecondary : Tok.label)
                         .frame(minWidth: 72, alignment: .center)
 
@@ -197,7 +197,7 @@ private struct ChartFirstFrameMask<Content: View>: View {
                 // · 分时 → 东财兜底 / 历史分时；· K 线 → 新浪不复权兜底
                 if !chartSourceNote.isEmpty || chartLoading {
                     Text(chartLoading ? "加载中…" : chartSourceNote)
-                        .font(.caption2).foregroundStyle(.secondary)
+                        .font(AppFont.micro).foregroundStyle(.secondary)
                         .lineLimit(1)
                 }
             }
@@ -205,9 +205,9 @@ private struct ChartFirstFrameMask<Content: View>: View {
             // 均线选择：市面常用 MA5 / MA10 / MA20 / MA60 / MA120 / MA250，勾选显示、取消隐藏。
             // 只影响 K 线周期（分时/五日不画均线）；偏好持久化到 `chart.maPeriods`。
             if !period.isTrend {
-                HStack(spacing: 6) {
+                HStack(spacing: 8) {
                     Text("均线")
-                        .font(AppFont.detail)
+                        .font(AppFont.caption)
                         .foregroundStyle(.secondary)
                     ForEach(KLineMA.allCases) { ma in
                         let on = selectedMAs.contains(ma)
@@ -215,10 +215,10 @@ private struct ChartFirstFrameMask<Content: View>: View {
                             toggleMA(ma)
                         } label: {
                             Text(ma.title)
-                                .font(AppFont.detail.weight(.medium))
+                                .font(AppFont.caption.weight(.medium))
                                 .padding(.horizontal, 8).padding(.vertical, 4)
                                 .background(on ? AnyShapeStyle(Sem.brand) : AnyShapeStyle(Tok.chip),
-                                            in: RoundedRectangle(cornerRadius: 6))
+                                            in: RoundedRectangle(cornerRadius: Radius.sm))
                                 .foregroundStyle(on ? Tok.onAccent : .secondary)
                                 .contentShape(Rectangle())
                         }
@@ -263,15 +263,15 @@ private struct ChartFirstFrameMask<Content: View>: View {
             // 骨架屏占位（项目约定不用全屏 spinner：它会让整块区域"消失"而不是"即将出现"）
             // ⚠ 高度必须与下方图表的 `.frame(height: 340)` **一致** ——
             //   不一致时切到图表整块内容会位移，看起来也是"跳一下"
-            RoundedRectangle(cornerRadius: 8)
+            RoundedRectangle(cornerRadius: Radius.sm)
                 .fill(Tok.skeleton)
                 .frame(maxWidth: .infinity, minHeight: 340)
                 .overlay(ProgressView().controlSize(.small))
         } else if let msg = chartError {
-            VStack(spacing: 10) {
+            VStack(spacing: 12) {
                 Image(systemName: "exclamationmark.triangle")
-                    .font(.title2).foregroundStyle(Sem.warn)
-                Text(msg).font(.caption).foregroundStyle(.secondary)
+                    .font(AppFont.glyph(28)).foregroundStyle(Sem.warn)
+                Text(msg).font(AppFont.caption).foregroundStyle(.secondary)
                     .multilineTextAlignment(.center)
                 Button("重试") { reloadToken += 1 }
                     .btnSecondary()
@@ -295,7 +295,7 @@ private struct ChartFirstFrameMask<Content: View>: View {
                                 loadEarlierTask = Task { await loadEarlierHistory() }
                             })
                     .frame(height: 340)
-                    .clipShape(RoundedRectangle(cornerRadius: 10))
+                    .clipShape(RoundedRectangle(cornerRadius: Radius.md))
             }
             // 切换周期 / 复权口径时重建图表：缩放级别回到首屏口径、画面停在最新一段
             // （否则库内滚动偏移会沿用上一周期的位置，可能出现"停在历史中段"）

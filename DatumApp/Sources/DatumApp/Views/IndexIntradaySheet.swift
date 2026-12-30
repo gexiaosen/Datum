@@ -49,7 +49,7 @@ struct IndexIntradaySheet: View {
                         dateBar(day)
                         if let rangeNote {
                             Text(rangeNote)
-                                .font(AppFont.detailSmall)
+                                .font(AppFont.micro)
                                 .foregroundStyle(Tok.labelSecondary)
                         }
                         chartCard(day)
@@ -77,9 +77,9 @@ struct IndexIntradaySheet: View {
             Image(systemName: "chart.xyaxis.line")
                 .foregroundStyle(Sem.info)
             Text(index.name)
-                .font(.headline)
+                .font(AppFont.section)
             Text(index.symbol.uppercased())
-                .font(.caption.monospacedDigit())
+                .font(AppFont.caption.monospacedDigit())
                 .foregroundStyle(Tok.labelSecondary)
             Spacer()
             Button("关闭") { dismiss() }
@@ -102,10 +102,10 @@ struct IndexIntradaySheet: View {
             .help("上一个交易日")
 
             Text(day.date)
-                .font(AppFont.body.weight(.semibold).monospacedDigit())
+                .font(AppFont.section.monospacedDigit())
                 .foregroundStyle(Tok.label)
             Text(weekdayText(day.date))
-                .font(AppFont.detailSmall)
+                .font(AppFont.micro)
                 .foregroundStyle(Tok.labelSecondary)
 
             Button {
@@ -208,19 +208,19 @@ struct IndexIntradaySheet: View {
             VStack(alignment: .leading, spacing: 8) {
                 HStack(alignment: .firstTextBaseline, spacing: 8) {
                     Text(last.map { StockFmt.price($0, code: index.symbol) } ?? "—")
-                        .font(AppFont.displayNumeric(26, weight: .bold))
+                        .font(AppFont.displayNumeric(30, weight: .bold))
                         .foregroundStyle(Tok.label)
                         .monospacedDigit()
                     PnlText(value: pct)
-                        .font(.callout.bold())
+                        .font(AppFont.bodySmall.weight(.semibold))
                     if let change {
                         Text(String(format: "%+.2f", change))
-                            .font(.caption.monospacedDigit())
+                            .font(AppFont.caption.monospacedDigit())
                             .foregroundStyle(Sem.pnl(change))
                     }
                     Spacer(minLength: 8)
                     Text(chartHeaderNote(day, points: points))
-                        .font(AppFont.detailSmall.monospacedDigit())
+                        .font(AppFont.micro.monospacedDigit())
                         .foregroundStyle(Tok.labelSecondary)
                 }
                 IndexIntradayCanvas(points: points,
@@ -234,7 +234,7 @@ struct IndexIntradaySheet: View {
                     Spacer()
                     Text("15:00")
                 }
-                .font(AppFont.detailSmall.monospacedDigit())
+                .font(AppFont.micro.monospacedDigit())
                 .foregroundStyle(Tok.labelSecondary)
             }
         }
@@ -290,26 +290,26 @@ struct IndexIntradaySheet: View {
     }
 
     private func statCell(_ label: String, _ value: String, color: Color? = nil) -> some View {
-        VStack(alignment: .leading, spacing: 2) {
+        VStack(alignment: .leading, spacing: 4) {
             Text(value)
-                .font(AppFont.numeric(AppFont.body.weight(.semibold)))
+                .font(AppFont.numeric(AppFont.section))
                 .foregroundStyle(color ?? Tok.label)
                 .lineLimit(1)
                 .minimumScaleFactor(0.7)
             Text(label)
-                .font(AppFont.detailSmall)
+                .font(AppFont.micro)
                 .foregroundStyle(Tok.labelSecondary)
                 .lineLimit(1)
         }
         .frame(maxWidth: .infinity, alignment: .leading)
         .padding(.horizontal, 8)
-        .padding(.vertical, 6)
-        .background(Tok.sunken, in: RoundedRectangle(cornerRadius: 6))
+        .padding(.vertical, 8)
+        .background(Tok.sunken, in: RoundedRectangle(cornerRadius: Radius.sm))
     }
 
     private var footnote: some View {
         Text("历史分时来自东财（最近 5 个交易日 1 分钟）；腾讯 history/minute 对指数仅返回当日。")
-            .font(AppFont.detailSmall)
+            .font(AppFont.micro)
             .foregroundStyle(Tok.labelSecondary)
     }
 
@@ -317,16 +317,16 @@ struct IndexIntradaySheet: View {
 
     private var loadSkeleton: some View {
         VStack(alignment: .leading, spacing: 12) {
-            RoundedRectangle(cornerRadius: 6).fill(Tok.skeleton).frame(height: 28)
-            RoundedRectangle(cornerRadius: 12).fill(Tok.skeleton).frame(height: 300)
-            RoundedRectangle(cornerRadius: 8).fill(Tok.skeleton).frame(height: 64)
+            RoundedRectangle(cornerRadius: Radius.sm).fill(Tok.skeleton).frame(height: 28)
+            RoundedRectangle(cornerRadius: Radius.md).fill(Tok.skeleton).frame(height: 300)
+            RoundedRectangle(cornerRadius: Radius.sm).fill(Tok.skeleton).frame(height: 64)
             Spacer()
         }
         .padding(16)
     }
 
     private var failureView: some View {
-        VStack(spacing: 10) {
+        VStack(spacing: 12) {
             Spacer()
             EmptyStateView(icon: "exclamationmark.triangle",
                            title: "指数分时未取到",
@@ -416,7 +416,7 @@ private struct IndexIntradayCanvas: View {
                 context.stroke(base, with: .color(Tok.labelSecondary),
                                style: StrokeStyle(lineWidth: 1, dash: [4, 3]))
                 context.draw(Text(StockFmt.price(pre, code: "sh000001"))
-                    .font(.caption2).foregroundStyle(Tok.labelSecondary),
+                    .font(AppFont.micro).foregroundStyle(Tok.labelSecondary),
                              at: CGPoint(x: plot.maxX - 2, y: max(plot.minY + 6, py - 8)),
                              anchor: .trailing)
             }

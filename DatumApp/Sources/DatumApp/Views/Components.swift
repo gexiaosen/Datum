@@ -238,7 +238,7 @@ struct SidebarTab: View {
     var iconTile: Bool = false
     /// 主窗口定制图标（版本 A 极简线性）；传 nil 时回退到 SF Symbol `icon`
     var glyph: SidebarGlyph? = nil
-    /// 行高：主窗口 14 页用 30 紧凑行高，设置窗口保持 36
+    /// 行高：主窗口 14 页用 32（2026-12-30 统一），设置窗口保持 36
     var rowHeight: CGFloat = 36
     /// 同一扇窗口共享的选中胶囊命名空间；nil 时保持独立行背景的兼容行为。
     var selectionNamespace: Namespace.ID? = nil
@@ -247,19 +247,29 @@ struct SidebarTab: View {
     @State private var hovering = false
 
     private var shape: RoundedRectangle {
-        RoundedRectangle(cornerRadius: 11, style: .continuous)
+        RoundedRectangle(cornerRadius: Radius.md, style: .continuous)
     }
 
     @ViewBuilder
     private var selectedBackground: some View {
-        let pill = shape
-            .fill(Tok.cardFill)
-            .overlay(shape.strokeBorder(Tok.hairline, lineWidth: 0.5))
         if let selectionNamespace {
             // 同一窗口只有一个选中项，共用固定 ID 才能把旧位置与新位置连成一次移动。
-            pill.matchedGeometryEffect(id: "active-sidebar-tab", in: selectionNamespace)
+            selectedPill.matchedGeometryEffect(id: "active-sidebar-tab", in: selectionNamespace)
         } else {
-            pill
+            selectedPill
+        }
+    }
+
+    /// 主窗口：品牌胶囊（选中 = 全页唯一强调色，文字 / 图标走 `Tok.onAccent` 反白）。
+    /// 设置窗口（`iconTile`）：沿用中性玻璃 pill，不动它的观感。
+    @ViewBuilder
+    private var selectedPill: some View {
+        if iconTile {
+            shape
+                .fill(Tok.cardFill)
+                .overlay(shape.strokeBorder(Tok.hairline, lineWidth: 0.5))
+        } else {
+            Capsule().fill(Sem.brand)
         }
     }
 
@@ -279,14 +289,14 @@ struct SidebarTab: View {
                         .frame(width: 17)
                 } else {
                     Image(systemName: icon)
-                        .font(AppFont.glyph(15))
+                        .font(AppFont.glyph(16))
                         .frame(width: 17)
-                        .foregroundStyle(isSelected ? Sem.brand : Tok.label)
+                        .foregroundStyle(isSelected ? Tok.onAccent : Tok.label)
                 }
                 Text(title)
                     .font(AppFont.body)
                     .fontWeight(isSelected ? .semibold : .regular)
-                    .foregroundStyle(Tok.label)
+                    .foregroundStyle(isSelected && !iconTile ? Tok.onAccent : Tok.label)
                     .lineLimit(1)
                 Spacer(minLength: 0)
             }
@@ -319,7 +329,7 @@ struct IconHoverFeedback: ViewModifier {
         content
             .background(
                 hovering && isEnabled ? Tok.chip : Color.clear,
-                in: RoundedRectangle(cornerRadius: 6, style: .continuous)
+                in: RoundedRectangle(cornerRadius: Radius.sm, style: .continuous)
             )
             .onHover { hovering = $0 }
             .animation(Mot.hover, value: hovering)
@@ -452,19 +462,12 @@ struct CardSurface: ViewModifier {
     }
 
     func body(content: Content) -> some View {
-        // 内容层：**近白卡面**（不透明、可读、不抢玻璃）
-        //   + 顶部 0.5pt 受光边（白 → 透明，与玻璃同处一束光）
-        //   + 极淡投影（浅色 0.07 / 深色 0.45，见 Tok.cardShadow）
+        // 2026-12-30 统一材质：卡面只留「fill + 0.5pt 受光边」两件。
+        // 不再投影、不再额外描边 —— 阴影只留给浮层（popover / sheet / 菜单 / toast），
+        // 层级靠「卡面 vs 空气底」的明度差区分，界面更安静、滚动也不需要离屏模糊。
         // 玻璃只留给控制层（顶栏圆钮、侧栏、浮条），卡片永不叠玻璃。
-        // ⚠ 投影只挂在**形状层**上（`shape.fill`），不要挂在 content 上：
-        //   挂 content 会把整张卡（含全部文字/图表）先渲成离屏纹理再模糊，
-        //   拖动窗口 / 滚动时每帧重做一次 —— 主窗口十几张卡就是十几张离屏大图，
-        //   实测表现为"拖窗口一卡一卡"。挂在形状上只离屏一个小圆角矩形。
         content
-            .background {
-                shape.fill(Tok.cardFill)
-                    .shadow(color: Tok.cardShadow, radius: 12, x: 0, y: 4)
-            }
+            .background(shape.fill(Tok.cardFill))
             .overlay {
                 if bordered {
                     shape
@@ -514,17 +517,17 @@ struct Card<Content: View>: View {
     }
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 6) {
+        VStack(alignment: .leading, spacing: 8) {
             if let title {
                 // 卡片标题不再压在卡片里，而是作为分组标题坐在卡面上方。
                 // 一处改、所有页面统一 —— 视图里不要再各写一套 section header。
-                VStack(alignment: .leading, spacing: 2) {
+                VStack(alignment: .leading, spacing: 4) {
                     Text(title)
-                        .font(AppFont.body.weight(.semibold))
+                        .font(AppFont.section)
                         .foregroundStyle(Tok.label)
                     if let subtitle {
                         Text(subtitle)
-                            .font(AppFont.detail)
+                            .font(AppFont.caption)
                             .foregroundStyle(.secondary)
                             .fixedSize(horizontal: false, vertical: true)
                     }
@@ -538,13 +541,8 @@ struct Card<Content: View>: View {
         .frame(maxWidth: .infinity, alignment: .leading)
     }
 
-    private var paddingFor: CGFloat {
-        switch prominence {
-        case .hero: return Radius.heroInset
-        case .standard: return Radius.cardInset
-        case .subtle: return 12
-        }
-    }
+    /// 2026-12-30 统一：三档同一内边距 16（hero / standard / subtle 不再各自浮动）。
+    private var paddingFor: CGFloat { Space.s16 }
 }
 
 // MARK: - 胶囊分段（玻璃轨道 + 墨色选中）
@@ -568,7 +566,7 @@ struct GlassSegmented<T: Hashable>: View {
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     var body: some View {
-        HStack(spacing: 2) {
+        HStack(spacing: 4) {
             ForEach(0..<options.count, id: \.self) { i in
                 let option = options[i]
                 let on = option.value == selection
@@ -591,7 +589,7 @@ struct GlassSegmented<T: Hashable>: View {
                 .buttonStyle(.plain)
             }
         }
-        .padding(3)
+        .padding(4)
         .glassEffect(.regular.interactive(), in: Capsule())
     }
 
@@ -624,9 +622,10 @@ struct LightBadge: View {
 
     var body: some View {
         Label(text, systemImage: "circle.fill")
-            .font(.callout.bold())
+            .font(AppFont.bodySmall.weight(.semibold))
             .foregroundStyle(color)
-            .padding(.horizontal, 10).padding(.vertical, 5)
+            .frame(height: 22)
+            .padding(.horizontal, Space.s12)
             .background(Tok.tint(color), in: Capsule())
     }
 }
@@ -806,17 +805,17 @@ struct InfoTip: View {
     var body: some View {
         Button { show.toggle() } label: {
             Image(systemName: "questionmark.circle")
-                .font(AppFont.detail)
+                .font(AppFont.caption)
                 .foregroundStyle(Tok.dim)
                 .contentShape(Rectangle())
         }
         .buttonStyle(.plain)
         .help(text)                       // 悬浮
         .popover(isPresented: $show, arrowEdge: .bottom) {   // 点击
-            VStack(alignment: .leading, spacing: 6) {
-                if !title.isEmpty { Text(title).font(.callout.bold()) }
+            VStack(alignment: .leading, spacing: 8) {
+                if !title.isEmpty { Text(title).font(AppFont.bodySmall.weight(.semibold)) }
                 Text(text)
-                    .font(.caption)
+                    .font(AppFont.caption)
                     .foregroundStyle(.secondary)
                     .fixedSize(horizontal: false, vertical: true)
             }
@@ -857,9 +856,9 @@ struct CaliberTip: View {
     var width: CGFloat = 420
 
     var body: some View {
-        HStack(spacing: 3) {
+        HStack(spacing: 4) {
             Text("口径")
-                .font(AppFont.detail)
+                .font(AppFont.caption)
                 .foregroundStyle(.secondary)
             InfoTip(text: text, title: title, width: width)
         }
@@ -896,8 +895,8 @@ struct BreadthBar: View {
         // 分母保底 1：调用方理论上已经门控过，这里再兜一次（0/0 会算出 NaN 宽度）
         let total = max(up + flat + down, 1)
         GeometryReader { geo in
-            HStack(spacing: 2) {
-                // ⚠ 计数为 0 的段**不画**（不是画一条 0 宽的）：0 宽段会在 `spacing: 2`
+            HStack(spacing: 4) {
+                // ⚠ 计数为 0 的段**不画**（不是画一条 0 宽的）：0 宽段会在 `spacing: 4`
                 //   下凭空多出一道缝，把"涨/跌两段"看成"三段"。
                 if up > 0 {
                     segment(geo.size.width * CGFloat(up) / CGFloat(total), Sem.upGraph)

@@ -30,9 +30,9 @@ struct ScheduleSettingsPage: View {
                     Divider()
                     legacyOverrides
                 }
-                HStack(spacing: 6) {
+                HStack(spacing: 8) {
                     Text("运行口径")
-                        .font(.caption)
+                        .font(AppFont.caption)
                         .foregroundStyle(.secondary)
                     InfoTip(text: footnoteText, title: "调度口径")
                     Spacer(minLength: 0)
@@ -44,17 +44,17 @@ struct ScheduleSettingsPage: View {
     // MARK: 旧版时间覆盖（只显示差异，不复制完整调度清单）
 
     private var legacyOverrides: some View {
-        VStack(alignment: .leading, spacing: 10) {
+        VStack(alignment: .leading, spacing: 12) {
             Label("当前仍在使用旧版自定义时间", systemImage: "clock.arrow.circlepath")
-                .font(.callout.weight(.semibold))
+                .font(AppFont.bodySmall.weight(.semibold))
                 .foregroundStyle(Sem.warn)
             ForEach(times.customEntries, id: \.key) { entry in
                 if let task = ScheduleCatalog.task(entry.key) {
-                    HStack(spacing: 6) {
+                    HStack(spacing: 8) {
                         Text(entry.label)
                         Spacer()
                         Text("\(times.clock(entry.key)) · 出厂 \(String(format: "%02d:%02d", task.hour, task.minute))")
-                            .font(.caption.monospacedDigit())
+                            .font(AppFont.caption.monospacedDigit())
                             .foregroundStyle(.secondary)
                     }
                 }
@@ -97,16 +97,16 @@ struct ScheduleSettingsPage: View {
 
     private func toggleRow(title: String, note: String, isOn: Binding<Bool>,
                            disabled: Bool, help: String) -> some View {
-        HStack(alignment: .top, spacing: 10) {
+        HStack(alignment: .top, spacing: 12) {
             Toggle("", isOn: isOn)
                 .toggleStyle(.switch)
                 .labelsHidden()
                 .disabled(disabled)
-            VStack(alignment: .leading, spacing: 2) {
-                Text(title).font(.callout.weight(.semibold))
+            VStack(alignment: .leading, spacing: 4) {
+                Text(title).font(AppFont.bodySmall.weight(.semibold))
                 if !note.isEmpty {
                     Text(note)
-                        .font(.caption)
+                        .font(AppFont.caption)
                         .foregroundStyle(launchError != nil && title.contains("开机") ? Sem.warn : .secondary)
                         .fixedSize(horizontal: false, vertical: true)
                 }

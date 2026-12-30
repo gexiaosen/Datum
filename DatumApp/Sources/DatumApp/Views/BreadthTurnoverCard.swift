@@ -33,7 +33,7 @@ struct BreadthTurnoverCard: View {
 
     var body: some View {
         Card {
-            VStack(alignment: .leading, spacing: 9) {
+            VStack(alignment: .leading, spacing: 8) {
                 // 顶部三格：成交额 / 量能 / 昨成交（从原左卡摘要 6 格移来，与左卡三格同款同高）
                 amountsRow
                 if let bundle = store.breadthTurnover, let target = bundle.targetDay,
@@ -65,7 +65,7 @@ struct BreadthTurnoverCard: View {
         } else {
             HStack(spacing: 8) {
                 ForEach(0..<3, id: \.self) { _ in
-                    RoundedRectangle(cornerRadius: 6)
+                    RoundedRectangle(cornerRadius: Radius.sm)
                         .fill(Tok.skeleton)
                         .frame(maxWidth: .infinity)
                         .frame(height: 44)
@@ -77,13 +77,13 @@ struct BreadthTurnoverCard: View {
     // MARK: - 图例 + 盘中预计全天
 
     private func legendAndEstimateRow(bundle: BreadthTurnoverBundle) -> some View {
-        HStack(alignment: .firstTextBaseline, spacing: 14) {
+        HStack(alignment: .firstTextBaseline, spacing: 16) {
             legendItem(color: Sem.brand, dashed: false, label: Self.todaySeries)
             legendItem(color: Tok.labelSecondary, dashed: true, label: Self.prevSeries)
             Spacer(minLength: 8)
             estimateInline(bundle)
         }
-        .font(AppFont.detailSmall)
+        .font(AppFont.micro)
     }
 
     @ViewBuilder
@@ -91,11 +91,11 @@ struct BreadthTurnoverCard: View {
         if bundle.isLive, let estimate = bundle.estimate {
             if let full = estimate.fullDayEstimate, full > 0 {
                 // 盘中：预计全天成交额（口径见 help；不再用右上角大字块）
-                HStack(alignment: .firstTextBaseline, spacing: 5) {
+                HStack(alignment: .firstTextBaseline, spacing: 8) {
                     Text("预计全天")
                         .foregroundStyle(Tok.labelSecondary)
                     Text(StockFmt.marketAmount(full))
-                        .font(AppFont.numeric(AppFont.detail.weight(.semibold)))
+                        .font(AppFont.numeric(AppFont.caption.weight(.semibold)))
                         .foregroundStyle(Tok.label)
                         .monospacedDigit()
                     Text(estimateBasisShort(estimate))
@@ -133,7 +133,7 @@ struct BreadthTurnoverCard: View {
     }
 
     private func legendItem(color: Color, dashed: Bool, label: String) -> some View {
-        HStack(spacing: 5) {
+        HStack(spacing: 8) {
             if dashed {
                 // 用直线路径画虚线；Capsule 描边的圆角会把短虚线画成几个小色块。
                 Canvas { context, size in
@@ -189,7 +189,7 @@ struct BreadthTurnoverCard: View {
         let maxAmount = allPoints.map(\.amount).max() ?? 1
         let yUpper = BreadthTurnoverAxis.niceUpperBound(maxAmount: maxAmount)
         let valueTicks = BreadthTurnoverAxis.valueTicks(maxAmount: maxAmount)
-        return VStack(spacing: 2) {
+        return VStack(spacing: 4) {
             Chart {
                 ForEach(allPoints) { p in
                     LineMark(x: .value("交易分钟", p.axisMinute),
@@ -325,17 +325,17 @@ struct BreadthTurnoverCard: View {
     }
 
     private func hoverTooltip(axis: Double, today: ChartPoint?, prev: ChartPoint?) -> some View {
-        VStack(alignment: .leading, spacing: 1) {
+        VStack(alignment: .leading, spacing: 4) {
             Text(BreadthTurnoverAxis.displayTime(axisMinute: axis))
                 .font(AppFont.micro.monospacedDigit())
                 .foregroundStyle(Tok.labelSecondary)
             hoverValueRow(color: Sem.brand, label: Self.todaySeries, point: today)
             hoverValueRow(color: Tok.labelSecondary, label: Self.prevSeries, point: prev)
         }
-        .padding(.horizontal, 6)
+        .padding(.horizontal, 8)
         .padding(.vertical, 4)
-        .background(Tok.cardFill, in: RoundedRectangle(cornerRadius: 5))
-        .overlay(RoundedRectangle(cornerRadius: 5).stroke(Tok.hairline, lineWidth: 1))
+        .background(Tok.cardFill, in: RoundedRectangle(cornerRadius: Radius.xs))
+        .overlay(RoundedRectangle(cornerRadius: Radius.xs).stroke(Tok.hairline, lineWidth: 1))
         .fixedSize(horizontal: true, vertical: true)
     }
 
@@ -345,10 +345,10 @@ struct BreadthTurnoverCard: View {
             Text(label)
                 .foregroundStyle(Tok.labelSecondary)
             Text(point.map { StockFmt.marketAmount($0.amount) } ?? "—")
-                .font(AppFont.detailSmall.monospacedDigit().weight(.medium))
+                .font(AppFont.micro.monospacedDigit().weight(.medium))
                 .foregroundStyle(point == nil ? Tok.labelSecondary : Tok.label)
         }
-        .font(AppFont.detailSmall)
+        .font(AppFont.micro)
     }
 
     /// 自定义 X 轴刻度行：09:30 贴左缘、15:00 贴右缘；午休压缩后 11:30/13:00 只占一个刻度。
@@ -385,14 +385,14 @@ struct BreadthTurnoverCard: View {
            let prevAt = estimate.prevDayAmountAtSameTime, prevAt > 0,
            let cur = target.amount, cur > 0 {
             let pct = (cur - prevAt) / prevAt
-            HStack(spacing: 6) {
+            HStack(spacing: 8) {
                 Text("昨日同期 \(StockFmt.marketAmount(prevAt))")
                     .foregroundStyle(Tok.labelSecondary)
                 Text(String(format: "较昨日同期 %@ %.1f%%", pct >= 0 ? "放量" : "缩量", abs(pct) * 100))
                     .foregroundStyle(Sem.pnl(pct))
                 Spacer(minLength: 0)
             }
-            .font(AppFont.detailSmall.monospacedDigit())
+            .font(AppFont.micro.monospacedDigit())
             .lineLimit(1)
         }
     }
@@ -403,7 +403,7 @@ struct BreadthTurnoverCard: View {
         HStack(spacing: 8) {
             ProgressView().controlSize(.small)
             Text("加载成交额分时…")
-                .font(AppFont.detail)
+                .font(AppFont.caption)
                 .foregroundStyle(Tok.labelSecondary)
         }
         .frame(maxWidth: .infinity, minHeight: 120)

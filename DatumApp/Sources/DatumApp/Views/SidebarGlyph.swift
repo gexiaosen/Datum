@@ -202,7 +202,7 @@ struct SidebarGlyphView: View {
 
     var body: some View {
         SidebarGlyphShape(glyph: glyph, progress: progress)
-            .stroke(isSelected ? Sem.brand : Tok.label,
+            .stroke(isSelected ? Tok.onAccent : Tok.label,
                     style: StrokeStyle(lineWidth: size / 24 * 1.5,
                                        lineCap: .round,
                                        lineJoin: .round))

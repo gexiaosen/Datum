@@ -19,7 +19,7 @@ struct BreadthView: View {
                 }
             }
             ScrollView {
-                VStack(alignment: .leading, spacing: 14) {
+                VStack(alignment: .leading, spacing: 16) {
                     if let s = store.marketBreadth, s.hasCounts {
                         summaryCard(s)
                         distributionCard
@@ -57,16 +57,16 @@ struct BreadthView: View {
 
     private func summaryCard(_ s: MarketBreadthSnapshot) -> some View {
         Card("市场概览", subtitle: subtitle(s)) {
-            VStack(alignment: .leading, spacing: 10) {
+            VStack(alignment: .leading, spacing: 12) {
                 BreadthSummaryGrid(snapshot: s, prevAmount: store.marketBreadthPrevAmount)
                 VStack(alignment: .leading, spacing: 4) {
                     HStack {
                         Text("上涨占比")
-                            .font(AppFont.detailSmall)
+                            .font(AppFont.micro)
                             .foregroundStyle(Tok.labelSecondary)
                         Spacer()
                         Text(String(format: "%.1f%%", s.upRatio * 100))
-                            .font(AppFont.detailSmall.monospacedDigit())
+                            .font(AppFont.micro.monospacedDigit())
                             .foregroundStyle(Tok.label)
                     }
                     GeometryReader { geo in
@@ -96,8 +96,8 @@ struct BreadthView: View {
                         Text("涨 \(d.up)")
                             .foregroundStyle(Sem.up)
                     }
-                    .font(AppFont.detailSmall.monospacedDigit())
-                    VStack(spacing: 5) {
+                    .font(AppFont.micro.monospacedDigit())
+                    VStack(spacing: 8) {
                         ForEach(d.buckets) { b in
                             bucketRow(b, maxCount: d.maxCount)
                         }
@@ -107,7 +107,7 @@ struct BreadthView: View {
                 HStack(spacing: 8) {
                     ProgressView().controlSize(.small)
                     Text("加载涨跌分布…")
-                        .font(AppFont.detail)
+                        .font(AppFont.caption)
                         .foregroundStyle(Tok.labelSecondary)
                 }
                 .frame(maxWidth: .infinity, minHeight: 120)
@@ -123,21 +123,21 @@ struct BreadthView: View {
     private func bucketRow(_ b: BreadthBucket, maxCount: Int) -> some View {
         HStack(spacing: 8) {
             Text(b.label)
-                .font(AppFont.detailSmall)
+                .font(AppFont.micro)
                 .foregroundStyle(Tok.labelSecondary)
                 .frame(width: 78, alignment: .leading)
                 .lineLimit(1)
             GeometryReader { geo in
                 ZStack(alignment: .leading) {
-                    RoundedRectangle(cornerRadius: 3).fill(Tok.sunken)
-                    RoundedRectangle(cornerRadius: 3)
+                    RoundedRectangle(cornerRadius: Radius.xs).fill(Tok.sunken)
+                    RoundedRectangle(cornerRadius: Radius.xs)
                         .fill(bucketColor(b))
                         .frame(width: max(2, geo.size.width * CGFloat(Double(b.count) / Double(max(1, maxCount)))))
                 }
             }
             .frame(height: 10)
             Text("\(b.count)")
-                .font(AppFont.detailSmall.monospacedDigit())
+                .font(AppFont.micro.monospacedDigit())
                 .foregroundStyle(b.count == 0 ? Tok.labelSecondary : Tok.label)
                 .frame(width: 52, alignment: .trailing)
         }
@@ -171,19 +171,19 @@ struct BreadthView: View {
     }
 
     private func metric(_ label: String, _ value: String, _ color: Color) -> some View {
-        VStack(alignment: .leading, spacing: 2) {
+        VStack(alignment: .leading, spacing: 4) {
             Text(value)
-                .font(AppFont.numeric(AppFont.body.weight(.semibold)))
+                .font(AppFont.numeric(AppFont.section))
                 .foregroundStyle(color)
                 .lineLimit(1)
                 .minimumScaleFactor(0.7)
             Text(label)
-                .font(AppFont.detailSmall)
+                .font(AppFont.micro)
                 .foregroundStyle(Tok.labelSecondary)
         }
         .frame(maxWidth: .infinity, alignment: .leading)
-        .padding(.horizontal, 8).padding(.vertical, 6)
-        .background(Tok.sunken, in: RoundedRectangle(cornerRadius: 6))
+        .padding(.horizontal, 8).padding(.vertical, 8)
+        .background(Tok.sunken, in: RoundedRectangle(cornerRadius: Radius.sm))
     }
 
     private func bucketColor(_ b: BreadthBucket) -> Color {

@@ -88,11 +88,11 @@ struct PageActionBar<Content: View>: View {
             //   这条持久红条不能跨日期、跨页面赖着不走；只有"库损坏 / 建库失败"需要
             //   持续可见 + 给恢复线索，才保留横幅。
             if let err = Store.shared.bannerError {
-                HStack(spacing: 6) {
+                HStack(spacing: 8) {
                     Image(systemName: "exclamationmark.triangle.fill")
                         .foregroundStyle(Sem.up)
                     Text(err)
-                        .font(.caption)
+                        .font(AppFont.caption)
                         .foregroundStyle(Sem.up)
                         .lineLimit(2)
                     Spacer()
@@ -105,21 +105,21 @@ struct PageActionBar<Content: View>: View {
                     .buttonStyle(.plain)
                 }
                 .padding(.horizontal, 12)
-                .padding(.vertical, 6)
+                .padding(.vertical, 8)
                 .background(Tok.tint(Sem.up, .block))
             }
             if Store.shared.busy.contains("replayDownload") {
-                HStack(spacing: 6) {
+                HStack(spacing: 8) {
                     Image(systemName: "arrow.down.circle")
                         .foregroundStyle(Sem.warn)
                     Text("日K缓存下载中 · 已下载的部分不会重下，可随时取消")
-                        .font(.caption)
+                        .font(AppFont.caption)
                         .foregroundStyle(Sem.warn)
                         .lineLimit(2)
                     Spacer()
                 }
                 .padding(.horizontal, 12)
-                .padding(.vertical, 6)
+                .padding(.vertical, 8)
                 .background(Tok.tint(Sem.warn, .block))
             }
 
@@ -127,7 +127,7 @@ struct PageActionBar<Content: View>: View {
                 if let title {
                     // 页名：15pt → 22pt（样张里的大标题口径；桌面窗口比手机收一档）
                     Text(title)
-                        .font(.title.bold())
+                        .font(AppFont.pageTitle)
                     // 细竖线把「页名」与「数据更新时间」分开（两者不是一回事）
                     // ⚠ 高度 16：配合 15pt 粗体页名（比字面矮一截会看着像断了一角）
                     Divider().frame(height: 20)
@@ -144,7 +144,7 @@ struct PageActionBar<Content: View>: View {
         }
         // ⚠ 左右 18（2026-10-19 老板要求：右上角按钮右缘留 18pt，与红绿灯左/上 18pt 同一套边距）。
         //   原 16 ⇒ 按钮右缘距窗口 16，与侧栏顶部 18 的边距不齐。
-        .padding(.horizontal, 18)
+        .padding(.horizontal, 16)
         // ⚠ 上 13 / 下 8（2026-10-19）：老板要求右上角按钮**上缘**留 18pt。
         //   实测原「vertical 8」下按钮顶只有 ~12.8pt（详情列的 -37 负 padding 把整条上提后
         //   落在带区里）⇒ 补 5pt 才到 18。改这个值要连带复核 `AppShellView` 的 -37 注释。
@@ -183,13 +183,13 @@ struct MarketCodeLabel: View {
 
     var body: some View {
         let info = StockQuotes.marketInfo(code)
-        HStack(spacing: 3) {
+        HStack(spacing: 4) {
             if !info.tag.isEmpty {
                 Text(info.tag)
                     .font(AppFont.micro.weight(.semibold))
                     .foregroundStyle(.secondary)
                     .frame(width: 13, height: 13)
-                    .background(RoundedRectangle(cornerRadius: 3)
+                    .background(RoundedRectangle(cornerRadius: Radius.xs)
                         .fill(Tok.chipStrong))
                     .help(StockQuotes.marketTagHelp(info.tag))
             }
@@ -242,7 +242,7 @@ private struct ActionBarButtonRole: ViewModifier {
                 .font(AppFont.body)
                 .foregroundStyle(Tok.label)
                 .padding(.horizontal, 12)
-                .padding(.vertical, 5)
+                .padding(.vertical, 8)
                 .glassEffect(.regular.interactive(), in: Capsule())
                 .contentShape(Capsule())
         } else {
@@ -276,17 +276,17 @@ struct RecentRecordHint: View {
     var body: some View {
         let candidates = store.dayMeta.keys.filter { $0 < store.viewDate }.sorted()
             if let latest = candidates.last {
-            HStack(spacing: 6) {
+            HStack(spacing: 8) {
                 Image(systemName: "info.circle").foregroundStyle(Sem.info)
                 Text("\(lead) · 最近可查看：")
-                    .font(.caption)
+                    .font(AppFont.caption)
                 Button(latest) { onJump(latest) }
-                    .font(.caption.bold())
+                    .font(AppFont.caption.weight(.semibold))
                     .buttonStyle(.link)
             }
-            .padding(.horizontal, 10)
-            .padding(.vertical, 6)
-            .background(Tok.tint(Sem.info, .block), in: RoundedRectangle(cornerRadius: 6))
+            .padding(.horizontal, 12)
+            .padding(.vertical, 8)
+            .background(Tok.tint(Sem.info, .block), in: RoundedRectangle(cornerRadius: Radius.sm))
         }
     }
 }
@@ -297,7 +297,7 @@ struct UpdateStampView: View {
 
     var body: some View {
         Text("更新 " + (date.map { Self.fmt($0) } ?? "--:--:--"))
-            .font(.caption2)
+            .font(AppFont.micro)
             .foregroundStyle(.secondary)
             .monospacedDigit()
     }

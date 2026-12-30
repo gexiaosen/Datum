@@ -289,9 +289,6 @@ enum Tok {
                                         highContrastLight: Color.black.opacity(0.070),
                                         highContrastDark: Color.white.opacity(0.080))
 
-    /// 卡片投影（浅色极淡、深色加重才看得出轮廓）
-    static let cardShadow = Color.adaptive(light: Color.black.opacity(0.10),
-                                           dark: Color.black.opacity(0.50))
     /// 侧栏选中 pill：浅色用中性灰（不是白），深色用白纱；hover 更淡一档
     static let pillFill = Color.adaptive(light: Color.black.opacity(0.085),
                                          dark: Color.white.opacity(0.12))
@@ -424,38 +421,44 @@ enum Tok {
     static let onSelection = Color(nsColor: .selectedMenuItemTextColor)
 }
 
+// MARK: - 间距刻度（4pt 体系，唯一出口）
+//
+// 2026-12-30 UI 统一：全站只留 7 个间距值：4 / 8 / 12 / 16 / 24 / 32 / 48。
+//   · 页面左右 16 · 页头上下 16 / 8 · 卡片间距 16 · 区块间距 24
+//   · 卡内边距 16 · 密集处 12 · 微距 4
+// ⚠ 窗口 chrome 的固定几何（红绿灯 18、页栏上提 -37、页栏顶部校准值）属于 AppKit
+//   标题栏校准值，不是排版间距，不在此刻度内。
+enum Space {
+    static let s4: CGFloat = 4
+    static let s8: CGFloat = 8
+    static let s12: CGFloat = 12
+    static let s16: CGFloat = 16
+    static let s24: CGFloat = 24
+    static let s32: CGFloat = 32
+    static let s48: CGFloat = 48
+}
+
 // MARK: - 字号档位（唯一出口）
 //
-// ## 档位依据
-// macOS 11 个文本样式实际只用 8 个字号（26/22/17/15/13/12/11/10）+ 3 个字重档
-// （Regular / Medium / Bold）⇒ 本项目按这个梯子切，**不新增字号**：
-//   · 正文层级 5 档：body(13) / bodySmall(12) / detail(11) / detailSmall(10) / micro(9)
-//     （原有第 6 档 `detailStrong` = 10pt Medium，**全仓零使用已删除**：
-//       留着它只会让人以为"强调 10pt"有出口，实际各处都直接用 `.bold()` 或换档。
-//       真要 Medium 档时重新加，比留一枚没人用的 token 好。）
-//   · 标题**继续用系统语义**（`.title` / `.title2` / `.title3` / `.headline`）——
-//     不进本枚举（进了反而丢掉 Dynamic Type）
-//   · 数字**单列一根轴**：本项目所有会跳动的数字都要等宽（否则位数变化时列会抖）
-//   · 超大号 `display` / `glyph` 是**图形化字号**（不参与正文层级，允许比正文大很多）
-//
-// ⚠ 用法纪律：视图里**只许**用本枚举或系统语义字号；散写 `.system(size:)` 由
-//   护栏 `font_outlet` 挡住（`Tokens.swift` 之外出现即报红）。
-//
-// ⚠ 对比度纪律（2026-10-20 设计审查）：9/10pt 只给角标 / 密集网格；
-//   **可读说明文字至少 11pt 且用 `.foregroundStyle(.secondary)`**。
-//   `.tertiary` 只留给 "— / ·" 占位与装饰性图标 —— 它在浅/深底上只有约 2–3:1。
+// 2026-12-30 统一字阶（8 档正文 + 图形档），不再混用系统语义字号：
+//   pageTitle(22 Bold) / section(13 Semibold) / body(13) / bodySmall(12)
+//   caption(11) / micro(10 Medium) / mono(12) + 数字等宽轴
+//   display 只许 30 / 20 / 16 三档（hero / 指标主值 / 紧凑数字）
+// ⚠ 对比度纪律：10pt 只给角标 / 密集网格；可读说明文字 ≥ 11pt 且用 `.secondary`。
 enum AppFont {
-    // ── 正文层级 ────────────────────────────────────────────────────────
+    // ── 层级 ────────────────────────────────────────────────────────────
+    /// 22pt Bold —— 页名 / 设置窗口与弹层大标题
+    static let pageTitle = Font.system(size: 22, weight: .bold)
+    /// 13pt Semibold —— 卡片标题 / 分组小标题
+    static let section = Font.system(size: 13, weight: .semibold)
     /// 13pt —— 正文（列表正文、说明）
     static let body = Font.system(size: 13)
     /// 12pt —— 卡内正文 / 表格单元格（**本 App 最主力的一档**）
     static let bodySmall = Font.system(size: 12)
-    /// 11pt —— 卡内小标题 / 标签
-    static let detail = Font.system(size: 11)
-    /// 10pt —— 密集网格 / 角标（**次主力**）
-    static let detailSmall = Font.system(size: 10)
-    /// 9pt —— 最密集的指标格 / 删除钮
-    static let micro = Font.system(size: 9)
+    /// 11pt —— 说明 / 口径 / 副标题
+    static let caption = Font.system(size: 11)
+    /// 10pt Medium —— 徽章 / 角标 / 最密集标签
+    static let micro = Font.system(size: 10, weight: .medium)
 
     // ── 数字（第三根轴）────────────────────────────────────────────────
     /// 给任意档位加上**等宽数字**（会跳动的数字必须用：价格 / 涨跌 / 统计）
@@ -467,7 +470,10 @@ enum AppFont {
     static let monoSmall = Font.system(size: 11, design: .monospaced)
 
     // ── 图形化字号（不参与正文层级）─────────────────────────────────────
+    /// 指标主值：20pt Semibold rounded —— 全站一个口径
+    static let metric = Font.system(size: 20, weight: .semibold, design: .rounded)
     /// 大数字（hero / 现价 / 中央数值）：rounded design + semibold~bold
+    /// ⚠ 字号只许 30（hero）/ 20（指标主值）/ 16（紧凑数字）三档
     static func display(_ size: CGFloat, weight: Font.Weight = .semibold) -> Font {
         .system(size: size, weight: weight, design: .rounded)
     }
@@ -475,26 +481,27 @@ enum AppFont {
     static func displayNumeric(_ size: CGFloat, weight: Font.Weight = .semibold) -> Font {
         .system(size: size, weight: weight, design: .rounded).monospacedDigit()
     }
-    /// 图标字号（SF Symbol：工具栏 16 / 空态与引导 28~52）
+    /// 图标字号（SF Symbol）—— 全站只许四档：
+    /// 12 行内 / 16 默认 / 20 工具与强调 / 28–40 空态与引导（28 空态、40 引导大图）。
+    /// ⚠ 不要写 8/9/10/13/24/52 之类的中间值（2026-12-30 收口）。
     static func glyph(_ size: CGFloat) -> Font { .system(size: size) }
 }
 
-// MARK: - 圆角体系（同心）
+// MARK: - 圆角体系（5 档 + 胶囊）
 //
-// 公式：内圆角 = 外圆角 − 实际嵌套距离。外卡 22；Hero 内边距 10，所以指数块为 12。
-// 一律 .continuous；新增嵌套表面必须传真实 inset，不另抄一组相近半径。
+// 2026-12-30 统一：xs 4 / sm 8 / md 12 / lg 16 / xl 24（+ Capsule）。
+// 视图里一律引用这里的 token，不写数字字面量（2026-12-30 已全量 token 化）。
+// 一律 .continuous；嵌套表面用 `concentric(outer:inset:)`，不另抄一组相近半径。
 enum Radius {
-    /// 内容卡片
-    static let card: CGFloat = 22
-    /// 标准卡与 Hero 卡的实际内容内边距，由 Card 唯一消费。
-    static let cardInset: CGFloat = 14
-    static let heroInset: CGFloat = 10
-    /// 卡内嵌块 / 表格容器：22 − 10 = 12。
-    static let tile = concentric(outer: card, inset: heroInset)
-    /// 图标井 / 小徽章底：在 12 半径嵌块中再内缩 3。
-    static let well = concentric(outer: tile, inset: 3)
-    /// 浮层（搜索面板、提示块）
-    static let panel: CGFloat = 16
+    static let xs: CGFloat = 4
+    static let sm: CGFloat = 8
+    static let md: CGFloat = 12
+    static let lg: CGFloat = 16
+    static let xl: CGFloat = 24
+    /// 内容卡片（= xl 24；由 CardSurface 消费）
+    static let card: CGFloat = xl
+    /// 卡内嵌块 / 表格容器（= md 12，与外卡同心）
+    static let tile: CGFloat = md
 
     static func concentric(outer: CGFloat, inset: CGFloat) -> CGFloat {
         max(0, outer - inset)

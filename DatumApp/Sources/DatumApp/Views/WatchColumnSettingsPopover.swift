@@ -63,26 +63,26 @@ struct ColumnSettingsPopover<Col: Hashable & Identifiable>: View {
             .scrollContentBackground(.hidden)
             .frame(width: 232, height: min(CGFloat((selected + available).count * 34 + 44), 320))
         }
-        .padding(10)
+        .padding(12)
         .background(Tok.float)
     }
 
     private var header: some View {
         HStack(spacing: 8) {
-            Text(title).font(AppFont.detail.weight(.semibold))
+            Text(title).font(AppFont.caption.weight(.semibold))
             Spacer(minLength: 8)
             Text("\(selected.count)/\(all.count)")
-                .font(AppFont.detailSmall)
+                .font(AppFont.micro)
                 .foregroundStyle(Tok.labelSecondary)
         }
-        .padding(.horizontal, 6).padding(.bottom, 8)
+        .padding(.horizontal, 8).padding(.bottom, 8)
     }
 
     private func sectionHeader(_ text: String) -> some View {
         Text(text)
-            .font(AppFont.detailSmall)
+            .font(AppFont.micro)
             .foregroundStyle(Tok.labelSecondary)
-            .padding(.horizontal, 6)
+            .padding(.horizontal, 8)
             .textCase(nil)
     }
 
@@ -91,7 +91,7 @@ struct ColumnSettingsPopover<Col: Hashable & Identifiable>: View {
             // 勾选/取消只挂在左侧标签区，避免点右侧上下移按钮时误触发 toggle
             HStack(spacing: 8) {
                 Image(systemName: selected ? "checkmark.circle.fill" : "circle")
-                    .font(.callout)
+                    .font(AppFont.bodySmall)
                     .foregroundStyle(selected ? Sem.brand : Tok.dim)
                 Text(label(col))
                     .font(AppFont.bodySmall)
@@ -103,7 +103,7 @@ struct ColumnSettingsPopover<Col: Hashable & Identifiable>: View {
             .onTapGesture { onToggle(col) }
             if selected {
                 // 上 / 下移按钮（键盘 / 触控板兜底；拖拽手柄仅作视觉提示）
-                HStack(spacing: 2) {
+                HStack(spacing: 4) {
                     Button { move(col, by: -1) } label: {
                         Image(systemName: "chevron.up")
                             .font(AppFont.micro.weight(.semibold))
@@ -122,11 +122,11 @@ struct ColumnSettingsPopover<Col: Hashable & Identifiable>: View {
                     .help("下移")
                 }
                 Image(systemName: "line.3.horizontal")
-                    .font(AppFont.detail)
+                    .font(AppFont.caption)
                     .foregroundStyle(Tok.dim)
             }
         }
-        .padding(.horizontal, 6).padding(.vertical, 4)
+        .padding(.horizontal, 8).padding(.vertical, 4)
         .clickableRow()
     }
 

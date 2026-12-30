@@ -31,7 +31,7 @@ extension WatchlistView {
                         showGroupEdit = 0   // 0 = 新建模式
                     } label: {
                         Image(systemName: "plus")
-                            .font(.callout.bold())
+                            .font(AppFont.bodySmall.weight(.semibold))
                             .frame(width: 26, height: 26)
                             .background(Tok.chip, in: Circle())
                     }
@@ -44,7 +44,7 @@ extension WatchlistView {
                 }
             }
         }
-        .padding(.horizontal, 12).padding(.vertical, 10)
+        .padding(.horizontal, 12).padding(.vertical, 12)
     }
 
     private var holdingCount: Int {
@@ -56,17 +56,17 @@ extension WatchlistView {
         return Button {
             selectedGroup = id
         } label: {
-            HStack(spacing: 5) {
+            HStack(spacing: 8) {
                 if let i = icon {
-                    Image(systemName: i).font(.caption2)
+                    Image(systemName: i).font(AppFont.micro)
                 }
-                Text(name).font(.callout.bold())
-                RollingNumber(count, font: .caption2,
+                Text(name).font(AppFont.bodySmall.weight(.semibold))
+                RollingNumber(count, font: AppFont.micro,
                               color: sel ? Tok.onAccent.opacity(0.8) : .secondary)
             }
-            .padding(.horizontal, 12).padding(.vertical, 6)
+            .padding(.horizontal, 12).padding(.vertical, 8)
             .background(
-                RoundedRectangle(cornerRadius: 16)
+                RoundedRectangle(cornerRadius: Radius.lg)
                     .fill(sel ? Sem.brand : Tok.chip)
             )
             .foregroundStyle(sel ? Tok.onAccent : .primary)
@@ -78,9 +78,9 @@ extension WatchlistView {
 
     private var groupEditSheet: some View {
         let isNew = showGroupEdit == 0
-        return VStack(spacing: 14) {
+        return VStack(spacing: 16) {
             Text(isNew ? "新建分组" : "重命名分组")
-                .font(.headline)
+                .font(AppFont.section)
             TextField("分组名称", text: $groupText)
                 .focused($groupNameFocused)
                 .textFieldStyle(.roundedBorder)
@@ -250,7 +250,7 @@ extension WatchlistView {
                                searchAction: true)
                 } else {
                     ScrollView {
-                        LazyVStack(spacing: 2) {
+                        LazyVStack(spacing: 4) {
                             // id 用业务键：`\.self` 会退化成
                             // `JSONValue.hash` = `String(describing: 整个字典)` —— 自选页每 5s 轮询
                             // 刷新时，分数一变就判定为"新行"→ 整行销毁重建，悬停/过渡动画丢失。
@@ -308,14 +308,14 @@ extension WatchlistView {
             }
             // 末尾操作区（固定 62pt 容器 = 数据行判定按钮区；仅表头编辑滑杆一枚，
             // 添加自选统一走上方搜索框，容器宽度保留以对齐数据行）
-            HStack(spacing: 10) {
+            HStack(spacing: 12) {
                 Button {
                     showWatchColumnSettings = true
                 } label: {
                     Image(systemName: "slider.horizontal.3")
-                        .font(.callout)
+                        .font(AppFont.bodySmall)
                         .frame(width: 26, height: 26)
-                        .background(Tok.chip, in: RoundedRectangle(cornerRadius: 6))
+                        .background(Tok.chip, in: RoundedRectangle(cornerRadius: Radius.sm))
                 }
                 .buttonStyle(.plain)
                 .help("编辑表头：勾选 / 拖拽调整显示的指标列（\(selectedColumns.count)/\(WatchColumn.allCases.count)）")
@@ -335,8 +335,8 @@ extension WatchlistView {
         }
         .font(TableMetrics.headerFont)
         .foregroundStyle(TableMetrics.headerColor)
-        .padding(.horizontal, 10)       // 行内边距 = 数据行
-        .padding(.vertical, 7)          // 垂直边距 = 数据行
+        .padding(.horizontal, 12)       // 行内边距 = 数据行
+        .padding(.vertical, 8)          // 垂直边距 = 数据行
         // 表头必须铺满可用宽：之前 HStack 按内容宽居中，空列表时表头浮在页面中间，
         // 左侧空出几百 pt，与数据行的起始位置对不上。
         .frame(maxWidth: .infinity, alignment: .leading)
@@ -360,25 +360,25 @@ extension WatchlistView {
             //   ⚠ 上下顺序固定：**上 = 持仓标记、下 = 提醒铃铛**。
             //   ⚠ 表头的「名称 / 代码」用同一个 `nameGutterWidth` 前置缩进，保持列对齐。
             HStack(spacing: 4) {
-                VStack(spacing: 2) {
+                VStack(spacing: 4) {
                     holdingToggle(item: item)
                     alertBell(code: code, name: name)
                 }
-                VStack(alignment: .leading, spacing: 1) {
-                    HStack(spacing: 3) {
+                VStack(alignment: .leading, spacing: 4) {
+                    HStack(spacing: 4) {
                         if isPinned {
                             Image(systemName: "pin.fill")
-                                .font(.caption2)
+                                .font(AppFont.micro)
                                 .foregroundStyle(Sem.warn)
                                 .help("已钉住置顶")
                         }
-                        Text(name).font(.callout.bold()).lineLimit(1)
+                        Text(name).font(AppFont.bodySmall.weight(.semibold)).lineLimit(1)
                             .help(name)   // 极端长名 hover 看全名
                     }
                     MarketCodeLabel(code: code)
                     if !note.isEmpty {
                         Text(note)
-                            .font(.caption2)
+                            .font(AppFont.micro)
                             .foregroundStyle(Tok.labelSecondary)
                             .lineLimit(1)
                             .help(note)
@@ -391,7 +391,7 @@ extension WatchlistView {
             Group {
                 if let q = live {
                     Text(StockFmt.price(q.currentPrice, code: q.code))
-                        .font(.callout.monospacedDigit())
+                        .font(AppFont.bodySmall.monospacedDigit())
                         // 数字滚动需要 animation 驱动（`contentTransition` 只声明过渡形态、不带时长）——
                         // `motionAware` 顺带满足减弱动态
                         .contentTransition(.numericText(value: q.currentPrice))
@@ -406,14 +406,14 @@ extension WatchlistView {
             //   不挂 `fixedSize`，保证表头与数据严格同 x 位置。
             ForEach(orderedColumns) { col in
                 Text(col.text(live))
-                    .font(.caption.monospacedDigit())
+                    .font(AppFont.caption.monospacedDigit())
                     .foregroundStyle(col.color(live))
                     .lineLimit(1)
                     .minimumScaleFactor(0.6)
                     .frame(width: layout.width(of: col), alignment: col.alignment)
             }
             // 末尾操作区（固定宽 62pt，与表头编辑按钮同源）：悬停显示「移出」
-            HStack(spacing: 2) {
+            HStack(spacing: 4) {
                 if isHover {
                     rowAction(icon: "xmark", help: "移出自选", tint: Sem.up) {
                         rowRemoval = RowRemoval(code: code, name: name, isHolding: false)
@@ -424,9 +424,9 @@ extension WatchlistView {
             .frame(width: layout.actionsWidth)
             .animation(Mot.hover, value: isHover)
         }
-        .padding(.horizontal, 10).padding(.vertical, 7)
+        .padding(.horizontal, 12).padding(.vertical, 8)
         // 悬停整块高亮（比常态行底实一档）：列表里定位当前行，靠块面不靠描边
-        .background(RoundedRectangle(cornerRadius: 8)
+        .background(RoundedRectangle(cornerRadius: Radius.sm)
             .fill(isHover ? Tok.chip : Tok.row)
             .animation(Mot.hover, value: isHover))
         .contentShape(Rectangle())
@@ -520,7 +520,7 @@ extension WatchlistView {
                            action: @escaping () -> Void) -> some View {
         Button(action: action) {
             Image(systemName: icon)
-                .font(.caption2)
+                .font(AppFont.micro)
                 .foregroundStyle(tint)
                 // ⚠ 命中区 ≥24pt：20×20 比 Apple 的最小可点尺寸还小，要精确命中。
                 //   ⚠ `.frame` 只改**布局**、不改**命中区**，

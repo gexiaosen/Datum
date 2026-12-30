@@ -7,7 +7,7 @@ extension SettingsView {
 
     var replayCard: some View {
         Card("历史日K缓存") {
-            VStack(alignment: .leading, spacing: 10) {
+            VStack(alignment: .leading, spacing: 12) {
                 cacheStatus
                 actionRow
                 progressArea
@@ -18,34 +18,34 @@ extension SettingsView {
     private var cacheStatus: some View {
         VStack(alignment: .leading, spacing: 4) {
             HStack(spacing: 8) {
-                Text("日K缓存").font(.callout.bold())
+                Text("日K缓存").font(AppFont.bodySmall.weight(.semibold))
                 Spacer()
                 Button("刷新") { store.refreshReplayCache() }
                     .btnSecondary()
             }
             if store.replayCache == nil && store.replayCacheLoading {
                 Text("正在读取缓存概况…")
-                    .font(.caption).foregroundStyle(.secondary)
+                    .font(AppFont.caption).foregroundStyle(.secondary)
             } else if let c = store.replayCache, !c.isEmpty {
                 HStack(spacing: 12) {
                     Text("\(c.codes) 只 / \(c.bars) 根")
                     Text("\(c.firstDay) ~ \(c.lastDay)")
                 }
-                .font(.caption.monospacedDigit())
+                .font(AppFont.caption.monospacedDigit())
                 .foregroundStyle(.secondary)
                 if store.replayIndexDayCount > 0 {
                     Text("指数日历 \(store.replayIndexDayCount) 个交易日")
-                        .font(.caption).foregroundStyle(.secondary)
+                        .font(AppFont.caption).foregroundStyle(.secondary)
                 } else {
                     Text("缺指数日K，请先下载日K缓存")
-                        .font(.caption).foregroundStyle(Sem.warn)
+                        .font(AppFont.caption).foregroundStyle(Sem.warn)
                 }
             } else {
                 Text("缓存为空 —— 先点下面的「下载日K缓存」")
-                    .font(.caption).foregroundStyle(.secondary)
+                    .font(AppFont.caption).foregroundStyle(.secondary)
             }
             Text("首次下载约需 10–20 分钟，可随时取消")
-                .font(.caption).foregroundStyle(.secondary)
+                .font(AppFont.caption).foregroundStyle(.secondary)
         }
     }
 
@@ -86,9 +86,9 @@ extension SettingsView {
         if store.replayDownloadTotal > 0 {
             let done = store.replayDownloadDone
             let total = max(1, store.replayDownloadTotal)
-            VStack(alignment: .leading, spacing: 3) {
+            VStack(alignment: .leading, spacing: 4) {
                 ProgressView(value: Double(done), total: Double(total))
-                Text("下载中 \(done) / \(total) 只").font(.caption.monospacedDigit())
+                Text("下载中 \(done) / \(total) 只").font(AppFont.caption.monospacedDigit())
             }
         }
     }

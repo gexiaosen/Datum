@@ -151,42 +151,42 @@ struct ToastBanner: View {
         HStack(spacing: 8) {
             if let icon {
                 Image(systemName: icon)
-                    .font(.callout)
+                    .font(AppFont.bodySmall)
                     .foregroundStyle(color)
             } else {
                 ProgressView()
                     .controlSize(.small)
                     .tint(color)
             }
-            VStack(alignment: .leading, spacing: 2) {
+            VStack(alignment: .leading, spacing: 4) {
                 Text(toast.message)
-                    .font(.callout.weight(.medium))
+                    .font(AppFont.bodySmall.weight(.medium))
                     .foregroundStyle(.primary)
                     .lineLimit(2)
                 if toast.style == .error {
                     Text("点击任意处或按 Esc 关闭")
-                        .font(AppFont.detail)
+                        .font(AppFont.caption)
                         .foregroundStyle(.secondary)
                 }
             }
             // ⚠ **不放 × 按钮**：全部由 `ToastCenter` 的定时器 / "点别处 / Esc"收尾，`ToastBanner` 不再有交互。
         }
-        .padding(.horizontal, 14)
-        .padding(.vertical, 9)
+        .padding(.horizontal, 16)
+        .padding(.vertical, 8)
         // ⚠ **底色与描边都带语义色**：成功 / 失败 / 警告 / 信息必须一眼可辨。
         //   ⚠ 色值一律走 `Tok.tint` —— `theme_tint` 护栏禁止视图里裸写 `opacity(0.0x)`；
         //   ⚠ 描边用 0.45（> 0.2，不在该护栏管辖的"语义色底"那一族里），
         //     0.18 的底色太淡，做描边看不见。
         .background {
-            RoundedRectangle(cornerRadius: 10, style: .continuous)
+            RoundedRectangle(cornerRadius: Radius.md, style: .continuous)
                 .fill(.regularMaterial)
                 .overlay {
-                    RoundedRectangle(cornerRadius: 10, style: .continuous)
+                    RoundedRectangle(cornerRadius: Radius.md, style: .continuous)
                         .fill(Tok.tint(color, .strong))
                 }
         }
         .overlay {
-            RoundedRectangle(cornerRadius: 10, style: .continuous)
+            RoundedRectangle(cornerRadius: Radius.md, style: .continuous)
                 .strokeBorder(color.opacity(0.45), lineWidth: 1)
         }
         // 落地感双阴影
@@ -230,7 +230,7 @@ struct ToastOverlay: View {
                 }
                 .frame(maxWidth: .infinity, alignment: hasPinnedError ? .trailing : .center)
                 // 页栏本体的高度 ≈ 18 + 28 + 10；56 让第一条 toast 落在按钮下沿之下
-                .padding(.top, 56)
+                .padding(.top, 48)
                 .padding(.horizontal, 16)
                 .motionAware(Mot.toast, value: ToastCenter.shared.visible)
             }

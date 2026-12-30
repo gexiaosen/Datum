@@ -23,7 +23,7 @@ extension StockDetailSheet {
                         Task { await loadStockFundAnalysis() }
                     }
                 } else if let snap = stockFundFlow, let t = snap.today {
-                    VStack(alignment: .leading, spacing: 10) {
+                    VStack(alignment: .leading, spacing: 12) {
                         stockFundHero(snap, t: t)
                         stockFundDonuts(t)
                         LazyVGrid(columns: [GridItem(.adaptive(minimum: 106), spacing: 8)], spacing: 8) {
@@ -45,7 +45,7 @@ extension StockDetailSheet {
                         if !snap.intraday.isEmpty {
                             HStack(spacing: 8) {
                                 Text("今日主力净流入与涨跌幅")
-                                    .font(AppFont.detailSmall.weight(.semibold))
+                                    .font(AppFont.micro.weight(.semibold))
                                     .foregroundStyle(Tok.labelSecondary)
                                 Spacer()
                                 researchLegend("主力", color: intradayMainColor(snap.intraday))
@@ -56,7 +56,7 @@ extension StockDetailSheet {
                             }
                             IntradayFlowChart(points: snap.intraday, showPrice: true)
                                 .frame(height: 74)
-                                .background(Tok.sunken, in: RoundedRectangle(cornerRadius: 8))
+                                .background(Tok.sunken, in: RoundedRectangle(cornerRadius: Radius.sm))
                             HStack {
                                 Text(snap.intraday.first?.time ?? "")
                                 Spacer()
@@ -68,29 +68,29 @@ extension StockDetailSheet {
                             .foregroundStyle(Tok.labelSecondary)
                         }
                         if let rank = t.rank {
-                            HStack(spacing: 6) {
+                            HStack(spacing: 8) {
                                 Text("市场排名 \(rank)")
-                                    .font(AppFont.detailSmall.weight(.medium))
+                                    .font(AppFont.micro.weight(.medium))
                                     .foregroundStyle(Tok.label)
                                 if let mc = t.marketCapRatio {
                                     Text("占流通市值 \(mc)%")
-                                        .font(AppFont.detailSmall)
+                                        .font(AppFont.micro)
                                         .foregroundStyle(Tok.labelSecondary)
                                 }
                                 if let pct = t.mainInRate, let outp = t.mainOutRate {
                                     Text("主力买入占比 \(StockFmt.percent(pct)) · 卖出占比 \(StockFmt.percent(outp))")
-                                        .font(AppFont.detailSmall)
+                                        .font(AppFont.micro)
                                         .foregroundStyle(Tok.labelSecondary)
                                 }
                             }
                         } else if let pct = t.mainInRate, let outp = t.mainOutRate {
                             Text("主力买入占比 \(StockFmt.percent(pct)) · 卖出占比 \(StockFmt.percent(outp))")
-                                .font(AppFont.detailSmall)
+                                .font(AppFont.micro)
                                 .foregroundStyle(Tok.labelSecondary)
                         }
                         if let s = t.summary {
                             Text(s)
-                                .font(AppFont.detailSmall)
+                                .font(AppFont.micro)
                                 .foregroundStyle(Tok.labelSecondary)
                                 .fixedSize(horizontal: false, vertical: true)
                         }
@@ -98,7 +98,7 @@ extension StockDetailSheet {
                     }
                 } else {
                     Text("该股暂无当日主力 / 散户统计")
-                        .font(AppFont.detail)
+                        .font(AppFont.caption)
                         .foregroundStyle(Tok.labelSecondary)
                 }
             }
@@ -115,18 +115,18 @@ extension StockDetailSheet {
         let twenty = fundDaySum(snap.days, 20)
         VStack(alignment: .leading, spacing: 8) {
             HStack(alignment: .top, spacing: 8) {
-                VStack(alignment: .leading, spacing: 2) {
+                VStack(alignment: .leading, spacing: 4) {
                     Text("今日主力净流入")
-                        .font(AppFont.detailSmall)
+                        .font(AppFont.micro)
                         .foregroundStyle(Tok.labelSecondary)
                     Text(StockFmt.signedFlow(t.mainNetIn))
                         .font(AppFont.displayNumeric(20, weight: .bold))
                         .foregroundStyle(Sem.pnl(t.mainNetIn))
                 }
                 Spacer(minLength: 6)
-                VStack(alignment: .trailing, spacing: 2) {
+                VStack(alignment: .trailing, spacing: 4) {
                     Text("市场排名 \(t.rank ?? "—")")
-                        .font(AppFont.detailSmall.weight(.medium))
+                        .font(AppFont.micro.weight(.medium))
                         .foregroundStyle(Tok.label)
                     Text("占流通市值 \((t.marketCapRatio ?? "—"))\(t.marketCapRatio == nil ? "" : "%")")
                         .font(AppFont.micro)
@@ -135,7 +135,7 @@ extension StockDetailSheet {
             }
             if let streak = fundStreakText(t, days: snap.days) {
                 Text(streak)
-                    .font(AppFont.detailSmall.weight(.medium))
+                    .font(AppFont.micro.weight(.medium))
                     .foregroundStyle(streak.contains("流入") ? Sem.up : Sem.down)
             }
             LazyVGrid(columns: [GridItem(.adaptive(minimum: 98), spacing: 8)], spacing: 8) {
@@ -173,11 +173,11 @@ extension StockDetailSheet {
         let hasMain = (t.mainIn ?? 0) + (t.mainOut ?? 0) > 0
         let hasRetail = (t.retailIn ?? 0) + (t.retailOut ?? 0) > 0
         if hasMain || hasRetail {
-            VStack(alignment: .leading, spacing: 7) {
+            VStack(alignment: .leading, spacing: 8) {
                 Text("主力散户博弈 · 主力与散户资金流向占比")
-                    .font(AppFont.detailSmall.weight(.semibold))
+                    .font(AppFont.micro.weight(.semibold))
                     .foregroundStyle(Tok.labelSecondary)
-                HStack(alignment: .top, spacing: 10) {
+                HStack(alignment: .top, spacing: 12) {
                     if hasMain {
                         FlowDonut(title: "主力", inflow: t.mainIn, outflow: t.mainOut,
                                   net: t.mainNetIn, accent: Sem.brand)
@@ -186,11 +186,11 @@ extension StockDetailSheet {
                         FlowDonut(title: "散户", inflow: t.retailIn, outflow: t.retailOut,
                                   net: t.retailNetIn, accent: Tok.labelSecondary)
                     }
-                    VStack(alignment: .leading, spacing: 5) {
+                    VStack(alignment: .leading, spacing: 8) {
                         if let inp = t.mainInRate, let outp = t.mainOutRate {
                             let total = inp + outp
                             Text("主力成交占比 \(StockFmt.percent(total))")
-                                .font(AppFont.detailSmall.weight(.medium))
+                                .font(AppFont.micro.weight(.medium))
                                 .foregroundStyle(Tok.label)
                             GeometryReader { geo in
                                 ZStack(alignment: .leading) {
@@ -210,8 +210,8 @@ extension StockDetailSheet {
                     }
                     .frame(maxWidth: .infinity, alignment: .leading)
                 }
-                .padding(9)
-                .background(Tok.sunken, in: RoundedRectangle(cornerRadius: 8))
+                .padding(8)
+                .background(Tok.sunken, in: RoundedRectangle(cornerRadius: Radius.sm))
             }
         }
     }
@@ -266,7 +266,7 @@ extension StockDetailSheet {
                     let inflowDays = days.filter { $0.mainNetIn > 0 }.count
                     let fiveDay = snap.fiveDayMainNetIn ?? days.suffix(5).reduce(0.0) { $0 + $1.mainNetIn }
                     let lastDate = days.last?.date ?? ""
-                    VStack(alignment: .leading, spacing: 10) {
+                    VStack(alignment: .leading, spacing: 12) {
                         LazyVGrid(columns: [GridItem(.adaptive(minimum: 106), spacing: 8)], spacing: 8) {
                             researchMetric("近 20 日主力累计", StockFmt.signedFlow(sumNet),
                                            color: Sem.pnl(sumNet))
@@ -275,9 +275,9 @@ extension StockDetailSheet {
                             researchMetric("净流入天数", "\(inflowDays) / \(days.count)")
                             researchMetric("最新收盘", StockFmt.price(days.last?.price, code: code))
                         }
-                        HStack(spacing: 10) {
+                        HStack(spacing: 12) {
                             Text("近 20 日主力净流入与股价")
-                                .font(AppFont.detailSmall.weight(.semibold))
+                                .font(AppFont.micro.weight(.semibold))
                                 .foregroundStyle(Tok.labelSecondary)
                             Spacer()
                             researchLegend("主力净流入", color: Sem.brand)
@@ -288,7 +288,7 @@ extension StockDetailSheet {
                         ComboBarsLineCanvas(bars: days.map(\.mainNetIn),
                                             line: days.map(\.price), lineColor: Sem.info)
                             .frame(height: 86)
-                            .background(Tok.sunken, in: RoundedRectangle(cornerRadius: 8))
+                            .background(Tok.sunken, in: RoundedRectangle(cornerRadius: Radius.sm))
                         if let lo = days.map(\.mainNetIn).min(), let hi = days.map(\.mainNetIn).max() {
                             HStack {
                                 Text("主力净额 低 \(StockFmt.signedFlow(lo)) / 高 \(StockFmt.signedFlow(hi))")
@@ -314,7 +314,7 @@ extension StockDetailSheet {
                     }
                 } else {
                     Text("该股暂无近 20 日主力资金数据")
-                        .font(AppFont.detail)
+                        .font(AppFont.caption)
                         .foregroundStyle(Tok.labelSecondary)
                 }
             }
@@ -346,7 +346,7 @@ extension StockDetailSheet {
                               let last = days.last?.financingBalance else { return nil }
                         return last - first
                     }()
-                    VStack(alignment: .leading, spacing: 10) {
+                    VStack(alignment: .leading, spacing: 12) {
                         LazyVGrid(columns: [GridItem(.adaptive(minimum: 106), spacing: 8)], spacing: 8) {
                             researchMetric("融资余额", StockFmt.compact(latest.financingBalance))
                             researchMetric("融券余额", StockFmt.compact(latest.shortBalance))
@@ -361,9 +361,9 @@ extension StockDetailSheet {
                                                color: streak.contains("净买入") ? Sem.up : Sem.down)
                             }
                         }
-                        HStack(spacing: 10) {
+                        HStack(spacing: 12) {
                             Text("融资净买入与融资余额")
-                                .font(AppFont.detailSmall.weight(.semibold))
+                                .font(AppFont.micro.weight(.semibold))
                                 .foregroundStyle(Tok.labelSecondary)
                             Spacer()
                             researchLegend("融资净买入", color: Sem.brand)
@@ -372,7 +372,7 @@ extension StockDetailSheet {
                         ComboBarsLineCanvas(bars: days.map { $0.financingNetBuy ?? 0 },
                                             line: days.map(\.financingBalance), lineColor: Sem.info)
                             .frame(height: 78)
-                            .background(Tok.sunken, in: RoundedRectangle(cornerRadius: 8))
+                            .background(Tok.sunken, in: RoundedRectangle(cornerRadius: Radius.sm))
                         HStack {
                             Text(days.first?.date ?? "")
                             Spacer()
@@ -387,7 +387,7 @@ extension StockDetailSheet {
                     }
                 } else {
                     Text("该股暂无两融数据")
-                        .font(AppFont.detail)
+                        .font(AppFont.caption)
                         .foregroundStyle(Tok.labelSecondary)
                 }
             }
@@ -424,9 +424,9 @@ extension StockDetailSheet {
                         Task { await loadStockFinancials() }
                     }
                 } else if let trend = stockFinancials, let latest = trend.latest {
-                    VStack(alignment: .leading, spacing: 10) {
+                    VStack(alignment: .leading, spacing: 12) {
                         Text("业绩脉搏（\(latest.label) · 单季度同比）")
-                            .font(AppFont.detailSmall.weight(.semibold))
+                            .font(AppFont.micro.weight(.semibold))
                             .foregroundStyle(Tok.labelSecondary)
                         LazyVGrid(columns: [GridItem(.adaptive(minimum: 104), spacing: 8)], spacing: 8) {
                             researchMetric("营业收入", StockFmt.compact(latest.revenue))
@@ -453,7 +453,7 @@ extension StockDetailSheet {
                     }
                 } else {
                     Text("该股暂无财务趋势数据")
-                        .font(AppFont.detail)
+                        .font(AppFont.caption)
                         .foregroundStyle(Tok.labelSecondary)
                 }
             }
@@ -471,19 +471,19 @@ extension StockDetailSheet {
         VStack(alignment: .leading, spacing: 8) {
             HStack(alignment: .firstTextBaseline, spacing: 8) {
                 Text(metric.title)
-                    .font(AppFont.detail.weight(.semibold))
+                    .font(AppFont.caption.weight(.semibold))
                     .foregroundStyle(Tok.label)
                 Text(financialValueText(latest?.value(for: metric), metric: metric))
-                    .font(AppFont.numeric(AppFont.body.weight(.semibold)))
+                    .font(AppFont.numeric(AppFont.section))
                     .foregroundStyle(Tok.label)
                 if let y = latest?.yoy(for: metric) {
                     Text("同比 \(financialSignedPct(y))")
-                        .font(AppFont.detail)
+                        .font(AppFont.caption)
                         .foregroundStyle(Sem.pnl(y))
                 }
                 Spacer()
                 Text("单位：\(financialUnit(metric)) · 单季度")
-                    .font(AppFont.detailSmall)
+                    .font(AppFont.micro)
                     .foregroundStyle(Tok.labelSecondary)
             }
             if plotted.count >= 2 {
@@ -494,7 +494,7 @@ extension StockDetailSheet {
                 )
             } else {
                 Text("可用的单季度报告期不足两期，暂不画走势")
-                    .font(AppFont.detailSmall)
+                    .font(AppFont.micro)
                     .foregroundStyle(Tok.labelSecondary)
             }
         }
@@ -562,7 +562,7 @@ extension StockDetailSheet {
                     }
                 } else if announcements.isEmpty {
                     Text("该股近期暂无公告")
-                        .font(AppFont.detail)
+                        .font(AppFont.caption)
                         .foregroundStyle(Tok.labelSecondary)
                 } else {
                     VStack(alignment: .leading, spacing: 0) {
@@ -599,12 +599,12 @@ extension StockDetailSheet {
         let rows = announcementTypeRows
         if rows.count > 1 {
             let top = max(1, rows.prefix(5).map(\.count).max() ?? 1)
-            VStack(alignment: .leading, spacing: 5) {
+            VStack(alignment: .leading, spacing: 8) {
                 Text("公告类型分布")
                     .font(AppFont.micro.weight(.medium))
                     .foregroundStyle(Tok.labelSecondary)
                 ForEach(Array(rows.prefix(5).enumerated()), id: \.offset) { _, row in
-                    HStack(spacing: 6) {
+                    HStack(spacing: 8) {
                         Text(row.category)
                             .font(AppFont.micro)
                             .foregroundStyle(Tok.label)
@@ -624,8 +624,8 @@ extension StockDetailSheet {
             }
             .padding(8)
             .frame(maxWidth: .infinity, alignment: .leading)
-            .background(Tok.sunken, in: RoundedRectangle(cornerRadius: 8))
-            .overlay(RoundedRectangle(cornerRadius: 8).stroke(Tok.hairline, lineWidth: 0.6))
+            .background(Tok.sunken, in: RoundedRectangle(cornerRadius: Radius.sm))
+            .overlay(RoundedRectangle(cornerRadius: Radius.sm).stroke(Tok.hairline, lineWidth: 0.6))
         }
     }
 
@@ -642,7 +642,7 @@ extension StockDetailSheet {
                 .foregroundStyle(Tok.labelSecondary)
                 .frame(width: 68, alignment: .leading)
             Text(a.title)
-                .font(AppFont.detail)
+                .font(AppFont.caption)
                 .foregroundStyle(Tok.label)
                 .lineLimit(2)
                 .multilineTextAlignment(.leading)
@@ -651,16 +651,16 @@ extension StockDetailSheet {
                 Text(a.category)
                     .font(AppFont.micro)
                     .foregroundStyle(Sem.info)
-                    .padding(.horizontal, 5).padding(.vertical, 1)
-                    .background(Tok.tint(Sem.info, .chip), in: RoundedRectangle(cornerRadius: 4))
+                    .padding(.horizontal, 8).padding(.vertical, 4)
+                    .background(Tok.tint(Sem.info, .chip), in: RoundedRectangle(cornerRadius: Radius.xs))
                     .lineLimit(1)
             }
             Spacer(minLength: 0)
             Image(systemName: "arrow.up.right.square")
-                .font(.caption2)
+                .font(AppFont.micro)
                 .foregroundStyle(Tok.labelSecondary)
         }
-        .padding(.vertical, 6)
+        .padding(.vertical, 8)
         .contentShape(Rectangle())
         if let url = URL(string: a.url) {
             Link(destination: url) { content }
@@ -764,36 +764,36 @@ extension StockDetailSheet {
     // MARK: 通用小部件
 
     func researchMetric(_ label: String, _ value: String, color: Color? = nil) -> some View {
-        VStack(alignment: .leading, spacing: 2) {
+        VStack(alignment: .leading, spacing: 4) {
             Text(value)
                 .font(AppFont.numeric(AppFont.bodySmall.weight(.semibold)))
                 .foregroundStyle(color ?? Tok.label)
                 .lineLimit(1)
                 .minimumScaleFactor(0.7)
             Text(label)
-                .font(AppFont.detailSmall)
+                .font(AppFont.micro)
                 .foregroundStyle(Tok.labelSecondary)
                 .lineLimit(1)
         }
         .frame(maxWidth: .infinity, alignment: .leading)
-        .padding(.horizontal, 8).padding(.vertical, 6)
-        .background(Tok.chip, in: RoundedRectangle(cornerRadius: 6))
+        .padding(.horizontal, 8).padding(.vertical, 8)
+        .background(Tok.chip, in: RoundedRectangle(cornerRadius: Radius.sm))
     }
 
     var researchSkeleton: some View {
         VStack(alignment: .leading, spacing: 8) {
-            RoundedRectangle(cornerRadius: 4).fill(Tok.skeleton).frame(height: 34)
-            RoundedRectangle(cornerRadius: 4).fill(Tok.skeleton).frame(height: 56)
+            RoundedRectangle(cornerRadius: Radius.xs).fill(Tok.skeleton).frame(height: 34)
+            RoundedRectangle(cornerRadius: Radius.xs).fill(Tok.skeleton).frame(height: 56)
         }
     }
 
     func researchFailure(_ title: String, hint: String, retry: @escaping () -> Void) -> some View {
         VStack(alignment: .leading, spacing: 8) {
             Text(title)
-                .font(AppFont.detail.weight(.medium))
+                .font(AppFont.caption.weight(.medium))
                 .foregroundStyle(Tok.label)
             Text(hint)
-                .font(AppFont.detailSmall)
+                .font(AppFont.micro)
                 .foregroundStyle(Tok.labelSecondary)
             HStack {
                 Spacer()
@@ -810,7 +810,7 @@ extension StockDetailSheet {
     var fundInfoCard: some View {
         if fundSupported {
             Card("基金资料", subtitle: fundInfoSubtitle) {
-                VStack(alignment: .leading, spacing: 10) {
+                VStack(alignment: .leading, spacing: 12) {
                     GlassSegmented(selection: $fundInfoTab, options: [
                         (value: .profile, label: "概况"),
                         (value: .holdings, label: "季报持仓"),
@@ -870,11 +870,11 @@ extension StockDetailSheet {
                     Spacer(minLength: 4)
                     Text(p.type.isEmpty ? "—" : p.type)
                 }
-                .font(AppFont.detailSmall)
+                .font(AppFont.micro)
                 .foregroundStyle(Tok.labelSecondary)
                 if !p.topHoldingsSummary.isEmpty {
                     Text("重仓摘要：\(p.topHoldingsSummary)")
-                        .font(AppFont.detailSmall)
+                        .font(AppFont.micro)
                         .foregroundStyle(Tok.labelSecondary)
                         .lineLimit(2)
                         .fixedSize(horizontal: false, vertical: true)
@@ -887,20 +887,20 @@ extension StockDetailSheet {
     }
 
     private func fundReturnCell(_ label: String, _ value: Double?, rank: String) -> some View {
-        VStack(alignment: .leading, spacing: 2) {
+        VStack(alignment: .leading, spacing: 4) {
             Text(value.map { String(format: "%+.2f%%", $0) } ?? "—")
                 .font(AppFont.numeric(AppFont.bodySmall.weight(.semibold)))
                 .foregroundStyle(Sem.pnl(value))
                 .lineLimit(1)
                 .minimumScaleFactor(0.7)
             Text(rank.isEmpty ? label : "\(label) · \(rank)")
-                .font(AppFont.detailSmall)
+                .font(AppFont.micro)
                 .foregroundStyle(Tok.labelSecondary)
                 .lineLimit(1)
         }
         .frame(maxWidth: .infinity, alignment: .leading)
-        .padding(.horizontal, 8).padding(.vertical, 6)
-        .background(Tok.chip, in: RoundedRectangle(cornerRadius: 6))
+        .padding(.horizontal, 8).padding(.vertical, 8)
+        .background(Tok.chip, in: RoundedRectangle(cornerRadius: Radius.sm))
     }
 
     @ViewBuilder
@@ -908,15 +908,15 @@ extension StockDetailSheet {
         if fundHoldingsLoading && fundHoldings == nil {
             researchSkeleton
         } else if let h = fundHoldings {
-            VStack(alignment: .leading, spacing: 6) {
-                HStack(spacing: 6) {
+            VStack(alignment: .leading, spacing: 8) {
+                HStack(spacing: 8) {
                     Text(h.deadline.isEmpty ? "报告期 —" : "报告期 \(h.deadline)")
-                        .font(AppFont.detailSmall)
+                        .font(AppFont.micro)
                         .foregroundStyle(Tok.labelSecondary)
                     Spacer(minLength: 4)
                     if !h.indexName.isEmpty {
                         Text(h.indexName)
-                            .font(AppFont.detailSmall)
+                            .font(AppFont.micro)
                             .foregroundStyle(Tok.labelSecondary)
                             .lineLimit(1)
                     }
@@ -924,26 +924,26 @@ extension StockDetailSheet {
                 ForEach(h.items) { item in
                     HStack(spacing: 8) {
                         Text(item.name)
-                            .font(AppFont.detail)
+                            .font(AppFont.caption)
                             .foregroundStyle(Tok.label)
                             .lineLimit(1)
                         Text(item.code)
-                            .font(AppFont.detailSmall.monospacedDigit())
+                            .font(AppFont.micro.monospacedDigit())
                             .foregroundStyle(Tok.labelSecondary)
                         Spacer(minLength: 6)
                         Text(item.changeText)
-                            .font(AppFont.detailSmall)
+                            .font(AppFont.micro)
                             .foregroundStyle(fundChangeColor(item.changeType))
                             .lineLimit(1)
                         Text(String(format: "%.2f%%", item.ratioPct))
-                            .font(AppFont.detail.monospacedDigit())
+                            .font(AppFont.caption.monospacedDigit())
                             .foregroundStyle(Tok.label)
                             .frame(width: 54, alignment: .trailing)
                     }
-                    .padding(.vertical, 2)
+                    .padding(.vertical, 4)
                 }
                 Text("前十大重仓股 · 按占净值比例降序 · 数据来源：\(h.source)")
-                    .font(AppFont.detailSmall)
+                    .font(AppFont.micro)
                     .foregroundStyle(Tok.labelSecondary)
             }
         } else {
@@ -960,7 +960,7 @@ extension StockDetailSheet {
 
     @ViewBuilder
     private var fundEstimateContent: some View {
-        VStack(alignment: .leading, spacing: 10) {
+        VStack(alignment: .leading, spacing: 12) {
             if fundEstimateLoading && fundEstimate == nil {
                 researchSkeleton
             } else if let e = fundEstimate {
@@ -981,7 +981,7 @@ extension StockDetailSheet {
                     Text(StockQuotes.isFundCode(code)
                          ? "场内基金以实时成交价为准；当前无盘中估值，仅显示最新披露净值。"
                          : "当前无盘中估值（非交易时段或该基金不提供估值），仅显示最新披露净值。")
-                        .font(AppFont.detailSmall)
+                        .font(AppFont.micro)
                         .foregroundStyle(Tok.labelSecondary)
                 }
             } else if fundEstimateFailed {
@@ -992,7 +992,7 @@ extension StockDetailSheet {
             Divider()
 
             Text("场外基金估值查询")
-                .font(AppFont.detailSmall.weight(.semibold))
+                .font(AppFont.micro.weight(.semibold))
                 .foregroundStyle(Tok.label)
             HStack(spacing: 8) {
                 TextField("输入 6 位基金代码", text: $fundQueryCode)
@@ -1004,7 +1004,7 @@ extension StockDetailSheet {
                     .disabled(fundQueryLoading)
                 if let q = fundQueryResult, !q.name.isEmpty {
                     Text(q.name)
-                        .font(AppFont.detail)
+                        .font(AppFont.caption)
                         .foregroundStyle(Tok.label)
                         .lineLimit(1)
                 }
@@ -1012,11 +1012,11 @@ extension StockDetailSheet {
             }
             if fundQueryLoading {
                 Text("查询中…")
-                    .font(AppFont.detailSmall)
+                    .font(AppFont.micro)
                     .foregroundStyle(Tok.labelSecondary)
             } else if fundQueryFailed {
                 Text("未查到该基金的净值 / 估值，请确认 6 位基金代码")
-                    .font(AppFont.detailSmall)
+                    .font(AppFont.micro)
                     .foregroundStyle(Tok.labelSecondary)
             } else if let q = fundQueryResult {
                 LazyVGrid(columns: [GridItem(.adaptive(minimum: 106), spacing: 8)], spacing: 8) {
@@ -1034,7 +1034,7 @@ extension StockDetailSheet {
                 }
                 if !q.hasEstimate {
                     Text("该基金当前无盘中估值，仅显示最新披露净值（场外基金净值通常 T 日收盘后更新）。")
-                        .font(AppFont.detailSmall)
+                        .font(AppFont.micro)
                         .foregroundStyle(Tok.labelSecondary)
                 }
             }
@@ -1165,7 +1165,7 @@ private struct IntradayFlowChart: View {
             }
         }
         .padding(.horizontal, 4)
-        .padding(.vertical, 3)
+        .padding(.vertical, 4)
     }
 }
 
@@ -1193,7 +1193,7 @@ private struct FinancialBarChart: View {
         let hasNeg = rawMin < 0
         let ticks = Self.axisTicks(top: top, bottom: bottom)
 
-        VStack(alignment: .leading, spacing: 3) {
+        VStack(alignment: .leading, spacing: 4) {
             GeometryReader { geo in
                 let totalH = Self.chartHeight
                 let axisW = Self.axisWidth
@@ -1210,7 +1210,7 @@ private struct FinancialBarChart: View {
                 let yZero = yFor(0)
 
                 ZStack(alignment: .topLeading) {
-                    RoundedRectangle(cornerRadius: 8, style: .continuous)
+                    RoundedRectangle(cornerRadius: Radius.sm, style: .continuous)
                         .fill(Tok.sunken)
                         .frame(width: plotRect.width, height: plotRect.height)
                         .position(x: plotRect.midX, y: plotRect.midY)
@@ -1238,7 +1238,7 @@ private struct FinancialBarChart: View {
                             let rect = CGRect(x: cx - barW / 2, y: topY, width: barW, height: h)
                             let color: Color = p.value > 0 ? Sem.upGraph
                                 : (p.value < 0 ? Sem.downGraph : Tok.stroke)
-                            context.fill(Path(roundedRect: rect, cornerRadius: 3, style: .continuous),
+                            context.fill(Path(roundedRect: rect, cornerRadius: Radius.xs, style: .continuous),
                                          with: .color(color))
                         }
                     }
@@ -1367,7 +1367,7 @@ private struct FlowDonut: View {
         let outV = max(outflow ?? 0, 0)
         let total = max(inV + outV, 1)
         let ratio = CGFloat(inV / total)
-        VStack(spacing: 5) {
+        VStack(spacing: 8) {
             ZStack {
                 Circle().stroke(Tok.chip, lineWidth: 8)
                 Circle()
@@ -1378,7 +1378,7 @@ private struct FlowDonut: View {
                     .trim(from: ratio, to: 1)
                     .stroke(Sem.down, style: StrokeStyle(lineWidth: 8, lineCap: .butt))
                     .rotationEffect(.degrees(-90))
-                VStack(spacing: 1) {
+                VStack(spacing: 4) {
                     Text(title)
                         .font(AppFont.micro.weight(.semibold))
                         .foregroundStyle(accent)
@@ -1389,7 +1389,7 @@ private struct FlowDonut: View {
                 }
             }
             .frame(width: 76, height: 76)
-            HStack(spacing: 6) {
+            HStack(spacing: 8) {
                 Text("流入 \(StockFmt.compact(inflow))")
                     .font(AppFont.micro)
                     .foregroundStyle(Sem.up)
@@ -1425,7 +1425,7 @@ private struct ComboBarsLineCanvas: View {
                     ? CGRect(x: x, y: mid - h, width: barW, height: h)
                     : CGRect(x: x, y: mid, width: barW, height: h)
                 let color = Tok.tint(Sem.pnl(v), .strong)
-                context.fill(Path(roundedRect: rect, cornerRadius: 1.5), with: .color(color))
+                context.fill(Path(roundedRect: rect, cornerRadius: Radius.xs), with: .color(color))
             }
             var zero = Path()
             zero.move(to: CGPoint(x: 0, y: mid))

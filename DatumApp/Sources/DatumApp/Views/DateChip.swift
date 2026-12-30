@@ -8,14 +8,14 @@ struct DateChip: View {
     @State private var showPicker = false
 
     var body: some View {
-        HStack(spacing: 6) {
+        HStack(spacing: 8) {
             // 固定占位：当日/历史徽章同尺寸，避免切换时操作栏宽度跳动
             if store.isHistorical {
                 Label("历史模式", systemImage: "clock.arrow.circlepath")
-                    .font(.caption.bold())
+                    .font(AppFont.caption.weight(.semibold))
                     .foregroundStyle(Sem.warn)
                     .padding(.horizontal, 8)
-                    .padding(.vertical, 3)
+                    .padding(.vertical, 4)
                     .background(Tok.tint(Sem.warn), in: Capsule())
                     .help("正在查看历史数据，写操作已禁用")
                 // ⚠ 走 `Terms.backToLatest`：三处按钮文案的单一来源（各写各的会漂）
@@ -24,18 +24,18 @@ struct DateChip: View {
                     .help("回到最近有数据的交易日")
             } else if store.viewDate == store.today {
                 Label("当日", systemImage: "calendar.day.timeline.left")
-                    .font(.caption.bold())
+                    .font(AppFont.caption.weight(.semibold))
                     .foregroundStyle(.secondary)
                     .padding(.horizontal, 8)
-                    .padding(.vertical, 3)
+                    .padding(.vertical, 4)
                     .background(Tok.chip, in: Capsule())
                     .help("查看当日实时数据")
             } else {
                 Label("最新", systemImage: "calendar.badge.checkmark")
-                    .font(.caption.bold())
+                    .font(AppFont.caption.weight(.semibold))
                     .foregroundStyle(Sem.info)
                     .padding(.horizontal, 8)
-                    .padding(.vertical, 3)
+                    .padding(.vertical, 4)
                     .background(Tok.tint(Sem.info), in: Capsule())
                     .help("最近有数据的交易日（写操作可用）")
             }
@@ -47,7 +47,7 @@ struct DateChip: View {
                 //   `.frame` 只改布局、不改命中区 —— 两者必须一起用：
                 //   `.frame(minWidth:minHeight:)` + `.contentShape(Rectangle())`。
                 Button { store.stepDate(-1) } label: {
-                    Image(systemName: "chevron.left").font(.callout.bold())
+                    Image(systemName: "chevron.left").font(AppFont.bodySmall.weight(.semibold))
                         .frame(minWidth: 24, minHeight: 24)
                         .contentShape(Rectangle())
                 }
@@ -57,11 +57,11 @@ struct DateChip: View {
                 Button {
                     showPicker = true
                 } label: {
-                    HStack(spacing: 5) {
+                    HStack(spacing: 8) {
                         Image(systemName: "calendar")
                         Text(store.viewDate).monospacedDigit()
                         Image(systemName: "chevron.up.chevron.down")
-                            .font(.caption2).foregroundStyle(.secondary)
+                            .font(AppFont.micro).foregroundStyle(.secondary)
                     }
                 }
                 // 日期选择器是控件不是动作 → 次操作角色：蓝色只留给每个界面真正的主操作
@@ -73,7 +73,7 @@ struct DateChip: View {
                 .help("选择查看日期（所有页面联动）")
 
                 Button { store.stepDate(1) } label: {
-                    Image(systemName: "chevron.right").font(.callout.bold())
+                    Image(systemName: "chevron.right").font(AppFont.bodySmall.weight(.semibold))
                         .frame(minWidth: 24, minHeight: 24)
                         .contentShape(Rectangle())
                 }
@@ -146,11 +146,11 @@ struct DateChip: View {
                     .frame(width: 8, height: 8)
                 // 颜色之外再给一条文字通道：只靠色点在浅/深底上都难快速判断
                 Text(freshnessShortText)
-                    .font(AppFont.detail.weight(.medium))
+                    .font(AppFont.caption.weight(.medium))
                     .foregroundStyle(freshnessColor)
             }
-            .padding(.horizontal, 7)
-            .padding(.vertical, 3)
+            .padding(.horizontal, 8)
+            .padding(.vertical, 4)
             .background(Tok.tint(freshnessColor), in: Capsule())
             .help(freshnessHelp)
             // 本项目不做读屏无障碍 ⇒ 不补 accessibilityLabel（项目既定决策）。
@@ -204,18 +204,18 @@ struct CascadeDatePicker: View {
     var body: some View {
         VStack(spacing: 0) {
             if meta.isEmpty {
-                VStack(spacing: 10) {
+                VStack(spacing: 12) {
                     Image(systemName: "calendar.badge.exclamationmark")
-                        .font(.title2).foregroundStyle(.secondary)
+                        .font(AppFont.glyph(28)).foregroundStyle(.secondary)
                     Text("暂无历史数据\n有数据后自动积累")
-                        .font(.callout).foregroundStyle(.secondary)
+                        .font(AppFont.bodySmall).foregroundStyle(.secondary)
                         .multilineTextAlignment(.center)
                     // ⚠ 走术语表：三处按钮文案的单一来源
                     Button(Terms.backToLatest) { store.backToLatest() }
                         .btnPrimary()
                         .controlSize(.small)
                 }
-                .padding(30)
+                .padding(32)
                 .frame(width: SheetMetrics.datePickCompact.width, height: SheetMetrics.datePickCompact.height)
             } else {
                 HStack(spacing: 0) {
@@ -239,7 +239,7 @@ struct CascadeDatePicker: View {
                     }
                 }
                 .padding(.horizontal, 12)
-                .padding(.vertical, 10)
+                .padding(.vertical, 12)
             }
         }
         .onAppear { alignSelection() }
@@ -294,20 +294,20 @@ struct CascadeDatePicker: View {
                         Text("\(item.day)日")
                             .frame(width: 34, alignment: .leading)
                         Text(item.weekday)
-                            .font(.caption).foregroundStyle(.secondary)
+                            .font(AppFont.caption).foregroundStyle(.secondary)
                             .frame(width: 36, alignment: .leading)
                         Spacer()
                         if item.date == store.today {
                             Text("今天")
-                                .font(.caption2.bold())
+                                .font(AppFont.micro.weight(.semibold))
                                 .foregroundStyle(Sem.info)
                         }
                     }
                     .padding(.horizontal, 8)
-                    .padding(.vertical, 5)
+                    .padding(.vertical, 8)
                     .contentShape(Rectangle())
                     .background(
-                        RoundedRectangle(cornerRadius: 6, style: .continuous)
+                        RoundedRectangle(cornerRadius: Radius.sm, style: .continuous)
                             .fill(item.date == store.viewDate ? Tok.tint(Sem.selection, .strong) : Color.clear)
                     )
                 }
@@ -320,16 +320,16 @@ struct CascadeDatePicker: View {
                                            @ViewBuilder content: () -> Content) -> some View {
         VStack(spacing: 0) {
             Text(title)
-                .font(.caption.bold())
+                .font(AppFont.caption.weight(.semibold))
                 .foregroundStyle(.secondary)
                 .frame(maxWidth: .infinity)
-                .padding(.vertical, 6)
+                .padding(.vertical, 8)
             Divider()
             ScrollView {
-                VStack(spacing: 2) {
+                VStack(spacing: 4) {
                     content()
                 }
-                .padding(.vertical, 6)
+                .padding(.vertical, 8)
             }
         }
         .frame(width: width)
@@ -342,10 +342,10 @@ struct CascadeDatePicker: View {
                 Spacer()
             }
             .padding(.horizontal, 8)
-            .padding(.vertical, 5)
+            .padding(.vertical, 8)
             .contentShape(Rectangle())
             .background(
-                RoundedRectangle(cornerRadius: 6, style: .continuous)
+                RoundedRectangle(cornerRadius: Radius.sm, style: .continuous)
                     .fill(selected ? Tok.tint(Sem.selection, .strong) : Color.clear)
             )
         }
@@ -364,16 +364,16 @@ struct RealtimeChip: View {
     private static let timeFmt = ChinaTime.formatter("HH:mm")
 
     var body: some View {
-        HStack(spacing: 6) {
+        HStack(spacing: 8) {
             Label("实时", systemImage: "dot.radiowaves.left.and.right")
-                .font(.caption.bold())
+                .font(AppFont.caption.weight(.semibold))
                 .foregroundStyle(Sem.info)
                 .padding(.horizontal, 8)
-                .padding(.vertical, 3)
+                .padding(.vertical, 4)
                 .background(Tok.tint(Sem.info), in: Capsule())
             if let updatedAt {
                 Text("更新 \(Self.timeFmt.string(from: updatedAt))")
-                    .font(.caption2)
+                    .font(AppFont.micro)
                     .foregroundStyle(.secondary)
                     .monospacedDigit()
             }

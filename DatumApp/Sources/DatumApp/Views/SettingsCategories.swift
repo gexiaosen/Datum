@@ -64,7 +64,7 @@ extension SettingsView {
 
     /// 分类列表（与主窗口共用 `SidebarTab`、144 定宽、18pt 图标对齐线）。
     var settingsCategoryList: some View {
-        VStack(alignment: .leading, spacing: 6) {
+        VStack(alignment: .leading, spacing: 8) {
             ForEach(SettingsCategory.allCases) { c in
                 SidebarTab(title: c.title, icon: c.icon, isSelected: c == category,
                            iconTile: true, selectionNamespace: settingsSelection) {
@@ -74,9 +74,9 @@ extension SettingsView {
             Spacer(minLength: 0)
         }
         // 首行 pill 绝对顶 = 40：safe area（标题栏带 ~30）+ 10。与主窗口同一套几何。
-        .padding(.top, 10)
-        .padding(.leading, 6)
-        .padding(.trailing, 2)
+        .padding(.top, 12)
+        .padding(.leading, 8)
+        .padding(.trailing, 4)
         .padding(.bottom, 18)
         .motionAware(Mot.expand, value: category)
     }

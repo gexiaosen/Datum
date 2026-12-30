@@ -114,7 +114,7 @@ struct IndustryConceptView: View {
     }
 
     private var controls: some View {
-        HStack(spacing: 10) {
+        HStack(spacing: 12) {
             // 行左对齐：行业 / 概念 → 排序切换（紧跟，只留 10pt 间距）→ 搜索框最右。
             // ⚠ 不要给 GlassSegmented 套定宽 frame：默认居中对齐会把胶囊往右推半个余量，
             //   导致控件左缘比下方卡片左缘靠右（2026-12-23 截图确认 x≈304 vs 282）。
@@ -132,25 +132,25 @@ struct IndustryConceptView: View {
             })
             .fixedSize()
             Spacer(minLength: 8)
-            HStack(spacing: 5) {
+            HStack(spacing: 8) {
                 Image(systemName: "magnifyingglass")
-                    .font(AppFont.detailSmall)
+                    .font(AppFont.micro)
                     .foregroundStyle(Tok.labelSecondary)
                 TextField("搜索板块 / 领涨股", text: $query)
                     .textFieldStyle(.plain)
                     .focusEffectDisabled()          // 自定义底框：关掉系统焦点环/悬停框
-                    .font(AppFont.detail)
+                    .font(AppFont.caption)
             }
-            .padding(.horizontal, 8).padding(.vertical, 5)
-            .background(Tok.chip, in: RoundedRectangle(cornerRadius: 6))
-            .overlay(RoundedRectangle(cornerRadius: 6).strokeBorder(Tok.stroke, lineWidth: 0.5))
+            .padding(.horizontal, 8).padding(.vertical, 8)
+            .background(Tok.chip, in: RoundedRectangle(cornerRadius: Radius.sm))
+            .overlay(RoundedRectangle(cornerRadius: Radius.sm).strokeBorder(Tok.stroke, lineWidth: 0.5))
             .frame(width: 190)
         }
     }
 
     private func detailCard(_ r: BoardHeatPoint) -> some View {
         Card("\(r.boardName) · \(r.boardCode)", subtitle: "\(scope.title)板块") {
-            VStack(alignment: .leading, spacing: 10) {
+            VStack(alignment: .leading, spacing: 12) {
                 HStack(spacing: 8) {
                     metric("涨跌幅", String(format: "%+.2f%%", r.changePct), Sem.pnl(r.changePct))
                     metric("主力净流入", StockFmt.signedFlow(r.mainNet), Sem.pnl(r.mainNet))
@@ -165,7 +165,7 @@ struct IndustryConceptView: View {
                             openLeader(r)
                         } label: {
                             Label("领涨股 \(r.leaderName)", systemImage: "chart.line.uptrend.xyaxis")
-                                .font(AppFont.detail)
+                                .font(AppFont.caption)
                         }
                         .btnSecondary()
                         .controlSize(.small)
@@ -177,7 +177,7 @@ struct IndustryConceptView: View {
                             Page.select(.board)
                         } label: {
                             Label("在板块热度查看", systemImage: "square.3.layers.3d")
-                                .font(AppFont.detail)
+                                .font(AppFont.caption)
                         }
                         .btnSecondary()
                         .controlSize(.small)
@@ -190,31 +190,31 @@ struct IndustryConceptView: View {
     }
 
     private func metric(_ label: String, _ value: String, _ color: Color) -> some View {
-        VStack(alignment: .leading, spacing: 2) {
+        VStack(alignment: .leading, spacing: 4) {
             Text(value)
                 .font(AppFont.numeric(AppFont.bodySmall.weight(.semibold)))
                 .foregroundStyle(color)
                 .lineLimit(1)
                 .minimumScaleFactor(0.65)
             Text(label)
-                .font(AppFont.detailSmall)
+                .font(AppFont.micro)
                 .foregroundStyle(Tok.labelSecondary)
                 .lineLimit(1)
         }
         .frame(maxWidth: .infinity, alignment: .leading)
-        .padding(.horizontal, 7).padding(.vertical, 5)
-        .background(Tok.sunken, in: RoundedRectangle(cornerRadius: 6))
+        .padding(.horizontal, 8).padding(.vertical, 8)
+        .background(Tok.sunken, in: RoundedRectangle(cornerRadius: Radius.sm))
     }
 
     @ViewBuilder
     private var tableCard: some View {
         VStack(alignment: .leading, spacing: 8) {
             if scope == .concept && !store.isDashboardToday {
-                HStack(spacing: 5) {
+                HStack(spacing: 8) {
                     Image(systemName: "info.circle")
                     Text("概念板块仅提供实时数据，不随所选日期（\(store.viewDate)）切换")
                 }
-                .font(AppFont.detailSmall)
+                .font(AppFont.micro)
                 .foregroundStyle(Tok.labelSecondary)
             }
             if scope == .industry && store.boardHeatRows.isEmpty && store.busy.contains("boardheat") {
@@ -244,7 +244,7 @@ struct IndustryConceptView: View {
         HStack(spacing: 8) {
             ProgressView().controlSize(.small)
             Text(text)
-                .font(AppFont.detail)
+                .font(AppFont.caption)
                 .foregroundStyle(Tok.labelSecondary)
         }
         .frame(maxWidth: .infinity, minHeight: 140)
@@ -257,7 +257,7 @@ struct IndustryConceptView: View {
             Button {
                 selectedCode = r.boardCode
             } label: {
-                HStack(spacing: 5) {
+                HStack(spacing: 8) {
                     Text(r.boardName)
                         .font(AppFont.bodySmall.weight(.medium))
                         .foregroundStyle(selectedRow?.boardCode == r.boardCode ? Sem.brand : Tok.label)
@@ -289,7 +289,7 @@ struct IndustryConceptView: View {
                 .foregroundStyle(Tok.labelSecondary)
                 .monospacedDigit()
         case "updown":
-            HStack(spacing: 3) {
+            HStack(spacing: 4) {
                 Text("\(r.upCount)").foregroundStyle(Sem.up)
                 Text("/").foregroundStyle(Tok.labelSecondary)
                 Text("\(r.downCount)").foregroundStyle(Sem.down)

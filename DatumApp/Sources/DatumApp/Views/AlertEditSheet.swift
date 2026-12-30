@@ -67,10 +67,10 @@ struct AlertEditSheet: View {
             header
             Divider()
             ScrollView {
-                VStack(alignment: .leading, spacing: 14) {
+                VStack(alignment: .leading, spacing: 16) {
                     if let unsupportedMessage {
                         Label(unsupportedMessage, systemImage: "exclamationmark.triangle")
-                            .font(.callout)
+                            .font(AppFont.bodySmall)
                             .foregroundStyle(Sem.warn)
                             .fixedSize(horizontal: false, vertical: true)
                     }
@@ -80,7 +80,7 @@ struct AlertEditSheet: View {
                     sameScaleNote
                     windowRow
                 }
-                .padding(14)
+                .padding(16)
             }
             Divider()
             footer
@@ -123,18 +123,18 @@ struct AlertEditSheet: View {
     // MARK: 头部：股票信息
 
     private var header: some View {
-        VStack(spacing: 6) {
+        VStack(spacing: 8) {
             HStack(spacing: 8) {
                 Image(systemName: "bell.badge")
                     .foregroundStyle(Sem.warn)
-                Text("修改提醒").font(.headline)
+                Text("修改提醒").font(AppFont.section)
             }
             Text("\(name) (\(StockQuotes.marketInfo(code).display))")
-                .font(.callout.bold())
+                .font(AppFont.bodySmall.weight(.semibold))
             quoteLine
         }
         .frame(maxWidth: .infinity)
-        .padding(14)
+        .padding(16)
     }
 
     @ViewBuilder
@@ -145,21 +145,21 @@ struct AlertEditSheet: View {
                 Text(StockFmt.signedPrice(q.change, code: code))
                 Text(String(format: "%+.2f%%", q.changePercent))
             }
-            .font(.callout.monospacedDigit())
+            .font(AppFont.bodySmall.monospacedDigit())
             .foregroundStyle(Sem.pnl(q.changePercent))
         } else {
             Text("暂无实时行情（打开自选页后自动获取）")
-                .font(.caption).foregroundStyle(.secondary)
+                .font(AppFont.caption).foregroundStyle(.secondary)
         }
     }
 
     // MARK: 八行规则
 
     private func ruleRow(_ kind: AlertKind) -> some View {
-        VStack(alignment: .leading, spacing: 3) {
+        VStack(alignment: .leading, spacing: 4) {
             HStack(spacing: 8) {
                 Text(kind.title)
-                    .font(.callout)
+                    .font(AppFont.bodySmall)
                     .frame(width: 88, alignment: .trailing)
                 if kind.family == .limit {
                     Toggle("", isOn: limitBinding(kind))
@@ -168,7 +168,7 @@ struct AlertEditSheet: View {
                         .controlSize(.small)
                         .disabled(!supportsLimitRules)
                     Text(supportsLimitRules ? kind.placeholder : "该市场无涨跌停价，不适用")
-                        .font(.caption)
+                        .font(AppFont.caption)
                         .foregroundStyle(Tok.labelSecondary)
                         .lineLimit(1)
                     Spacer(minLength: 0)
@@ -176,7 +176,7 @@ struct AlertEditSheet: View {
                     // 占位符按族别给（价格 `如 5.20` / 涨跌额 `如 0.50,1.00` / 百分比 `如 1.00,3.00,5.00`）
                     TextField(kind.placeholder, text: textBinding(kind))
                         .textFieldStyle(.roundedBorder)
-                        .font(.callout.monospacedDigit())
+                        .font(AppFont.bodySmall.monospacedDigit())
                         .onChange(of: texts[kind] ?? "") { _, _ in
                             // 内容变了（含「填入引擎价」那条路径）→ 清掉这一行的旧错误，
                             // 不要让用户改完还看着红字。
@@ -195,7 +195,7 @@ struct AlertEditSheet: View {
             }
             if let e = errors[kind] {
                 Text(e)
-                    .font(.caption2)
+                    .font(AppFont.micro)
                     .foregroundStyle(Sem.up)
                     .padding(.leading, 96)
             }
@@ -228,7 +228,7 @@ struct AlertEditSheet: View {
         Text("涨额与涨幅是同一个数的两种刻度（1 元 = 多少% 取决于昨收）——"
              + "同一只票两个都设，若刚好对上会在同一刻各响一条。"
              + "涨跌停提醒按行情源给的板块涨跌停价判定，无涨跌停价的标的不触发")
-            .font(.caption).foregroundStyle(.secondary)
+            .font(AppFont.caption).foregroundStyle(.secondary)
             .padding(.leading, 96)
             .fixedSize(horizontal: false, vertical: true)
     }
@@ -236,10 +236,10 @@ struct AlertEditSheet: View {
     // MARK: 提醒时间
 
     private var windowRow: some View {
-        VStack(alignment: .leading, spacing: 3) {
+        VStack(alignment: .leading, spacing: 4) {
             HStack(spacing: 8) {
                 Text("提醒时间")
-                    .font(.callout)
+                    .font(AppFont.bodySmall)
                     .frame(width: 88, alignment: .trailing)
                 Picker("", selection: $window) {
                     ForEach(AlertWindow.allCases, id: \.self) { w in
@@ -252,7 +252,7 @@ struct AlertEditSheet: View {
                 Spacer(minLength: 0)
             }
             Text(windowExplanation)
-                .font(.caption).foregroundStyle(.secondary)
+                .font(AppFont.caption).foregroundStyle(.secondary)
                 .padding(.leading, 96)
                 .fixedSize(horizontal: false, vertical: true)
         }
@@ -292,7 +292,7 @@ struct AlertEditSheet: View {
     // MARK: 底部操作栏
 
     private var footer: some View {
-        VStack(spacing: 6) {
+        VStack(spacing: 8) {
             HStack(spacing: 12) {
                 Spacer()
                 Button("取消") { dismiss() }
@@ -304,7 +304,7 @@ struct AlertEditSheet: View {
                     .disabled(unsupportedMessage != nil && hasDraftInput)
             }
             Text("提示：多个值可以用英文逗号（,）隔开，中文逗号也认；留空 = 取消该条")
-                .font(.caption).foregroundStyle(.secondary)
+                .font(AppFont.caption).foregroundStyle(.secondary)
         }
         .padding(12)
     }

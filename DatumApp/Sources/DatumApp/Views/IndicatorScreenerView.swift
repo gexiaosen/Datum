@@ -311,11 +311,11 @@ struct IndicatorScreenerView: View {
                 Label("设置 › 数据 › 历史日K缓存：下载日K缓存（首次必须）", systemImage: "1.circle")
                 Label("收盘后 \(ScheduleTimes.shared.clock("indsnap")) 自动计算快照", systemImage: "2.circle")
             }
-            .font(.caption)
+            .font(AppFont.caption)
             .foregroundStyle(.secondary)
         }
         .frame(maxWidth: .infinity, alignment: .top)
-        .padding(.top, 40)
+        .padding(.top, 48)
     }
 
     /// 所选日之前一天快照都没有（早于库里最早一天）——给一条"去看最新快照日"的路。
@@ -333,7 +333,7 @@ struct IndicatorScreenerView: View {
             }
         }
         .frame(maxWidth: .infinity, alignment: .top)
-        .padding(.top, 40)
+        .padding(.top, 48)
     }
 
     private var snapshotCoverageHint: String {
@@ -346,23 +346,23 @@ struct IndicatorScreenerView: View {
     // MARK: - 快照行 / 条件条
 
     private func freshnessLine(day: String) -> some View {
-        HStack(spacing: 7) {
+        HStack(spacing: 8) {
             Circle().fill(Sem.down).frame(width: 6, height: 6)
             Text(freshnessText(day: day))
-                .font(AppFont.detail).foregroundStyle(.secondary)
+                .font(AppFont.caption).foregroundStyle(.secondary)
             if store.busy.contains("indsnap") {
                 Text("· 快照重算中…")
-                    .font(AppFont.detail).foregroundStyle(Sem.info)
+                    .font(AppFont.caption).foregroundStyle(Sem.info)
             }
             Spacer(minLength: 8)
             if day != store.viewDate {
                 Label("所选 \(store.viewDate) 无快照 · 显示最近快照日",
                       systemImage: "info.circle")
-                    .font(AppFont.detail).foregroundStyle(Sem.warn)
+                    .font(AppFont.caption).foregroundStyle(Sem.warn)
             }
         }
-        .padding(.horizontal, 2)
-        .padding(.bottom, 10)
+        .padding(.horizontal, 4)
+        .padding(.bottom, 12)
     }
 
     private func freshnessText(day: String) -> String {
@@ -380,7 +380,7 @@ struct IndicatorScreenerView: View {
                     showPicker = true
                 } label: {
                     Label("选择指标", systemImage: "plus")
-                        .font(AppFont.detail)
+                        .font(AppFont.caption)
                 }
                 .btnSecondary()
                 .controlSize(.small)
@@ -391,10 +391,10 @@ struct IndicatorScreenerView: View {
 
                 if selectedIds.isEmpty {
                     Text("选择 2 个以上指标，筛出同时满足的股票")
-                        .font(AppFont.detail).foregroundStyle(.secondary)
+                        .font(AppFont.caption).foregroundStyle(.secondary)
                 } else {
                     Text("同时满足 \(selectedIds.count) 个条件")
-                        .font(AppFont.detail).foregroundStyle(.secondary)
+                        .font(AppFont.caption).foregroundStyle(.secondary)
                 }
 
                 Spacer(minLength: 8)
@@ -405,12 +405,12 @@ struct IndicatorScreenerView: View {
                         hasRun = false
                     }
                         .buttonStyle(.plain)
-                        .font(AppFont.detail).foregroundStyle(.secondary)
+                        .font(AppFont.caption).foregroundStyle(.secondary)
                 }
                 if !selectedIds.isEmpty {
                     Button("清空") { clearSelection() }
                         .buttonStyle(.plain)
-                        .font(AppFont.detail).foregroundStyle(.secondary)
+                        .font(AppFont.caption).foregroundStyle(.secondary)
                 }
                 Button("筛选") {
                     sortKey = selectedIds.first
@@ -424,7 +424,7 @@ struct IndicatorScreenerView: View {
 
             if !selectedIds.isEmpty {
                 ScrollView(.horizontal, showsIndicators: false) {
-                    HStack(spacing: 6) {
+                    HStack(spacing: 8) {
                         ForEach(selectedIds, id: \.self) { id in
                             conditionChip(id)
                         }
@@ -433,14 +433,14 @@ struct IndicatorScreenerView: View {
                 .frame(height: 24)
             }
         }
-        .padding(.horizontal, 2)
+        .padding(.horizontal, 4)
         .padding(.bottom, 12)
     }
 
     private func conditionChip(_ id: String) -> some View {
-        HStack(spacing: 5) {
+        HStack(spacing: 8) {
             Text(IndicatorRegistry.meta(id: id)?.displayName ?? id)
-                .font(AppFont.detail)
+                .font(AppFont.caption)
                 .lineLimit(1)
             Button {
                 toggle(id)
@@ -453,50 +453,50 @@ struct IndicatorScreenerView: View {
             .help("移出这个条件")
         }
         .padding(.horizontal, 8).padding(.vertical, 4)
-        .background(Tok.tint(Sem.brand, .block), in: RoundedRectangle(cornerRadius: 6))
-        .overlay(RoundedRectangle(cornerRadius: 6).strokeBorder(Tok.tint(Sem.brand, .chip), lineWidth: 1))
+        .background(Tok.tint(Sem.brand, .block), in: RoundedRectangle(cornerRadius: Radius.sm))
+        .overlay(RoundedRectangle(cornerRadius: Radius.sm).strokeBorder(Tok.tint(Sem.brand, .chip), lineWidth: 1))
     }
 
     // MARK: - 勾选面板（下拉）
 
     private var pickerPopover: some View {
         VStack(spacing: 0) {
-            HStack(spacing: 6) {
+            HStack(spacing: 8) {
                 Image(systemName: "magnifyingglass")
-                    .font(AppFont.detail).foregroundStyle(.tertiary)
+                    .font(AppFont.caption).foregroundStyle(.tertiary)
                 TextField("搜索指标或判据", text: $pickerQuery)
                     .textFieldStyle(.plain)
                     .focusEffectDisabled()          // 面板内嵌输入框：关掉系统焦点环/悬停框
                     .font(AppFont.bodySmall)
             }
-            .padding(.horizontal, 12).padding(.vertical, 9)
+            .padding(.horizontal, 12).padding(.vertical, 8)
             Divider()
             ScrollView {
-                LazyVStack(alignment: .leading, spacing: 2) {
+                LazyVStack(alignment: .leading, spacing: 4) {
                     ForEach(pickerGroups, id: \.0) { group in
                         Text(group.0.rawValue)
-                            .font(AppFont.detail.weight(.semibold))
+                            .font(AppFont.caption.weight(.semibold))
                             .foregroundStyle(.secondary)
-                            .padding(.horizontal, 10).padding(.top, 8).padding(.bottom, 2)
+                            .padding(.horizontal, 12).padding(.top, 8).padding(.bottom, 4)
                         ForEach(group.1, id: \.id) { meta in
                             pickerRow(meta)
                         }
                     }
                     if pickerGroups.isEmpty {
                         Text("没有匹配的指标")
-                            .font(AppFont.detail).foregroundStyle(.secondary)
+                            .font(AppFont.caption).foregroundStyle(.secondary)
                             .padding(16)
                     }
                 }
-                .padding(.horizontal, 6).padding(.bottom, 8)
+                .padding(.horizontal, 8).padding(.bottom, 8)
             }
             Divider()
-            HStack(spacing: 10) {
+            HStack(spacing: 12) {
                 Text("已选 \(selectedIds.count) 项 · 同时满足")
-                    .font(AppFont.detail).foregroundStyle(.secondary)
+                    .font(AppFont.caption).foregroundStyle(.secondary)
                 Spacer()
                 Button("清空") { clearSelection() }
-                    .buttonStyle(.plain).font(AppFont.detail)
+                    .buttonStyle(.plain).font(AppFont.caption)
                 Button("完成") { showPicker = false }
                     .btnSecondary().controlSize(.small)
             }
@@ -534,7 +534,7 @@ struct IndicatorScreenerView: View {
                     .lineLimit(1)
                     .frame(width: 176, alignment: .leading)
                 Text(rule)
-                    .font(AppFont.detail).foregroundStyle(.secondary)
+                    .font(AppFont.caption).foregroundStyle(.secondary)
                     .lineLimit(1)
                 Spacer(minLength: 6)
                 countLabel(count)
@@ -543,7 +543,7 @@ struct IndicatorScreenerView: View {
             .padding(.horizontal, 8)
             .frame(height: 30)
             .background(on ? Tok.tint(Sem.brand, .block) : Color.clear,
-                        in: RoundedRectangle(cornerRadius: 6))
+                        in: RoundedRectangle(cornerRadius: Radius.sm))
             .contentShape(Rectangle())
         }
         .buttonStyle(.plain)
@@ -551,10 +551,10 @@ struct IndicatorScreenerView: View {
     }
 
     private func checkbox(on: Bool) -> some View {
-        RoundedRectangle(cornerRadius: 4)
+        RoundedRectangle(cornerRadius: Radius.xs)
             .fill(on ? Sem.brandFill : Color.clear)
             .overlay {
-                RoundedRectangle(cornerRadius: 4)
+                RoundedRectangle(cornerRadius: Radius.xs)
                     .strokeBorder(on ? Color.clear : Tok.stroke, lineWidth: 1)
             }
             .overlay {
@@ -571,11 +571,11 @@ struct IndicatorScreenerView: View {
     private func countLabel(_ n: Int?) -> some View {
         if let n {
             Text("\(n)")
-                .font(AppFont.detailSmall)
+                .font(AppFont.micro)
                 .foregroundStyle(n == 0 ? Sem.warn : Color.secondary)
                 .monospacedDigit()
         } else {
-            Text("—").font(AppFont.detailSmall).foregroundStyle(.tertiary)
+            Text("—").font(AppFont.micro).foregroundStyle(.tertiary)
                 .help("需要前一快照日，库里没有可比的数据")
         }
     }
@@ -583,7 +583,7 @@ struct IndicatorScreenerView: View {
     // MARK: - 目录（可勾选）
 
     private var browseView: some View {
-        VStack(alignment: .leading, spacing: 15) {
+        VStack(alignment: .leading, spacing: 16) {
             ForEach(IndicatorRegistry.Category.allCases, id: \.self) { category in
                 let metas = IndicatorRegistry.all.filter { $0.category == category }
                 VStack(alignment: .leading, spacing: 4) {
@@ -591,15 +591,15 @@ struct IndicatorScreenerView: View {
                         Text(category.rawValue)
                             .font(AppFont.bodySmall.weight(.semibold))
                         Text("\(metas.count) 项")
-                            .font(AppFont.detail).foregroundStyle(.secondary)
+                            .font(AppFont.caption).foregroundStyle(.secondary)
                         Rectangle()
                             .fill(Tok.hairline)
                             .frame(height: 1)
                     }
                     .frame(height: 20)
-                    LazyVGrid(columns: [GridItem(.flexible(), spacing: 10),
-                                        GridItem(.flexible(), spacing: 10)],
-                              spacing: 2) {
+                    LazyVGrid(columns: [GridItem(.flexible(), spacing: 12),
+                                        GridItem(.flexible(), spacing: 12)],
+                              spacing: 4) {
                         ForEach(metas, id: \.id) { meta in
                             catalogRow(meta)
                         }
@@ -615,24 +615,24 @@ struct IndicatorScreenerView: View {
         return Button {
             toggle(meta.id)
         } label: {
-            HStack(spacing: 9) {
+            HStack(spacing: 8) {
                 checkbox(on: on)
-                VStack(alignment: .leading, spacing: 1) {
+                VStack(alignment: .leading, spacing: 4) {
                     Text(meta.displayName)
                         .font(AppFont.bodySmall.weight(.medium))
                         .lineLimit(1)
                     Text(rule)
-                        .font(AppFont.detail).foregroundStyle(.secondary)
+                        .font(AppFont.caption).foregroundStyle(.secondary)
                         .lineLimit(1)
                 }
                 Spacer(minLength: 8)
                 countLabel(singleCounts[meta.id])
             }
-            .padding(.horizontal, 10)
+            .padding(.horizontal, 12)
             .frame(height: 38)
             .frame(maxWidth: .infinity, alignment: .leading)
             .background(on ? Tok.tint(Sem.brand, .block) : Color.clear,
-                        in: RoundedRectangle(cornerRadius: 7))
+                        in: RoundedRectangle(cornerRadius: Radius.sm))
             .contentShape(Rectangle())
         }
         .buttonStyle(.plain)
@@ -685,18 +685,18 @@ struct IndicatorScreenerView: View {
 
     private func resultSection(day: String) -> some View {
         VStack(alignment: .leading, spacing: 8) {
-            HStack(spacing: 10) {
+            HStack(spacing: 12) {
                 Text("同时满足 \(selectedIds.count) 个条件 · 命中 \(hitTotal) 只")
-                    .font(AppFont.detail).foregroundStyle(.secondary)
+                    .font(AppFont.caption).foregroundStyle(.secondary)
                 if let key = sortKey, let rule = IndicatorScreener.rule(for: key) {
                     Text("排序：\(rule.valueLabel) \(rule.ascending ? "↑" : "↓")（点表头切换）")
-                        .font(AppFont.detail).foregroundStyle(.secondary)
+                        .font(AppFont.caption).foregroundStyle(.secondary)
                 }
                 Spacer(minLength: 8)
                 Text("快照 \(day) 收盘定稿 · 上限 \(Self.hitLimit) 只")
-                    .font(AppFont.detail).foregroundStyle(.secondary)
+                    .font(AppFont.caption).foregroundStyle(.secondary)
             }
-            .padding(.horizontal, 2)
+            .padding(.horizontal, 4)
 
             Card {
                 ScrollView(.horizontal, showsIndicators: false) {
@@ -712,9 +712,9 @@ struct IndicatorScreenerView: View {
                         }
                         if hitTotal > rows.count {
                             Text("仅显示前 \(rows.count) 只（共 \(hitTotal) 只）")
-                                .font(AppFont.detail).foregroundStyle(.secondary)
+                                .font(AppFont.caption).foregroundStyle(.secondary)
                                 .frame(maxWidth: .infinity)
-                                .padding(.top, 6)
+                                .padding(.top, 8)
                         }
                     }
                     .frame(width: w.total, alignment: .leading)
@@ -735,7 +735,7 @@ struct IndicatorScreenerView: View {
                 Button {
                     sort(by: id)
                 } label: {
-                    HStack(spacing: 2) {
+                    HStack(spacing: 4) {
                         Text(IndicatorScreener.rule(for: id)?.valueLabel ?? id)
                         if sortKey == id {
                             Image(systemName: IndicatorScreener.rule(for: id)?.ascending == true
@@ -819,37 +819,37 @@ struct IndicatorScreenerView: View {
             ? "这些条件在当天没有交集——方向相反的条件（例如「上穿均线」要求站上均线，而「超卖」要求弱势）常会这样。"
             : "「\(zeroNames.joined(separator: "」「"))」在本快照日单独命中 0 只（规则或数据问题），组合必然为 0。"
         return Card {
-            VStack(alignment: .leading, spacing: 10) {
+            VStack(alignment: .leading, spacing: 12) {
                 Text("没有股票同时满足这 \(selectedIds.count) 个条件")
-                    .font(.headline)
+                    .font(AppFont.section)
                 Text(explanation)
                     .font(AppFont.bodySmall)
                     .foregroundStyle(.secondary)
                     .fixedSize(horizontal: false, vertical: true)
-                HStack(spacing: 6) {
+                HStack(spacing: 8) {
                     ForEach(selectedIds, id: \.self) { id in
-                        HStack(spacing: 5) {
+                        HStack(spacing: 8) {
                             Text(IndicatorRegistry.meta(id: id)?.displayName ?? id)
-                                .font(AppFont.detail)
+                                .font(AppFont.caption)
                             countLabel(singleCounts[id])
                         }
                         .padding(.horizontal, 8).padding(.vertical, 4)
-                        .background(Tok.chip, in: RoundedRectangle(cornerRadius: 6))
-                        .overlay(RoundedRectangle(cornerRadius: 6).strokeBorder(Tok.stroke, lineWidth: 1))
+                        .background(Tok.chip, in: RoundedRectangle(cornerRadius: Radius.sm))
+                        .overlay(RoundedRectangle(cornerRadius: Radius.sm).strokeBorder(Tok.stroke, lineWidth: 1))
                     }
                 }
                 if let s = suggestion {
                     HStack(spacing: 8) {
                         Text("去掉「\(IndicatorRegistry.meta(id: s.id)?.displayName ?? s.id)」后命中 \(s.count) 只。")
-                            .font(AppFont.detail)
+                            .font(AppFont.caption)
                             .foregroundStyle(Sem.info)
                         Button("去掉该条件") { dropSuggestedCondition() }
                             .btnSecondary().controlSize(.small)
                     }
-                    .padding(.top, 2)
+                    .padding(.top, 4)
                 }
                 Text("快照 \(day) 收盘定稿")
-                    .font(AppFont.detail).foregroundStyle(.secondary)
+                    .font(AppFont.caption).foregroundStyle(.secondary)
             }
             .frame(maxWidth: .infinity, alignment: .leading)
         }

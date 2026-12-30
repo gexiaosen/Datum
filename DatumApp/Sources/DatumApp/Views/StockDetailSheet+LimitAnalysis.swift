@@ -26,26 +26,26 @@ extension StockDetailSheet {
         let latest = points.first
         let maxBoards = points.map(\.boards).max() ?? 1
         Card("涨停分析", subtitle: limitAnalysisSubtitle(points)) {
-            VStack(alignment: .leading, spacing: 10) {
+            VStack(alignment: .leading, spacing: 12) {
                 if points.isEmpty {
                     Text("近 \(limitHistoryDays) 个交易日没有涨停记录")
-                        .font(AppFont.detail)
+                        .font(AppFont.caption)
                         .foregroundStyle(Tok.labelSecondary)
                 } else if let latest {
                     VStack(alignment: .leading, spacing: 8) {
                         HStack(alignment: .center, spacing: 8) {
                             Text("最近一次涨停")
-                                .font(AppFont.detail.weight(.semibold))
+                                .font(AppFont.caption.weight(.semibold))
                                 .foregroundStyle(Tok.label)
                             Text(latest.date)
-                                .font(AppFont.detailSmall.monospacedDigit())
+                                .font(AppFont.micro.monospacedDigit())
                                 .foregroundStyle(Tok.labelSecondary)
                             limitBoardBadge(latest.boardsText, boards: latest.boards)
                             if !latest.limitType.isEmpty { limitTypeBadge(latest.limitType) }
                             Spacer()
                         }
                         Text(latest.reason)
-                            .font(AppFont.detail)
+                            .font(AppFont.caption)
                             .foregroundStyle(Tok.label)
                             .fixedSize(horizontal: false, vertical: true)
                         LazyVGrid(columns: [GridItem(.adaptive(minimum: 102), spacing: 8)], spacing: 8) {
@@ -62,9 +62,9 @@ extension StockDetailSheet {
                         }
                     }
                     Divider().overlay(Tok.hairline)
-                    VStack(alignment: .leading, spacing: 6) {
+                    VStack(alignment: .leading, spacing: 8) {
                         Text("历史封单与连板高度")
-                            .font(AppFont.detailSmall.weight(.semibold))
+                            .font(AppFont.micro.weight(.semibold))
                             .foregroundStyle(Tok.labelSecondary)
                         LimitUpHistoryChart(points: points)
                             .frame(height: 76)
@@ -122,39 +122,39 @@ extension StockDetailSheet {
         Text(text.isEmpty ? "\(boards)板" : text)
             .font(AppFont.micro.weight(.semibold))
             .foregroundStyle(Sem.up)
-            .padding(.horizontal, 6).padding(.vertical, 2)
-            .background(Tok.tint(Sem.up, .chip), in: RoundedRectangle(cornerRadius: 5))
+            .padding(.horizontal, 8).padding(.vertical, 4)
+            .background(Tok.tint(Sem.up, .chip), in: RoundedRectangle(cornerRadius: Radius.xs))
     }
 
     private func limitTypeBadge(_ text: String) -> some View {
         Text(text)
             .font(AppFont.micro.weight(.medium))
             .foregroundStyle(Sem.info)
-            .padding(.horizontal, 6).padding(.vertical, 2)
-            .background(Tok.tint(Sem.info, .chip), in: RoundedRectangle(cornerRadius: 5))
+            .padding(.horizontal, 8).padding(.vertical, 4)
+            .background(Tok.tint(Sem.info, .chip), in: RoundedRectangle(cornerRadius: Radius.xs))
     }
 
     @ViewBuilder
     private func limitHistoryRow(_ p: LimitUpHistoryPoint) -> some View {
-        VStack(alignment: .leading, spacing: 5) {
-            HStack(spacing: 6) {
+        VStack(alignment: .leading, spacing: 8) {
+            HStack(spacing: 8) {
                 Text(p.date)
-                    .font(AppFont.detailSmall.monospacedDigit().weight(.medium))
+                    .font(AppFont.micro.monospacedDigit().weight(.medium))
                     .foregroundStyle(Tok.label)
                 limitBoardBadge(p.boardsText, boards: p.boards)
                 if !p.limitType.isEmpty { limitTypeBadge(p.limitType) }
                 Spacer()
                 Text("封单 " + StockFmt.compact(p.sealMoney))
-                    .font(AppFont.detailSmall.monospacedDigit())
+                    .font(AppFont.micro.monospacedDigit())
                     .foregroundStyle(Tok.labelSecondary)
                 if let pct = p.pct {
                     Text(String(format: "%+.2f%%", pct))
-                        .font(AppFont.detailSmall.monospacedDigit().weight(.medium))
+                        .font(AppFont.micro.monospacedDigit().weight(.medium))
                         .foregroundStyle(Sem.up)
                 }
             }
             Text(p.reason)
-                .font(AppFont.detailSmall)
+                .font(AppFont.micro)
                 .foregroundStyle(Tok.labelSecondary)
                 .lineLimit(2)
                 .fixedSize(horizontal: false, vertical: true)
@@ -176,7 +176,7 @@ extension StockDetailSheet {
             .font(AppFont.micro.monospacedDigit())
             .foregroundStyle(Tok.labelSecondary)
         }
-        .padding(.vertical, 7)
+        .padding(.vertical, 8)
     }
 
     // MARK: - 取数
@@ -241,7 +241,7 @@ private struct LimitUpHistoryChart: View {
                     let cx = slot * (CGFloat(idx) + 0.5)
                     let h = max(2, chartH * CGFloat(p.sealMoney / maxSeal) * 0.78)
                     let rect = CGRect(x: cx - barW / 2, y: size.height - h, width: barW, height: h)
-                    context.fill(Path(roundedRect: rect, cornerRadius: 3), with: .color(Tok.tint(Sem.brand, .strong)))
+                    context.fill(Path(roundedRect: rect, cornerRadius: Radius.xs), with: .color(Tok.tint(Sem.brand, .strong)))
                     let y = 2 + chartH * (1 - CGFloat(p.boards) / CGFloat(maxBoards))
                     let pt = CGPoint(x: cx, y: y)
                     if idx == 0 { line.move(to: pt) } else { line.addLine(to: pt) }

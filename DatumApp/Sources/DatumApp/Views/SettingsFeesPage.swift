@@ -16,7 +16,7 @@ struct SettingsFeesPage: View {
     ]
 
     var body: some View {
-        VStack(spacing: 14) {
+        VStack(spacing: 16) {
             feeCard
             saveBar
         }
@@ -34,12 +34,12 @@ struct SettingsFeesPage: View {
                     ruleGroup("基金 / ETF", rule: $draft.fund)
                 }
                 Divider()
-                LazyVGrid(columns: columns, alignment: .leading, spacing: 10) {
+                LazyVGrid(columns: columns, alignment: .leading, spacing: 12) {
                     field("回测本金", "元", value: $draft.backtestCapital, digits: 0)
                     field("基金持有费", "%/年", value: $draft.fundHoldingAnnualPct, digits: 2)
                 }
                 Text("免5 无下限；ETF 持有费一般填 0。")
-                    .font(.caption2)
+                    .font(AppFont.micro)
                     .foregroundStyle(.tertiary)
             }
             .frame(maxWidth: .infinity, alignment: .leading)
@@ -49,7 +49,7 @@ struct SettingsFeesPage: View {
     private func ruleGroup(_ title: String, rule: Binding<TradingFeeRule>) -> some View {
         VStack(alignment: .leading, spacing: 8) {
             Text(title)
-                .font(.caption.weight(.semibold))
+                .font(AppFont.caption.weight(.semibold))
                 .foregroundStyle(.secondary)
             field("佣金", "万分之", value: rule.rateWan, digits: 2)
             HStack(spacing: 4) {
@@ -69,12 +69,12 @@ struct SettingsFeesPage: View {
                 .frame(width: 82)
             }
         }
-        .padding(10)
-        .background(Tok.sunken, in: RoundedRectangle(cornerRadius: 8))
+        .padding(12)
+        .background(Tok.sunken, in: RoundedRectangle(cornerRadius: Radius.sm))
     }
 
     private var saveBar: some View {
-        HStack(spacing: 10) {
+        HStack(spacing: 12) {
             Button("恢复默认") {
                 draft = TradingFeeSettings()
                 saved = false
@@ -83,14 +83,14 @@ struct SettingsFeesPage: View {
             Spacer()
             if saved {
                 Label("已保存", systemImage: "checkmark.circle.fill")
-                    .font(.caption)
+                    .font(AppFont.caption)
                     .foregroundStyle(Sem.info)
             }
             Button("保存") { save() }
                 .btnPrimary()
         }
-        .padding(.horizontal, 2)
-        .padding(.top, 2)
+        .padding(.horizontal, 4)
+        .padding(.top, 4)
     }
 
     private func save() {
@@ -119,7 +119,7 @@ struct SettingsFeesPage: View {
                 .multilineTextAlignment(.trailing)
                 .frame(width: 58)
             Text(unit)
-                .font(AppFont.detailSmall)
+                .font(AppFont.micro)
                 .foregroundStyle(.secondary)
                 .lineLimit(1)
                 .frame(width: 42, alignment: .leading)

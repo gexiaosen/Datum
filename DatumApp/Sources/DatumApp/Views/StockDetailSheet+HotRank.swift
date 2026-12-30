@@ -18,7 +18,7 @@ extension StockDetailSheet {
                 hotRankContent(snap)
             } else {
                 Text("该股票暂时没有进入人气榜")
-                    .font(AppFont.detail)
+                    .font(AppFont.caption)
                     .foregroundStyle(Tok.labelSecondary)
             }
         }
@@ -34,17 +34,17 @@ extension StockDetailSheet {
     @ViewBuilder
     private func hotRankContent(_ snap: StockHotRankSnapshot) -> some View {
         let days = snap.history(for: hotRankRange)
-        VStack(alignment: .leading, spacing: 10) {
-            HStack(spacing: 6) {
+        VStack(alignment: .leading, spacing: 12) {
+            HStack(spacing: 8) {
                 ForEach(StockHotRankRange.allCases) { r in
                     Button {
                         hotRankRange = r
                     } label: {
                         Text(r.title)
-                            .font(AppFont.detail.weight(.medium))
-                            .padding(.horizontal, 11).padding(.vertical, 5)
+                            .font(AppFont.caption.weight(.medium))
+                            .padding(.horizontal, 12).padding(.vertical, 8)
                             .background(hotRankRange == r ? AnyShapeStyle(Sem.brand) : AnyShapeStyle(Tok.chip),
-                                        in: RoundedRectangle(cornerRadius: 6))
+                                        in: RoundedRectangle(cornerRadius: Radius.sm))
                             .foregroundStyle(hotRankRange == r ? Tok.onAccent : .secondary)
                             .contentShape(Rectangle())
                     }
@@ -55,10 +55,10 @@ extension StockDetailSheet {
             if let cur = snap.current {
                 HStack(spacing: 8) {
                     Text("当前")
-                        .font(AppFont.detailSmall)
+                        .font(AppFont.micro)
                         .foregroundStyle(Tok.labelSecondary)
                     Text("第 \(cur.rank) 名")
-                        .font(AppFont.detail.weight(.bold))
+                        .font(AppFont.caption.weight(.bold))
                         .foregroundStyle(Tok.label)
                     if let chg = cur.rankChange {
                         let text = chg > 0 ? "上升 \(chg)" : (chg < 0 ? "下降 \(abs(chg))" : "持平")
@@ -66,8 +66,8 @@ extension StockDetailSheet {
                         Text(text)
                             .font(AppFont.micro.weight(.semibold))
                             .foregroundStyle(color)
-                            .padding(.horizontal, 6).padding(.vertical, 2)
-                            .background(Tok.tint(color, .chip), in: RoundedRectangle(cornerRadius: 4))
+                            .padding(.horizontal, 8).padding(.vertical, 4)
+                            .background(Tok.tint(color, .chip), in: RoundedRectangle(cornerRadius: Radius.xs))
                     }
                     if let total = cur.marketAllCount, total > 0 {
                         Text("共 \(total) 只")
@@ -95,9 +95,9 @@ extension StockDetailSheet {
                     .foregroundStyle(Tok.labelSecondary)
             }
             if !days.isEmpty {
-                HStack(spacing: 6) {
+                HStack(spacing: 8) {
                     Text("人气排名走势")
-                        .font(AppFont.detail.weight(.semibold))
+                        .font(AppFont.caption.weight(.semibold))
                         .foregroundStyle(Tok.label)
                     Spacer()
                     Text("名次越小越靠前")
@@ -111,7 +111,7 @@ extension StockDetailSheet {
                 }
                 HotRankChart(points: days)
                     .frame(height: 220)
-                    .background(Tok.sunken, in: RoundedRectangle(cornerRadius: 8))
+                    .background(Tok.sunken, in: RoundedRectangle(cornerRadius: Radius.sm))
                     .revealIn(0)
             }
             if snap.source == .ths {
@@ -293,9 +293,9 @@ private struct HotRankChart: View {
     @ViewBuilder
     private func hotRankTooltip(idx: Int, prevDelta: Int?) -> some View {
         let p = points[idx]
-        VStack(alignment: .leading, spacing: 2) {
+        VStack(alignment: .leading, spacing: 4) {
             Text(p.date)
-                .font(AppFont.detail)
+                .font(AppFont.caption)
                 .foregroundStyle(Tok.labelSecondary)
             Text("排名：第 \(p.rank) 名")
                 .font(AppFont.bodySmall.weight(.semibold))
@@ -304,16 +304,16 @@ private struct HotRankChart: View {
                 let text = d > 0 ? "较前一交易日升 \(d) 名"
                     : (d < 0 ? "较前一交易日降 \(abs(d)) 名" : "与前一交易日持平")
                 Text(text)
-                    .font(AppFont.detail)
+                    .font(AppFont.caption)
                     .foregroundStyle(d > 0 ? Sem.up : (d < 0 ? Sem.down : Tok.labelSecondary))
             } else {
                 Text("区间首个交易日")
-                    .font(AppFont.detail)
+                    .font(AppFont.caption)
                     .foregroundStyle(Tok.labelSecondary)
             }
         }
-        .padding(.horizontal, 8).padding(.vertical, 6)
-        .background(Tok.cardFill, in: RoundedRectangle(cornerRadius: 7))
-        .overlay(RoundedRectangle(cornerRadius: 7).stroke(Tok.hairline, lineWidth: 1))
+        .padding(.horizontal, 8).padding(.vertical, 8)
+        .background(Tok.cardFill, in: RoundedRectangle(cornerRadius: Radius.sm))
+        .overlay(RoundedRectangle(cornerRadius: Radius.sm).stroke(Tok.hairline, lineWidth: 1))
     }
 }

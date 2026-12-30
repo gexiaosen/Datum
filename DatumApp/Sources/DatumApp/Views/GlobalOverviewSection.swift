@@ -20,17 +20,17 @@ struct GlobalOverviewSection: View {
             Card("关键数据", subtitle: "加载中") { detailSkeleton }
         } else if failed && detail == nil {
             Card("关键数据") {
-                VStack(alignment: .leading, spacing: 6) {
+                VStack(alignment: .leading, spacing: 8) {
                     Text("详细资料未取到")
-                        .font(AppFont.detail.weight(.medium))
+                        .font(AppFont.caption.weight(.medium))
                         .foregroundStyle(Tok.labelSecondary)
                     Text("行情与走势仍可查看；可点重试重新拉取资料字段")
-                        .font(AppFont.detailSmall)
+                        .font(AppFont.micro)
                         .foregroundStyle(Tok.labelSecondary)
                     Button("重试") { onRetry() }
                         .btnSecondary()
                         .controlSize(.small)
-                        .padding(.top, 2)
+                        .padding(.top, 4)
                 }
                 .frame(maxWidth: .infinity, alignment: .leading)
             }
@@ -40,7 +40,7 @@ struct GlobalOverviewSection: View {
         } else {
             Card("关键数据") {
                 Text("暂无资料")
-                    .font(AppFont.detail)
+                    .font(AppFont.caption)
                     .foregroundStyle(Tok.labelSecondary)
                     .frame(maxWidth: .infinity, alignment: .leading)
             }
@@ -66,13 +66,13 @@ struct GlobalOverviewSection: View {
         return Card("关键数据") {
             if metrics.isEmpty {
                 Text("暂无关键数据")
-                    .font(AppFont.detail)
+                    .font(AppFont.caption)
                     .foregroundStyle(Tok.labelSecondary)
                     .frame(maxWidth: .infinity, alignment: .leading)
             } else {
                 LazyVGrid(columns: [GridItem(.flexible(), spacing: 8),
                                     GridItem(.flexible(), spacing: 8)],
-                          spacing: 6) {
+                          spacing: 8) {
                     ForEach(metrics.indices, id: \.self) { i in
                         metricCell(metrics[i].0, metrics[i].1)
                     }
@@ -93,7 +93,7 @@ struct GlobalOverviewSection: View {
         return Card("资料") {
             if rows.isEmpty {
                 Text("暂无资料")
-                    .font(AppFont.detail)
+                    .font(AppFont.caption)
                     .foregroundStyle(Tok.labelSecondary)
                     .frame(maxWidth: .infinity, alignment: .leading)
             } else {
@@ -107,9 +107,9 @@ struct GlobalOverviewSection: View {
     }
 
     private func metricCell(_ title: String, _ value: String) -> some View {
-        VStack(alignment: .leading, spacing: 1) {
+        VStack(alignment: .leading, spacing: 4) {
             Text(title)
-                .font(AppFont.detailSmall)
+                .font(AppFont.micro)
                 .foregroundStyle(Tok.labelSecondary)
             Text(value)
                 .font(AppFont.numeric(TableMetrics.rowFont.weight(.medium)))
@@ -117,7 +117,7 @@ struct GlobalOverviewSection: View {
                 .lineLimit(1)
                 .minimumScaleFactor(0.85)
         }
-        .padding(.horizontal, 8).padding(.vertical, 5)
+        .padding(.horizontal, 8).padding(.vertical, 8)
         .frame(maxWidth: .infinity, alignment: .leading)
         .background(Tok.chip, in: RoundedRectangle(cornerRadius: Radius.tile, style: .continuous))
     }
@@ -125,11 +125,11 @@ struct GlobalOverviewSection: View {
     private func infoRow(_ title: String, _ value: String) -> some View {
         HStack(alignment: .firstTextBaseline, spacing: 8) {
             Text(title)
-                .font(AppFont.detailSmall)
+                .font(AppFont.micro)
                 .foregroundStyle(Tok.labelSecondary)
                 .frame(width: 64, alignment: .leading)
             Text(value)
-                .font(AppFont.detail)
+                .font(AppFont.caption)
                 .foregroundStyle(Tok.label)
                 .lineLimit(2)
                 .help(value)
@@ -141,8 +141,8 @@ struct GlobalOverviewSection: View {
         VStack(alignment: .leading, spacing: 8) {
             ForEach(0..<3, id: \.self) { _ in
                 HStack(spacing: 8) {
-                    RoundedRectangle(cornerRadius: 4).fill(Tok.skeleton).frame(height: 34)
-                    RoundedRectangle(cornerRadius: 4).fill(Tok.skeleton).frame(height: 34)
+                    RoundedRectangle(cornerRadius: Radius.xs).fill(Tok.skeleton).frame(height: 34)
+                    RoundedRectangle(cornerRadius: Radius.xs).fill(Tok.skeleton).frame(height: 34)
                 }
             }
         }

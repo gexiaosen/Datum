@@ -27,10 +27,10 @@ struct EtfPoolSheet: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 12) {
             Text("监控清单")
-                .font(.title3.bold())
+                .font(AppFont.metric)
             Text("重点 \(funds.filter { $0.group == .core }.count) 只 · 观察 \(funds.filter { $0.group == .watch }.count) 只。"
                  + "同一跟踪指数可有多只基金，共振按指数类别去重。")
-                .font(AppFont.detailSmall)
+                .font(AppFont.micro)
                 .foregroundStyle(.secondary)
                 .fixedSize(horizontal: false, vertical: true)
 
@@ -42,7 +42,7 @@ struct EtfPoolSheet: View {
                             Text(fund.code).font(AppFont.mono).frame(width: 56, alignment: .leading)
                             Text(fund.name).font(AppFont.bodySmall).lineLimit(1)
                                 .frame(maxWidth: .infinity, alignment: .leading)
-                            Text(fund.indexName).font(AppFont.detailSmall)
+                            Text(fund.indexName).font(AppFont.micro)
                                 .foregroundStyle(.secondary).frame(width: 96, alignment: .leading)
                             Picker("", selection: bindingGroup(at: index)) {
                                 ForEach(EtfGroup.allCases, id: \.self) { g in
@@ -67,7 +67,7 @@ struct EtfPoolSheet: View {
                 }
             }
             .frame(height: 300)
-            .background(Tok.sunken, in: RoundedRectangle(cornerRadius: 8))
+            .background(Tok.sunken, in: RoundedRectangle(cornerRadius: Radius.sm))
 
             Divider()
 
@@ -95,7 +95,7 @@ struct EtfPoolSheet: View {
             // ⚠ 固定占位：`if let message` 会在校验失败时把整张 sheet 撑高一格，
             //   底部按钮跟着上跳 —— 同一类"弹一下"。这里永远占 15pt，只换文字。
             Text(message ?? " ")
-                .font(AppFont.detailSmall)
+                .font(AppFont.micro)
                 .foregroundStyle(message == nil ? Color.clear : Sem.warn)
                 .lineLimit(1)
                 .frame(height: 15, alignment: .leading)
@@ -113,7 +113,7 @@ struct EtfPoolSheet: View {
                     .btnPrimary()
             }
         }
-        .padding(20)
+        .padding(24)
         .frame(width: 640)
         .onAppear {
             if funds.map(\.code) != monitor.pool.map(\.code) {

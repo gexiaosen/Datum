@@ -17,29 +17,29 @@ struct BreadthStatCell: View {
     let stat: BreadthStat
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 2) {
+        VStack(alignment: .leading, spacing: 4) {
             Group {
                 if let value = stat.numericValue {
                     RollingNumber(value, text: stat.text,
-                                  font: AppFont.numeric(AppFont.body.weight(.semibold)),
+                                  font: AppFont.numeric(AppFont.section),
                                   color: stat.color)
                 } else {
                     Text(stat.text)
-                        .font(AppFont.numeric(AppFont.body.weight(.semibold)))
+                        .font(AppFont.numeric(AppFont.section))
                         .foregroundStyle(stat.color)
                 }
             }
             .lineLimit(1)
             .minimumScaleFactor(0.62)
             Text(stat.label)
-                .font(AppFont.detailSmall)
+                .font(AppFont.micro)
                 .foregroundStyle(Tok.labelSecondary)
                 .lineLimit(1)
         }
         .frame(maxWidth: .infinity, alignment: .leading)
         .padding(.horizontal, 8)
-        .padding(.vertical, 6)
-        .background(Tok.sunken, in: RoundedRectangle(cornerRadius: 6))
+        .padding(.vertical, 8)
+        .background(Tok.sunken, in: RoundedRectangle(cornerRadius: Radius.sm))
         .help(stat.help)
     }
 }

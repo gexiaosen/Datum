@@ -34,17 +34,17 @@ extension StockDetailSheet {
                         }
                         // ⚠ 算不出的**单独一组**（"没能力判断" ≠ "中性"）
                         if !oscillatorSkippedKinds.isEmpty {
-                            VStack(alignment: .leading, spacing: 3) {
+                            VStack(alignment: .leading, spacing: 4) {
                                 Text("未评估（算不出 —— 不等于中性）")
-                                    .font(AppFont.detailSmall.weight(.semibold))
+                                    .font(AppFont.micro.weight(.semibold))
                                     .foregroundStyle(.secondary)
                                 ForEach(oscillatorSkippedKinds, id: \.rawValue) { k in
-                                    HStack(alignment: .top, spacing: 6) {
+                                    HStack(alignment: .top, spacing: 8) {
                                         Text(k.title)
-                                            .font(.caption2).foregroundStyle(.secondary)
+                                            .font(AppFont.micro).foregroundStyle(.secondary)
                                             .frame(width: 42, alignment: .leading)
                                         Text(o.skipped[k] ?? "")
-                                            .font(.caption2).foregroundStyle(.secondary)
+                                            .font(AppFont.micro).foregroundStyle(.secondary)
                                             .fixedSize(horizontal: false, vertical: true)
                                     }
                                 }
@@ -56,7 +56,7 @@ extension StockDetailSheet {
                     LazyVGrid(columns: [GridItem(.adaptive(minimum: 100), spacing: 8)],
                               spacing: 8) {
                         ForEach(0..<6, id: \.self) { _ in
-                            RoundedRectangle(cornerRadius: 4).fill(Tok.skeleton)
+                            RoundedRectangle(cornerRadius: Radius.xs).fill(Tok.skeleton)
                                 .frame(height: 30)
                         }
                     }
@@ -65,23 +65,23 @@ extension StockDetailSheet {
                     //   「有日K但六条全算不出」（后者含"区间无波动"，与"日K不足是**不同的原因**）。
                     Text(dailyBars.isEmpty ? "没有日K数据，算不出这些指标"
                                            : "日K 不足或区间无波动，这 6 条都算不出")
-                        .font(.caption).foregroundStyle(.secondary)
+                        .font(AppFont.caption).foregroundStyle(.secondary)
                 }
             }
         }
     }
 
     private func oscillatorCell(_ r: Oscillators.Reading) -> some View {
-        VStack(alignment: .leading, spacing: 2) {
+        VStack(alignment: .leading, spacing: 4) {
             HStack(spacing: 4) {
-                Text(r.kind.title).font(AppFont.detailSmall).foregroundStyle(.secondary)
+                Text(r.kind.title).font(AppFont.micro).foregroundStyle(.secondary)
                 Text(r.zone.title)
-                    .font(AppFont.detailSmall.weight(.semibold))
+                    .font(AppFont.micro.weight(.semibold))
                     .foregroundStyle(oscillatorZoneColor(r.zone))
             }
             Text(r.values.map { "\($0.name) \(StockFmt.num($0.value, digits: 2))" }
                     .joined(separator: " "))
-                .font(AppFont.detail).monospacedDigit()
+                .font(AppFont.caption).monospacedDigit()
                 .foregroundStyle(r.zone == .neutral ? Color.secondary : Color.primary)
                 .lineLimit(1).minimumScaleFactor(0.7)
         }
@@ -154,14 +154,14 @@ extension StockDetailSheet {
     var fundamentalCard: some View {
         if let f = stockFundamentals {
             Card("基本面", subtitle: fundamentalSubtitle(f)) {
-                VStack(alignment: .leading, spacing: 10) {
+                VStack(alignment: .leading, spacing: 12) {
                     ForEach(f.groups) { g in
                         VStack(alignment: .leading, spacing: 4) {
                             Text(g.title)
-                                .font(AppFont.detailSmall.weight(.semibold))
+                                .font(AppFont.micro.weight(.semibold))
                                 .foregroundStyle(.secondary)
                             LazyVGrid(columns: [GridItem(.adaptive(minimum: 104), spacing: 8)],
-                                      spacing: 6) {
+                                      spacing: 8) {
                                 ForEach(g.metrics, id: \.label) { m in
                                     metricCell(m.label, fundamentalText(m))
                                 }
@@ -169,7 +169,7 @@ extension StockDetailSheet {
                         }
                     }
                     CaliberTip(text: fundamentalCaliber, title: "基本面口径")
-                        .font(AppFont.detail).foregroundStyle(.secondary)
+                        .font(AppFont.caption).foregroundStyle(.secondary)
                         .fixedSize(horizontal: false, vertical: true)
                 }
             }
@@ -178,7 +178,7 @@ extension StockDetailSheet {
             //   "这一块不存在"，而不是"数据没抓"。
             Card("基本面", subtitle: "未抓取") {
                 Text("基本面数据尚未抓取 —— 设置页「个股档案」可刷新")
-                    .font(AppFont.detail).foregroundStyle(.secondary)
+                    .font(AppFont.caption).foregroundStyle(.secondary)
             }
         }
     }

@@ -36,7 +36,7 @@ struct FundFlowView: View {
                 }
             }
             ScrollView {
-                VStack(alignment: .leading, spacing: 14) {
+                VStack(alignment: .leading, spacing: 16) {
                     controls
                     if let first = rows.first, !failed {
                         summary(first)
@@ -53,22 +53,25 @@ struct FundFlowView: View {
 
     private var controls: some View {
         HStack(spacing: 12) {
+            // ⚠ 不要给 GlassSegmented 套定宽 frame（原来 210 / 180）：默认居中对齐会把胶囊
+            //   往右推半个余量，控件左缘比下方卡片靠右（切页时肉眼可见错位，同行业概念页 2026-12-23 的坑）。
+            //   按内容自适应宽度 + .fixedSize()，左缘始终贴齐 16 内容边。
             GlassSegmented(selection: $scope, options: FundFlowRankScope.allCases.map {
                 (value: $0, label: $0.title)
             })
-            .frame(width: 210)
+            .fixedSize()
             GlassSegmented(selection: $outflow, options: [
                 (value: false, label: "净流入榜"),
                 (value: true, label: "净流出榜"),
             ])
-            .frame(width: 180)
+            .fixedSize()
             Spacer(minLength: 0)
         }
     }
 
     private func summary(_ first: FundFlowRankRow) -> some View {
         let total = rows.compactMap(\.mainNet).reduce(0, +)
-        return HStack(spacing: 10) {
+        return HStack(spacing: 12) {
             summaryCell(outflow ? "净流出榜首" : "净流入榜首", first.name,
                         detail: StockFmt.signedFlow(first.mainNet),
                         color: Sem.pnl(first.mainNet))
@@ -81,25 +84,25 @@ struct FundFlowView: View {
 
     private func summaryCell(_ label: String, _ value: String,
                              detail: String, color: Color) -> some View {
-        VStack(alignment: .leading, spacing: 3) {
+        VStack(alignment: .leading, spacing: 4) {
             Text(label)
-                .font(AppFont.detailSmall)
+                .font(AppFont.micro)
                 .foregroundStyle(Tok.labelSecondary)
             Text(value)
-                .font(AppFont.numeric(AppFont.body.weight(.semibold)))
+                .font(AppFont.numeric(AppFont.section))
                 .foregroundStyle(color)
                 .lineLimit(1)
                 .minimumScaleFactor(0.7)
             if !detail.isEmpty {
                 Text(detail)
-                    .font(AppFont.detailSmall.monospacedDigit())
+                    .font(AppFont.micro.monospacedDigit())
                     .foregroundStyle(Tok.labelSecondary)
                     .lineLimit(1)
             }
         }
         .frame(maxWidth: .infinity, alignment: .leading)
-        .padding(.horizontal, 10).padding(.vertical, 8)
-        .background(Tok.sunken, in: RoundedRectangle(cornerRadius: 7))
+        .padding(.horizontal, 12).padding(.vertical, 8)
+        .background(Tok.sunken, in: RoundedRectangle(cornerRadius: Radius.sm))
     }
 
     @ViewBuilder
@@ -109,7 +112,7 @@ struct FundFlowView: View {
                 HStack(spacing: 8) {
                     ProgressView().controlSize(.small)
                     Text("加载\(scope.title)资金流向排行…")
-                        .font(AppFont.detail)
+                        .font(AppFont.caption)
                         .foregroundStyle(Tok.labelSecondary)
                 }
                 .frame(maxWidth: .infinity, minHeight: 160)
@@ -137,13 +140,13 @@ struct FundFlowView: View {
         switch c.id {
         case "rank":
             Text("\(((rows.firstIndex(where: { $0.code == r.code }) ?? 0) + 1))")
-                .font(AppFont.detailSmall.monospacedDigit())
+                .font(AppFont.micro.monospacedDigit())
                 .foregroundStyle(Tok.labelSecondary)
         case "name":
             Button {
                 open(r)
             } label: {
-                HStack(spacing: 5) {
+                HStack(spacing: 8) {
                     Text(r.name)
                         .font(AppFont.bodySmall.weight(.medium))
                         .foregroundStyle(Tok.label)

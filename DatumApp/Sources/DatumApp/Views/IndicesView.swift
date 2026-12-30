@@ -70,12 +70,12 @@ struct IndicesView: View {
 
     private func groupSection(_ group: IndexBoardGroup, items: [IndexBoardItem]) -> some View {
         VStack(alignment: .leading, spacing: 8) {
-            HStack(spacing: 6) {
+            HStack(spacing: 8) {
                 Text(group.title)
-                    .font(AppFont.body.weight(.semibold))
+                    .font(AppFont.section)
                     .foregroundStyle(Tok.label)
                 Text("\(items.count)")
-                    .font(AppFont.detailSmall.monospacedDigit())
+                    .font(AppFont.micro.monospacedDigit())
                     .foregroundStyle(Tok.labelSecondary)
                 Spacer(minLength: 0)
             }
@@ -126,7 +126,7 @@ struct IndicesView: View {
 
         return HStack(spacing: 8) {
             VStack(alignment: .leading, spacing: 4) {
-                HStack(spacing: 5) {
+                HStack(spacing: 8) {
                     Text(item.name)
                         .font(AppFont.bodySmall.weight(.semibold))
                         .foregroundStyle(Tok.label)
@@ -139,19 +139,19 @@ struct IndicesView: View {
                             .fixedSize()
                     }
                 }
-                HStack(alignment: .firstTextBaseline, spacing: 6) {
+                HStack(alignment: .firstTextBaseline, spacing: 8) {
                     Text(priceText)
-                        .font(AppFont.numeric(AppFont.body.weight(.semibold)))
+                        .font(AppFont.numeric(AppFont.section))
                         .foregroundStyle(color)
                         .monospacedDigit()
                         .lineLimit(1)
                         .minimumScaleFactor(0.75)
                     PnlText(value: pct)
-                        .font(AppFont.detailSmall)
+                        .font(AppFont.micro)
                         .lineLimit(1)
                 }
                 Text("成交额 \(amountText)")
-                    .font(AppFont.detailSmall.monospacedDigit())
+                    .font(AppFont.micro.monospacedDigit())
                     .foregroundStyle(Tok.labelSecondary)
                     .lineLimit(1)
             }
@@ -178,9 +178,9 @@ struct IndicesView: View {
         }
         .frame(height: Self.cardContentHeight, alignment: .center)
         .padding(.horizontal, 12)
-        .padding(.vertical, 10)
-        .background(Tok.cardFill, in: RoundedRectangle(cornerRadius: 9, style: .continuous))
-        .overlay(RoundedRectangle(cornerRadius: 9, style: .continuous)
+        .padding(.vertical, 12)
+        .background(Tok.cardFill, in: RoundedRectangle(cornerRadius: Radius.sm, style: .continuous))
+        .overlay(RoundedRectangle(cornerRadius: Radius.sm, style: .continuous)
             .strokeBorder(Tok.hairline, lineWidth: 0.5))
         .help(item.isAShare ? "点击查看近 5 日历史分时" : "点击查看全球行情详情")
     }

@@ -39,7 +39,7 @@ extension StockDetailSheet {
         } else {
             Card(constituentsCardTitle, subtitle: "指数成份 / 基金季报重仓股") {
                 Text(isIndexDetail ? "该指数暂无成份股数据" : "该 ETF 暂无最新季报重仓股数据")
-                    .font(AppFont.detail)
+                    .font(AppFont.caption)
                     .foregroundStyle(Tok.labelSecondary)
             }
         }
@@ -76,7 +76,7 @@ extension StockDetailSheet {
         case "rank":
             Text("\(constituentRank(item))")
         case "name":
-            VStack(alignment: .leading, spacing: 1) {
+            VStack(alignment: .leading, spacing: 4) {
                 Text(item.name)
                     .foregroundStyle(Tok.label)
                     .lineLimit(1)
