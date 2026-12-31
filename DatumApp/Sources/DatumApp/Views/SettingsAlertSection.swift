@@ -4,39 +4,29 @@ import DatumCore
 
 // MARK: - 自选提醒
 
-/// 「提醒」卡片：全局开关 + 通知授权状态 + 已配置规则一览。
+/// 「提醒」分类页（两张卡）：「通知」= 通知授权状态 + 全局暂停开关；
+/// 「已配置提醒」= 已配规则一览（含缺行情未判定提示）与缺行情横幅。
 ///
-/// ## 为什么要有这张卡
+/// ## 为什么要有这页
 /// 提醒的**设置入口**在自选列表每只票后面的铃铛上（就近、与标的绑定，这是对的），
 /// 但那样留了两个洞：
 ///   ① 想知道"我到底配了哪些提醒"要逐只票点过去 —— 自选几十只票时基本不可用；
 ///   ② 系统没允许通知时，`Notifier.send` 直接 return，提醒**静默不响**
 ///      —— 自选页的铃铛照样是"已设置"的样子，看不出任何异常。
-/// 这张卡就是这两个洞的统一出口。
+/// 这页就是这两个洞的统一出口。
 ///
 /// ## 与自选页铃铛的分工
 /// · 铃铛 = **单只票**的编辑入口（弹 `AlertEditSheet`）
-/// · 本卡 = **全局**视角（一览 / 总闸 / 通知授权）+ 从这里也能进单只票的编辑
+/// · 本页 = **全局**视角（一览 / 总闸 / 通知授权）+ 从这里也能进单只票的编辑
 extension SettingsView {
 
-    var alertsCard: some View {
-        Card("提醒") {
-            VStack(alignment: .leading, spacing: 12) {
+    /// 「通知」卡片：系统通知授权状态 + 全局暂停开关。
+    var alertsNotifyCard: some View {
+        Card("通知") {
+            VStack(alignment: .leading, spacing: Space.s12) {
                 notifyRow
                 Divider()
                 pauseRow
-                Divider()
-                skippedNoQuoteBanner
-                HStack(spacing: 8) {
-                    Text("已配置提醒").font(AppFont.bodySmall.weight(.semibold))
-                    Text("\(store.alertRulesByCode.count) 只")
-                        .font(AppFont.caption).foregroundStyle(.secondary)
-                    Spacer()
-                    Button("刷新") { store.loadAlerts() }
-                        .btnSecondary()
-                        .controlSize(.small)
-                }
-                rulesListBody
             }
         }
         // 每次进设置页向系统查一次授权状态（用户可能刚在系统设置里改过）
@@ -44,21 +34,47 @@ extension SettingsView {
             // ⚠ **先把数据读进缓存再查授权**：`rulesList` 读的是 `store.alertRulesByCode` /
             //   `store.watchItems`（内存快照），而快照不一定已被自选页填过 —— 设置窗口是独立 scene，
             //   第一次只开设置不进自选 ⇒ 快照全空 ⇒ 一览显示"还没有配置任何提醒"。
-            //   ⇒ 进这张卡就自己加载（`loadWatch` 内部含 `loadAlerts`，名称/规则/时间窗一次读齐）。
+            //   ⇒ 进这页就自己加载（`loadWatch` 内部含 `loadAlerts`，名称/规则/时间窗一次读齐）。
             store.loadWatch()
             await refreshNotifyStatus()
         }
     }
 
+    /// 「已配置提醒」卡片：规则一览 + 刷新 + 缺行情提示。
+    var alertsRulesCard: some View {
+        Card("已配置提醒") {
+            VStack(alignment: .leading, spacing: Space.s12) {
+                skippedNoQuoteBanner
+                HStack(spacing: Space.s8) {
+                    Text(rulesHeaderText)
+                        .font(AppFont.caption)
+                        .foregroundStyle(.secondary)
+                    Spacer(minLength: Space.s8)
+                    Button("刷新") { store.loadAlerts() }
+                        .btnSecondary()
+                }
+                rulesListBody
+            }
+        }
+    }
+
+    /// 规则卡头部摘要：有规则报只数，空态直接给行动提示（不再在卡内重复一行空态文案）。
+    private var rulesHeaderText: String {
+        let n = store.alertRulesByCode.count
+        return n == 0 ? "暂无提醒，请在自选列表点铃铛添加" : "共 \(n) 只"
+    }
+
     // MARK: 通知授权
 
     private var notifyRow: some View {
-        HStack(spacing: 8) {
+        HStack(spacing: Space.s12) {
             Image(systemName: notifyStatus == true ? "bell.badge.fill" : "bell.slash")
+                .font(AppFont.glyph(16))
+                .frame(width: 20)
                 .foregroundStyle(notifyStatus == true ? AnyShapeStyle(Sem.warn)
                                                       : AnyShapeStyle(Tok.dim))
-            VStack(alignment: .leading, spacing: 4) {
-                Text("系统通知").font(AppFont.bodySmall.weight(.semibold))
+            VStack(alignment: .leading, spacing: Space.s4) {
+                Text("系统通知").font(AppFont.body)
                 // ⚠ 这里是 `String` → `Text` 走 verbatim 重载，**不解析 Markdown**
                 //   （星号会原样显示）。要粗体得用字符串字面量 —— 见 SettingsReplaySection 的同类说明。
                 Text(notifyHint).font(AppFont.caption).foregroundStyle(.secondary)
@@ -140,9 +156,9 @@ extension SettingsView {
     // MARK: 总闸
 
     private var pauseRow: some View {
-        VStack(alignment: .leading, spacing: 4) {
+        VStack(alignment: .leading, spacing: Space.s4) {
             Toggle(isOn: $alertsPaused) {
-                Text("暂停全部提醒").font(AppFont.bodySmall.weight(.semibold))
+                Text("暂停全部提醒").font(AppFont.body)
             }
             .toggleStyle(.switch)
             Text(alertsPaused ? "已暂停，所有提醒不弹" : "打开后暂停全部提醒")
@@ -162,10 +178,12 @@ extension SettingsView {
     @ViewBuilder
     private var skippedNoQuoteBanner: some View {
         if notifySkippedNoQuote > 0 {
-            HStack(alignment: .top, spacing: 8) {
+            HStack(alignment: .top, spacing: Space.s8) {
                 Image(systemName: "wifi.exclamationmark")
+                    .font(AppFont.glyph(12))
                     .foregroundStyle(Sem.warn)
-                VStack(alignment: .leading, spacing: 4) {
+                    .frame(width: 14, height: 14)
+                VStack(alignment: .leading, spacing: Space.s4) {
                     Text("最近一轮有「\(notifySkippedNoQuote) 只」已配提醒的票没拿到行情，未做判定")
                         .font(AppFont.caption)
                     Text("持续出现请到「数据健康」检查数据源")
@@ -173,7 +191,7 @@ extension SettingsView {
                         .fixedSize(horizontal: false, vertical: true)
                 }
             }
-            .padding(8)
+            .padding(Space.s8)
             // ⚠ 底色走 Tok 的语义色出口（`theme_tint` 护栏盯着"彩底不许裸透明度"）
             .background(Tok.tint(Sem.warn, .block), in: RoundedRectangle(cornerRadius: Radius.sm))
         }
@@ -193,18 +211,15 @@ extension SettingsView {
         let names = Dictionary(store.watchItems.map { ($0.code, $0.displayName) },
                                uniquingKeysWith: { a, _ in a })
 
-        if codes.isEmpty {
-            Text("暂无提醒，请在自选列表点铃铛添加")
-                .font(AppFont.caption).foregroundStyle(.secondary)
-        } else {
-            VStack(alignment: .leading, spacing: 8) {
+        if !codes.isEmpty {
+            VStack(alignment: .leading, spacing: Space.s8) {
                 ForEach(codes, id: \.self) { code in
                     alertRow(code: code,
                              name: names[code] ?? "",
                              rules: rules[code] ?? [],
                              window: store.alertWindowsByCode[code] ?? .anytime)
                     if code != codes.last {
-                        Divider().padding(.leading, 24)
+                        Divider().padding(.leading, Space.s24)
                     }
                 }
             }
@@ -213,13 +228,15 @@ extension SettingsView {
 
     private func alertRow(code: String, name: String,
                           rules: [AlertRule], window: AlertWindow) -> some View {
-        HStack(alignment: .top, spacing: 8) {
+        HStack(alignment: .top, spacing: Space.s8) {
             Image(systemName: "bell.fill")
+                .font(AppFont.glyph(12))
                 .foregroundStyle(Sem.warn)
-                .padding(.top, 4)
-            VStack(alignment: .leading, spacing: 4) {
-                HStack(spacing: 8) {
-                    Text(name.isEmpty ? code : "\(code) \(name)").bold()
+                .frame(width: 16, height: 16)
+            VStack(alignment: .leading, spacing: Space.s4) {
+                HStack(spacing: Space.s8) {
+                    Text(name.isEmpty ? code : "\(code) \(name)")
+                        .font(AppFont.body.weight(.medium))
                     Text(window.title)
                         .font(AppFont.caption)
                         .foregroundStyle(.secondary)
@@ -233,7 +250,6 @@ extension SettingsView {
             Button("编辑") { alertEdit = AlertEditTarget(code: code, name: name) }
                 .btnSecondary()
         }
-        .font(AppFont.bodySmall)
     }
 
     /// 规则 → 一行摘要。

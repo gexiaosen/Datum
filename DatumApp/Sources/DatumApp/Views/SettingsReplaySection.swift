@@ -18,7 +18,7 @@ extension SettingsView {
     private var cacheStatus: some View {
         VStack(alignment: .leading, spacing: 4) {
             HStack(spacing: 8) {
-                Text("日K缓存").font(AppFont.bodySmall.weight(.semibold))
+                Text("日K缓存").font(AppFont.body.weight(.medium))
                 Spacer()
                 Button("刷新") { store.refreshReplayCache() }
                     .btnSecondary()

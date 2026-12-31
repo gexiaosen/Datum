@@ -226,20 +226,19 @@ enum BtnRole { case primary, secondary, danger, dangerFilled }
 ///   ⇒ 保持现状（32pt 胶囊），别再在行高上折腾。
 // MARK: - 侧栏标签（clear 玻璃 pill）
 
-/// 两扇窗口共用的侧栏行：18pt 图标列 + 13pt 文字，选中 = 中性灰 pill + 0.5pt 描边。
+/// 两扇窗口共用的侧栏行：17pt 图标列 + 13pt 文字，选中 = 品牌胶囊 + 反白（主窗口 14 页与设置 7 类同一套）。
 ///
 /// ⚠ 不用原生 `List(selection:)`：系统选中胶囊在 macOS 26 上不吃 `.tint`，
-///   也做不出「不上色玻璃 pill」观感。这里自绘按钮，点击/悬停/选中都在一处。
+///   也做不出「品牌胶囊 + 自绘描线图标」观感。这里自绘按钮，点击/悬停/选中都在一处。
 struct SidebarTab: View {
     let title: String
-    let icon: String
+    /// SF Symbol 回退名（传了 `glyph` 时不使用）
+    var icon: String = ""
     let isSelected: Bool
-    /// 设置窗口专用：精简单形图标（无底色 / 无描边），只保留选中品牌蓝 / 未选中次级灰。
-    var iconTile: Bool = false
-    /// 主窗口定制图标（版本 A 极简线性）；传 nil 时回退到 SF Symbol `icon`
+    /// 定制图标（版本 A 极简线性）；传 nil 时回退到 SF Symbol `icon`
     var glyph: SidebarGlyph? = nil
-    /// 行高：主窗口 14 页用 32（2026-12-30 统一），设置窗口保持 36
-    var rowHeight: CGFloat = 36
+    /// 行高：30 紧凑 → 32（2026-12-30 统一，两扇窗口同一档）
+    var rowHeight: CGFloat = 32
     /// 同一扇窗口共享的选中胶囊命名空间；nil 时保持独立行背景的兼容行为。
     var selectionNamespace: Namespace.ID? = nil
     let action: () -> Void
@@ -254,20 +253,8 @@ struct SidebarTab: View {
     private var selectedBackground: some View {
         if let selectionNamespace {
             // 同一窗口只有一个选中项，共用固定 ID 才能把旧位置与新位置连成一次移动。
-            selectedPill.matchedGeometryEffect(id: "active-sidebar-tab", in: selectionNamespace)
-        } else {
-            selectedPill
-        }
-    }
-
-    /// 主窗口：品牌胶囊（选中 = 全页唯一强调色，文字 / 图标走 `Tok.onAccent` 反白）。
-    /// 设置窗口（`iconTile`）：沿用中性玻璃 pill，不动它的观感。
-    @ViewBuilder
-    private var selectedPill: some View {
-        if iconTile {
-            shape
-                .fill(Tok.cardFill)
-                .overlay(shape.strokeBorder(Tok.hairline, lineWidth: 0.5))
+            Capsule().fill(Sem.brand)
+                .matchedGeometryEffect(id: "active-sidebar-tab", in: selectionNamespace)
         } else {
             Capsule().fill(Sem.brand)
         }
@@ -276,14 +263,7 @@ struct SidebarTab: View {
     var body: some View {
         Button(action: action) {
             HStack(spacing: 12) {
-                if iconTile {
-                    Image(systemName: icon)
-                        .font(AppFont.glyph(16))
-                        .fontWeight(isSelected ? .semibold : .medium)
-                        .symbolRenderingMode(.monochrome)
-                        .foregroundStyle(isSelected ? Sem.brand : Tok.labelSecondary)
-                        .frame(width: 18)
-                } else if let glyph {
+                if let glyph {
                     SidebarGlyphView(glyph: glyph, isSelected: isSelected, size: 17)
                         .id(isSelected)
                         .frame(width: 17)
@@ -296,7 +276,7 @@ struct SidebarTab: View {
                 Text(title)
                     .font(AppFont.body)
                     .fontWeight(isSelected ? .semibold : .regular)
-                    .foregroundStyle(isSelected && !iconTile ? Tok.onAccent : Tok.label)
+                    .foregroundStyle(isSelected ? Tok.onAccent : Tok.label)
                     .lineLimit(1)
                 Spacer(minLength: 0)
             }
@@ -453,43 +433,25 @@ extension View {
 enum CardProminence { case hero, standard, subtle }
 
 struct CardSurface: ViewModifier {
-    /// 设置窗口是“整页一张卡”：卡片高度被拉到视口，画描边会得到一个包住大片空白的大框。
-    /// 该子树通过环境关闭描边；主窗口的数据卡保持描边。
-    @Environment(\.cardSurfaceBordered) private var bordered
-
     private var shape: RoundedRectangle {
         RoundedRectangle(cornerRadius: Radius.card, style: .continuous)
     }
 
     func body(content: Content) -> some View {
-        // 2026-12-30 统一材质：卡面只留「fill + 0.5pt 受光边」两件。
+        // 2026-12-30 统一材质：卡面只留「fill + 0.5pt 受光边」两件（两扇窗口同一档）。
         // 不再投影、不再额外描边 —— 阴影只留给浮层（popover / sheet / 菜单 / toast），
         // 层级靠「卡面 vs 空气底」的明度差区分，界面更安静、滚动也不需要离屏模糊。
         // 玻璃只留给控制层（顶栏圆钮、侧栏、浮条），卡片永不叠玻璃。
         content
             .background(shape.fill(Tok.cardFill))
             .overlay {
-                if bordered {
-                    shape
-                        .strokeBorder(
-                            LinearGradient(colors: [Tok.rim, Color.clear],
-                                           startPoint: .top, endPoint: .bottom),
-                            lineWidth: 0.5)
-                        .allowsHitTesting(false)
-                }
+                shape
+                    .strokeBorder(
+                        LinearGradient(colors: [Tok.rim, Color.clear],
+                                       startPoint: .top, endPoint: .bottom),
+                        lineWidth: 0.5)
+                    .allowsHitTesting(false)
             }
-    }
-}
-
-private struct CardSurfaceBorderedKey: EnvironmentKey {
-    static let defaultValue = true
-}
-
-extension EnvironmentValues {
-    /// 卡片是否绘制 hairline（设置窗口整页卡可关闭）
-    var cardSurfaceBordered: Bool {
-        get { self[CardSurfaceBorderedKey.self] }
-        set { self[CardSurfaceBorderedKey.self] = newValue }
     }
 }
 
@@ -564,6 +526,7 @@ struct GlassSegmented<T: Hashable>: View {
     /// 在同一事务里插拔 → 系统把它当成同一块从旧位置滑到新位置（open-ui 的滑动胶囊）。
     @Namespace private var pill
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @Environment(\.isEnabled) private var isEnabled
 
     var body: some View {
         HStack(spacing: 4) {
@@ -591,6 +554,8 @@ struct GlassSegmented<T: Hashable>: View {
         }
         .padding(4)
         .glassEffect(.regular.interactive(), in: Capsule())
+        // 不可用（如「轮播间隔」被固定显示接管）：整颗降低不透明度，给出明确受限反馈
+        .opacity(isEnabled ? 1 : 0.45)
     }
 
     @ViewBuilder

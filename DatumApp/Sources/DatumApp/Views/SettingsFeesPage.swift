@@ -1,7 +1,7 @@
 import SwiftUI
 import DatumCore
 
-/// 设置 › 费率：股票 / 场内基金（ETF）佣金、最低佣金与基金持有费。
+/// 设置 › 交易与回测：股票 / 场内基金（ETF）佣金、最低佣金与基金持有费。
 ///
 /// 股票与基金分开配置；最低佣金支持 免5 / 1 / 2 / 5 元。
 /// 「基金持有费」默认 0：场内 ETF 的管理费、托管费按日从基金净值扣除，
@@ -39,8 +39,8 @@ struct SettingsFeesPage: View {
                     field("基金持有费", "%/年", value: $draft.fundHoldingAnnualPct, digits: 2)
                 }
                 Text("免5 无下限；ETF 持有费一般填 0。")
-                    .font(AppFont.micro)
-                    .foregroundStyle(.tertiary)
+                    .font(AppFont.caption)
+                    .foregroundStyle(.secondary)
             }
             .frame(maxWidth: .infinity, alignment: .leading)
         }

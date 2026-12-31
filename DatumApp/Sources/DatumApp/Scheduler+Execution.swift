@@ -106,7 +106,7 @@ extension Scheduler {
         // 收盘后指标快照
         //
         // ⚠ 同样**独立任务**（理由见 `IndicatorSnapshotJob` 类注释）：收盘后派生数据，
-        //   失败与其它任务互不影响。历史库滞后类失败的文案**指向"设置 › 数据 › 历史日K缓存"**
+        //   失败与其它任务互不影响。历史库滞后类失败的文案**指向"设置 › 数据与缓存 › 历史日K缓存"**
         //   （需要用户动作，自动重试补不出来 —— 见该 Job 的 Failure 注释）。
         if task.id == "indsnap" {
             runningTask = Swift.Task.detached(priority: .userInitiated) { [weak self] in

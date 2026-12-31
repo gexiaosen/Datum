@@ -308,7 +308,7 @@ struct IndicatorScreenerView: View {
             }
             // 两段数据依赖拆成两条，替代原先一整段“①…②…”长句
             VStack(alignment: .leading, spacing: 4) {
-                Label("设置 › 数据 › 历史日K缓存：下载日K缓存（首次必须）", systemImage: "1.circle")
+                Label("设置 › 数据与缓存 › 历史日K缓存：下载日K缓存（首次必须）", systemImage: "1.circle")
                 Label("收盘后 \(ScheduleTimes.shared.clock("indsnap")) 自动计算快照", systemImage: "2.circle")
             }
             .font(AppFont.caption)

@@ -1,13 +1,16 @@
 import SwiftUI
 
-/// 侧栏 14 项定制图标（版本 A：极简线性，1.5 单位圆头描边）。
+/// 侧栏定制图标（版本 A：极简线性，1.5 单位圆头描边）。
 ///
-/// 每个图形按中文含义设计，统一取 24×24 网格；`SidebarGlyphShape` 把全部子路径拼成
+/// 主窗口 14 页 + 设置窗口 6 类共用同一套 24×24 网格与描线口径
+/// （设置的「ETF 异动」直接复用 `.etf`）；`SidebarGlyphShape` 把全部子路径拼成
 /// 一条路径，由 `progress` 驱动描线生长（切换页面时选中项从 0 画到 1）。
 nonisolated enum SidebarGlyph: String, CaseIterable {
     case dashboard, watch
     case indices, breadth, hot, limit, longhu, fund, industry, tzero
     case rotation, etf, indicators, board
+    // 设置窗口分类（与主窗口同一套线宽 / 网格）
+    case settingsGeneral, settingsAlerts, settingsFees, settingsSources, settingsAbout
 }
 
 nonisolated struct SidebarGlyphShape: Shape {
@@ -178,6 +181,49 @@ nonisolated struct SidebarGlyphShape: Shape {
             path.addCurve(to: P(12.9, 12.7), control1: P(13.7, 12.2), control2: P(13.3, 12.7))
             path.addCurve(to: P(12.0, 8.0), control1: P(13.1, 11.4), control2: P(13.1, 9.7))
             path.closeSubpath()
+
+        case .settingsGeneral:
+            // 通用：三条滑杆（设置页「通用」分类）
+            addLine(&path, [(3.8, 6.8), (20.2, 6.8)])
+            addCircle(&path, 15.0, 6.8, 2.0)
+            addLine(&path, [(3.8, 12.0), (20.2, 12.0)])
+            addCircle(&path, 9.0, 12.0, 2.0)
+            addLine(&path, [(3.8, 17.2), (20.2, 17.2)])
+            addCircle(&path, 14.4, 17.2, 2.0)
+
+        case .settingsAlerts:
+            // 提醒：铃铛
+            path.move(to: P(7.2, 16.8))
+            path.addLine(to: P(7.2, 11.4))
+            path.addCurve(to: P(12.0, 4.0), control1: P(7.2, 7.2), control2: P(9.2, 4.0))
+            path.addCurve(to: P(16.8, 11.4), control1: P(14.8, 4.0), control2: P(16.8, 7.2))
+            path.addLine(to: P(16.8, 16.8))
+            addLine(&path, [(4.8, 16.8), (19.2, 16.8)])
+            path.move(to: P(10.2, 19.4))
+            path.addCurve(to: P(13.8, 19.4), control1: P(10.8, 21.2), control2: P(13.2, 21.2))
+
+        case .settingsFees:
+            // 交易与回测：百分号
+            addLine(&path, [(7.2, 16.8), (16.8, 7.2)])
+            addCircle(&path, 8.4, 8.4, 2.2)
+            addCircle(&path, 15.6, 15.6, 2.2)
+
+        case .settingsSources:
+            // 数据与缓存：数据库圆柱
+            path.addEllipse(in: CGRect(x: ox + 5.0 * s, y: oy + 3.8 * s,
+                                       width: 14.0 * s, height: 4.8 * s))
+            addLine(&path, [(5.0, 6.2), (5.0, 17.4)])
+            addLine(&path, [(19.0, 6.2), (19.0, 17.4)])
+            path.move(to: P(5.0, 17.4))
+            path.addCurve(to: P(19.0, 17.4), control1: P(5.0, 21.5), control2: P(19.0, 21.5))
+            path.move(to: P(5.0, 11.9))
+            path.addCurve(to: P(19.0, 11.9), control1: P(5.0, 15.0), control2: P(19.0, 15.0))
+
+        case .settingsAbout:
+            // 关于：信息圆圈
+            addCircle(&path, 12.0, 12.0, 8.4)
+            addCircle(&path, 12.0, 8.2, 0.8)
+            addLine(&path, [(12.0, 11.2), (12.0, 16.4)])
         }
 
         return path

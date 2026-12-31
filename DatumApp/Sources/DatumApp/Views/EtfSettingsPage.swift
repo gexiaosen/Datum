@@ -1,7 +1,7 @@
 import SwiftUI
 import DatumCore
 
-/// 设置 › ETF 异动：参数的唯一编辑入口。
+/// 设置 › 策略 › ETF 异动：参数的唯一编辑入口。
 ///
 /// 页面只保留开关与最常调的 4 个阈值；其余细项折叠在「高级参数」里。
 /// 布局固定两列，避免设置窗口默认宽度下多列数字输入框互相挤压或截断标签。
@@ -14,8 +14,8 @@ struct EtfSettingsPage: View {
     @State private var saved = false
 
     private let columns = [
-        GridItem(.flexible(minimum: 160), spacing: 24, alignment: .leading),
-        GridItem(.flexible(minimum: 160), spacing: 24, alignment: .leading),
+        GridItem(.flexible(minimum: 160), spacing: Space.s16, alignment: .leading),
+        GridItem(.flexible(minimum: 160), spacing: Space.s16, alignment: .leading),
     ]
 
     var body: some View {
@@ -44,7 +44,7 @@ struct EtfSettingsPage: View {
 
     private var switchCard: some View {
         Card("开关") {
-            LazyVGrid(columns: columns, alignment: .leading, spacing: 12) {
+            LazyVGrid(columns: columns, alignment: .leading, spacing: Space.s12) {
                 Toggle("盘中监测", isOn: $draft.enabled)
                     .toggleStyle(.switch)
                 Toggle("系统通知", isOn: $draft.notifyEnabled)
@@ -56,6 +56,7 @@ struct EtfSettingsPage: View {
                     .toggleStyle(.switch)
                     .help("标准窗口内单只 ETF 明显放量并确认方向")
             }
+            .font(AppFont.body)
             .frame(maxWidth: .infinity, alignment: .leading)
         }
     }
@@ -85,19 +86,14 @@ struct EtfSettingsPage: View {
                             field("基线天数", "交易日", value: intBinding($draft.baselineDays), digits: 0)
                             field("窗口长度", "分钟", value: intBinding($draft.windowMinutes), digits: 0)
                         }
-                        HStack(spacing: 12) {
+                        HStack(spacing: Space.s12) {
                             Text("统计口径")
-                                .font(AppFont.bodySmall)
+                                .font(AppFont.body)
                                 .foregroundStyle(.secondary)
-                            Picker("", selection: $draft.baselineStat) {
-                                ForEach(EtfBaselineStat.allCases, id: \.self) { s in
-                                    Text(s.title).tag(s)
-                                }
-                            }
-                            .labelsHidden()
-                            .pickerStyle(.segmented)
-                            .frame(maxWidth: 240)
-                            Spacer(minLength: 0)
+                            Spacer(minLength: Space.s8)
+                            GlassSegmented(selection: $draft.baselineStat,
+                                           options: EtfBaselineStat.allCases.map { ($0, $0.title) })
+                                .fixedSize()
                         }
                     }
                     Divider()

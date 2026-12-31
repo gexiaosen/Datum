@@ -295,7 +295,7 @@ struct AppShellView: View {
                 NSApp.activate(ignoringOtherApps: true)
             }
             AppDelegate.openSettingsWindow = {
-                UserDefaults.standard.set(SettingsCategory.dashboard.rawValue, forKey: "settings.category")
+                UserDefaults.standard.set(SettingsCategory.general.rawValue, forKey: "settings.category")
                 NSApp.activate(ignoringOtherApps: true)
                 openSettings()
             }

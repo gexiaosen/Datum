@@ -1,15 +1,16 @@
 import SwiftUI
 import DatumCore
 
-// MARK: - 调度设置（设置窗口的「调度」分类页）
+// MARK: - 启动与调度（设置 › 通用 的第三张卡）
 //
-// ⚠ 这是**分类页不是弹窗**（同一动作不留两条入口，旧的 `ScheduleSheet` 弹窗已删）。
+// ⚠ 这是设置页的**卡片不是弹窗**（同一动作不留两条入口，旧的 `ScheduleSheet` 弹窗已删）。
 //
 //   **2026-10-27 第二次收：时刻清单从前台撤掉（连只读版也不留）。**
 //     依据不是"用不到改"，而是**同一份信息不留两处** —— 主窗口左下角那一栏的
 //     「调度任务」popover（`AppShellView.scheduleTaskList`）已经列出
 //     **时刻 + 今日状态 + 失败原因**，设置页这份只有时刻，是它的弱化副本。
-//     于是这一页只剩"要不要让它自己跑"这一件事 —— 分类名随之改成「自动化」。
+//   **2026-12-31：原「自动化」分类并入「通用」，卡片标题改为「启动与调度」** ——
+//     它只回答"要不要让它自己跑"和"重启后回不回来"两件事，与菜单栏行情、图表同属偏好。
 //   ⚠ 时刻默认只改 `DatumCore.ScheduleCatalog` 的出厂表。旧版自定义继续生效，
 //     但只在存在覆盖时显示「当前 / 出厂」差异和恢复入口；没有覆盖时不重复侧栏清单。
 
@@ -23,7 +24,7 @@ struct ScheduleSettingsPage: View {
     @State private var launchError: String?
 
     var body: some View {
-        Card("自动化") {
+        Card("启动与调度") {
             VStack(alignment: .leading, spacing: 16) {
                 toggles
                 if !times.customEntries.isEmpty {
@@ -46,7 +47,7 @@ struct ScheduleSettingsPage: View {
     private var legacyOverrides: some View {
         VStack(alignment: .leading, spacing: 12) {
             Label("当前仍在使用旧版自定义时间", systemImage: "clock.arrow.circlepath")
-                .font(AppFont.bodySmall.weight(.semibold))
+                .font(AppFont.body.weight(.medium))
                 .foregroundStyle(Sem.warn)
             ForEach(times.customEntries, id: \.key) { entry in
                 if let task = ScheduleCatalog.task(entry.key) {
@@ -68,9 +69,8 @@ struct ScheduleSettingsPage: View {
 
     /// 「自动调度」与「开机自启」是同一类决策（**这套调度存不存在**），上下两条排开。
     ///
-    /// ⚠ 开机自启为什么留在这一页而不是「通用」：它不是应用偏好，而是这一页所有时刻
-    ///   能不能发生的 precondition —— 调度全部跑在进程内定时器上，App 没回来，
-    ///   列在这里的 4 个时点一个都不会执行。
+    /// ⚠ 开机自启与自动调度同卡：它不是独立的启动偏好，而是调度能不能发生的 precondition ——
+    ///   调度全部跑在进程内定时器上，App 没回来，列在这里的 4 个时点一个都不会执行。
     private var toggles: some View {
         VStack(alignment: .leading, spacing: 12) {
             toggleRow(title: "自动调度",
@@ -97,21 +97,19 @@ struct ScheduleSettingsPage: View {
 
     private func toggleRow(title: String, note: String, isOn: Binding<Bool>,
                            disabled: Bool, help: String) -> some View {
-        HStack(alignment: .top, spacing: 12) {
-            Toggle("", isOn: isOn)
-                .toggleStyle(.switch)
-                .labelsHidden()
-                .disabled(disabled)
-            VStack(alignment: .leading, spacing: 4) {
-                Text(title).font(AppFont.bodySmall.weight(.semibold))
-                if !note.isEmpty {
-                    Text(note)
-                        .font(AppFont.caption)
-                        .foregroundStyle(launchError != nil && title.contains("开机") ? Sem.warn : .secondary)
-                        .fixedSize(horizontal: false, vertical: true)
-                }
+        // 与「提醒 → 暂停全部提醒」同一形态：标签在左、开关在右，说明在下一行
+        VStack(alignment: .leading, spacing: Space.s4) {
+            Toggle(isOn: isOn) {
+                Text(title).font(AppFont.body)
             }
-            Spacer(minLength: 0)
+            .toggleStyle(.switch)
+            .disabled(disabled)
+            if !note.isEmpty {
+                Text(note)
+                    .font(AppFont.caption)
+                    .foregroundStyle(launchError != nil && title.contains("开机") ? Sem.warn : .secondary)
+                    .fixedSize(horizontal: false, vertical: true)
+            }
         }
         .frame(maxWidth: .infinity, alignment: .leading)
         .help(help)

@@ -8,7 +8,7 @@ struct StockKLineChart: View {
     let items: [KLineItem]
     let minute: [MinutePoint]
     let period: KLinePeriod
-    /// 副图画成交量还是成交额（设置 › 显示 › 图表）。
+    /// 副图画成交量还是成交额（设置 › 通用 › 图表）。
     @AppStorage(ChartSubPlot.defaultsKey) private var subPlotRaw = ChartSubPlot.volume.rawValue
     /// 标的代码 —— **Y 轴刻度小数位**按它定档（场内基金 3 位，见 `StockFmt.priceDigits`）。
     /// 默认空 = 按股票档出数（只影响行情 Y 轴刻度，K 线本体不受影响）。

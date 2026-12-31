@@ -42,10 +42,10 @@ public enum IndicatorSnapshotJob {
             switch self {
             case .historyEmpty:
                 // ⚠ 不写"稍后重试"：重试补不出历史，要的是用户去设置页动作
-                return "历史K线库为空，指标窗口算不出来 —— 请到 设置 › 数据 › 历史日K缓存 下载后重试"
+                return "历史K线库为空，指标窗口算不出来 —— 请到 设置 › 数据与缓存 › 历史日K缓存 下载后重试"
             case .historyStale(let latest, let today, let gapDays):
                 return "历史K线库滞后（最新 \(latest)，期望 \(today)，缺 \(gapDays) 个交易日）——"
-                    + "请到 设置 › 数据 › 历史日K缓存 补下后重试"
+                    + "请到 设置 › 数据与缓存 › 历史日K缓存 补下后重试"
             case .lowCoverage(let ratio, let requested, let returned):
                 return "全量行情覆盖率仅 \(DataSources.pct1(ratio))（请求 \(requested) / 返回 \(returned)），"
                     + "低于阻断阈值 \(DataQualityGate.minQuoteCoverage)，本轮不落库"

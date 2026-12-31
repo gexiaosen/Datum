@@ -110,8 +110,8 @@ enum VisualSnapshot {
                 try? await Task.sleep(for: .seconds(0.6))
             }
 
-            // 设置窗口（两种分类）
-            UserDefaults.standard.set("schedule", forKey: "settings.category")
+            // 设置窗口（通用 / 提醒 / 数据与缓存 / 关于 四类）
+            UserDefaults.standard.set(SettingsCategory.general.rawValue, forKey: "settings.category")
             if openSettingsViaMenu() {
                 try? await Task.sleep(for: .seconds(1.6))
                 if let settings = settingsWindow() {
@@ -119,14 +119,14 @@ enum VisualSnapshot {
                     settings.makeKeyAndOrderFront(nil)
                     settings.setContentSize(SheetMetrics.settingsWindow)
                     try? await Task.sleep(for: .seconds(0.8))
-                    await snap(window: settings, to: out, name: "settings-schedule")
-                    UserDefaults.standard.set("dashboard", forKey: "settings.category")
+                    await snap(window: settings, to: out, name: "settings-general")
+                    UserDefaults.standard.set(SettingsCategory.alerts.rawValue, forKey: "settings.category")
                     try? await Task.sleep(for: .seconds(1.0))
-                    await snap(window: settings, to: out, name: "settings-display")
-                    UserDefaults.standard.set("sources", forKey: "settings.category")
+                    await snap(window: settings, to: out, name: "settings-alerts")
+                    UserDefaults.standard.set(SettingsCategory.sources.rawValue, forKey: "settings.category")
                     try? await Task.sleep(for: .seconds(1.0))
                     await snap(window: settings, to: out, name: "settings-sources")
-                    UserDefaults.standard.set("about", forKey: "settings.category")
+                    UserDefaults.standard.set(SettingsCategory.about.rawValue, forKey: "settings.category")
                     try? await Task.sleep(for: .seconds(1.0))
                     await snap(window: settings, to: out, name: "settings-about")
                     settings.orderOut(nil)

@@ -36,9 +36,9 @@ extension SettingsView {
     /// 数据健康卡下半部：取数日志摘要 + 默认折叠的原始日志。
     var diagnosticsSection: some View {
         let _ = diagTick
-        return VStack(alignment: .leading, spacing: 12) {
-            HStack(spacing: 8) {
-                Text("取数日志").font(AppFont.bodySmall.weight(.semibold))
+        return VStack(alignment: .leading, spacing: Space.s12) {
+            HStack(spacing: Space.s8) {
+                Text("取数日志").font(AppFont.body.weight(.medium))
                 Text("库内保留 30 天").font(AppFont.caption).foregroundStyle(.secondary)
                 Spacer(minLength: 0)
             }
@@ -99,7 +99,7 @@ extension SettingsView {
         // ⚠ 用 `VStack` 包而不是裸 HStack：既要一行按钮，又要下面的「覆盖范围」提示
         //   ⇒ 多语句的 some View 必须**显式 return**（Swift 只在单表达式时隐式返回）。
         VStack(alignment: .leading, spacing: 4) {
-        HStack(spacing: 8) {
+        HStack(spacing: Space.s8) {
             Button {
                 diagStore.reload()
                 diagTick += 1
@@ -107,7 +107,7 @@ extension SettingsView {
                 Label(diagStore.loadedAt == nil ? "加载日志" : "刷新",
                       systemImage: "arrow.clockwise")
             }
-            .buttonStyle(.borderless)
+            .btnSecondary()
             .disabled(diagStore.isLoading)
 
             if diagStore.loadedAt != nil {
@@ -161,9 +161,11 @@ extension SettingsView {
     ///   配在 8% 透明度的淡色底上 ⇒ 浅色外观下白字压浅底、几乎看不见。
     ///   正确写法与 `LightBadge` / `SignalTag` 一致：淡底 + **语义色本身**当文字色。
     private func badgeText(_ text: String, color: Color) -> some View {
+        // 与主窗口 `LightBadge` 同一套徽章度量：12pt Semibold、高 22、淡底胶囊
         Text(text)
-            .font(AppFont.caption)
-            .padding(.horizontal, 8).padding(.vertical, 4)
+            .font(AppFont.bodySmall.weight(.semibold))
+            .frame(height: 22)
+            .padding(.horizontal, Space.s12)
             .background(Tok.tint(color, .block), in: Capsule())
             .foregroundStyle(color)
     }
@@ -189,7 +191,7 @@ extension SettingsView {
     ///   筛选条就永远不会出现（死代码）。选中态直接读 `diagStore.diagFilter`
     ///   （不另存一份 `@State` —— 两份状态早晚不一致）。
     private var filterBar: some View {
-        DiagChipFlow(hSpacing: 6, vSpacing: 6) {
+        DiagChipFlow(hSpacing: Space.s8, vSpacing: Space.s8) {
             Text("只看").font(AppFont.caption).foregroundStyle(.secondary)
             filterChip("", label: "全部", count: diagStore.totalCount)
             ForEach(chipEvents) { ec in
@@ -216,8 +218,8 @@ extension SettingsView {
 
     /// 一枚筛选胶囊。
     ///
-    /// ⚠ 选中态用 `Tok.tint(Sem.brand, .strong)` 打底（与侧栏选中项 / 日期格**同一档**）——
-    ///   筛选选中哪一类必须**一眼可见**，只改文字 tint 太弱。
+    /// 与全站主选中态同一套语言：选中 = 品牌实底胶囊 + `Tok.onAccent` 反白；
+    /// 未选中 = `Tok.chip` 淡底胶囊 + 次级文字（不再是圆角框 + 蓝色淡底的特例）。
     @ViewBuilder
     private func filterChip(_ event: String, label: String, count: Int) -> some View {
         let selected = diagStore.diagFilter == event
@@ -227,20 +229,18 @@ extension SettingsView {
             diagStore.setFilter(event)
             diagTick += 1
         } label: {
-            HStack(spacing: 4) {
+            HStack(spacing: Space.s4) {
                 Text(label)
+                    .foregroundStyle(selected ? Tok.onAccent : Color.secondary)
                 Text(Self.grouped(count))
                     .font(AppFont.micro.monospacedDigit())
-                    .foregroundStyle(.secondary)
+                    .foregroundStyle(selected ? Tok.onAccent : Color.secondary)
             }
-            .font(AppFont.caption)
-            .padding(.horizontal, 8)
-            .padding(.vertical, 4)
-            .background(RoundedRectangle(cornerRadius: Radius.sm, style: .continuous)
-                .fill(selected ? Tok.tint(Sem.brand, .strong) : Color.clear))
-            .overlay(RoundedRectangle(cornerRadius: Radius.sm, style: .continuous)
-                .strokeBorder(selected ? Color.clear : Tok.stroke))
-            .contentShape(Rectangle())
+            .font(AppFont.caption.weight(selected ? .semibold : .regular))
+            .frame(height: 22)
+            .padding(.horizontal, Space.s12)
+            .background(Capsule().fill(selected ? Sem.brand : Tok.chip))
+            .contentShape(Capsule())
         }
         .buttonStyle(.plain)
         .help("只看「\(label)」：库内 \(Self.grouped(count)) 条")
@@ -258,14 +258,17 @@ extension SettingsView {
                 }
             }
         } label: {
-            HStack(spacing: 4) {
+            HStack(spacing: Space.s4) {
                 Text("更多")
-                Image(systemName: "chevron.down").font(AppFont.micro)
+                    .foregroundStyle(.secondary)
+                Image(systemName: "chevron.down")
+                    .font(AppFont.glyph(12))
+                    .foregroundStyle(.secondary)
             }
             .font(AppFont.caption)
-            .padding(.horizontal, 8)
-            .padding(.vertical, 4)
-            .overlay(Capsule().strokeBorder(Tok.stroke))
+            .frame(height: 22)
+            .padding(.horizontal, Space.s12)
+            .background(Capsule().fill(Tok.chip))
         }
         .menuStyle(.borderlessButton)
         .menuIndicator(.hidden)
@@ -286,7 +289,7 @@ extension SettingsView {
                 ForEach(rows) { e in
                     logRow(e)
                     if e.id != rows.last?.id {
-                        Divider().opacity(0.4)
+                        Divider()
                     }
                 }
             }
@@ -309,9 +312,8 @@ extension SettingsView {
                 diagTick += 1
             } label: {
                 Label("再往前 \(DataSourceLogStore.defaultLimit) 条\(suffix)（更早）", systemImage: "arrow.down")
-                    .font(AppFont.caption)
             }
-            .buttonStyle(.borderless)
+            .btnSecondary()
             .disabled(diagStore.isLoading)
         }
     }
@@ -337,8 +339,12 @@ extension SettingsView {
                     } label: {
                         Image(systemName: diagStore.expandedDiag.contains(e.id)
                               ? "chevron.up" : "chevron.down")
+                            .font(AppFont.glyph(12))
+                            .frame(width: 20, height: 20)
+                            .contentShape(Rectangle())
                     }
                     .buttonStyle(.plain)
+                    .iconHoverFeedback()
                     .help(diagStore.expandedDiag.contains(e.id) ? "收起" : "展开明细")
                 }
             }

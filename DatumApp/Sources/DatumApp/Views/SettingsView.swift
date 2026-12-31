@@ -4,19 +4,15 @@ import DatumCore
 
 // MARK: - 设置
 //
-// ## 字号与间距档位（定稿）
+// ## 字号与间距档位（2026-12-31 与主窗口统一）
 //
-// **字号**（全部走语义字号，**不写 pt** —— `AppFont` 那套 9/10/11pt 只给详情页的密集网格）：
-//   页名 `AppFont.metric`（15）＞ 卡片标题 `.headline`（13，由 `Card` 统一提供）
-//   ＞ 行标签 `.callout(.bold)`（13）＞ 正文/次要 `.caption`（11）＞ 可选提示 `.caption2`（10）
+// **字号**（全部走 `AppFont` 八档）：
+//   卡片标题 `AppFont.section`（13 Semibold，由 `Card` 统一提供）
+//   ＞ 行标签 `AppFont.body`（13）/ 行标题 `.weight(.medium)` ＞ 卡内正文 `AppFont.bodySmall`（12）
+//   ＞ 分组小标题 `AppFont.caption.weight(.semibold)`（11）＞ 说明 `.caption`（11）＞ 微标签 `AppFont.micro`（10）
 //
-// **注脚只许两档**（多于两档会让同一种"小字说明"看着不一样）：
-//   · **需要看的信息**（口径说明 / 时间 / 数量 / 行动指引）→ `.caption` + `.secondary`
-//   · **可选提示**（占位「尚未…」、「…其余 N 只」这类）→ `.caption2` + `.tertiary`
-//   ⚠ 同一个槽位（如 if/else 两分支）**必须同档** —— 否则会像"这行字忽然变大/变小"。
-//
-// **间距**：页面级卡片之间 **14**、页内边距 **16**（与主窗口各页一致）；**卡内首层一律 10**。
-//   ⚠ 卡内第二层（小标题/控件组）用 2/4/6/8，别引入第 5 种值。
+// **间距**：页面级卡片之间 **16**、页内边距 **16**（与主窗口各页同一档）；卡内首层 **12**，
+//   控件组内 **8**、紧邻元素 **4**；统一使用 `Space.s4/s8/s12/s16`。
 
 struct SettingsView: View {
     /// ⚠ module-internal（不能 `private`）：各段拆到 `Settings*Section.swift` 后，
@@ -31,13 +27,14 @@ struct SettingsView: View {
     // ⚠ 必须是 module-internal（读写方在 `SettingsCategories.swift` 这个**跨文件** extension 里，
     //   Swift 的 `private` 只对同文件可见）。
     // ⚠ 老用户存过的 "params"/"tune" 坏值自动回落第一个分类（这两个分类已删；
-    //   旧参数与调优入口已随旧策略一并下线）。
-    @AppStorage("settings.category") var categoryRaw = SettingsCategory.dashboard.rawValue
+    //   旧参数与调优入口已随旧策略一并下线）；旧键 "dashboard"/"schedule" 由
+    //   `SettingsCategory.resolve(_:)` 映射到「通用」。
+    @AppStorage("settings.category") var categoryRaw = SettingsCategory.general.rawValue
     /// 设置窗口自己的选中胶囊命名空间，不与主窗口共享。
     @Namespace var settingsSelection
 
-    /// 当前分类（坏值回落第一个分类 —— 枚举改名 / 存储被手改都不会让窗口空白）
-    var category: SettingsCategory { SettingsCategory(rawValue: categoryRaw) ?? .dashboard }
+    /// 当前分类（坏值回落第一个分类；旧「显示」/「自动化」键映射到「通用」）
+    var category: SettingsCategory { SettingsCategory.resolve(categoryRaw) }
 
     // MARK: 历史日K缓存
 
@@ -115,14 +112,10 @@ struct SettingsView: View {
                     PageActionBar(showsUpdateStamp: false) { }
                 }
                 FitScrollView {
-                    VStack(spacing: 16) {
+                    VStack(spacing: Space.s16) {
                         settingsPage(category)
                     }
-                    .padding(16)
-                    // 设置页每类只有一张“整页卡”，末卡会拉伸吞掉视口剩余高度。
-                    // 给拉伸卡画 hairline ⇒ 一个包住大片空白的大框（2026-10-20 审查截图）。
-                    // 这里只关描边，不动拉伸（取消拉伸会让 Settings scene 打开时布局不收敛）。
-                    .environment(\.cardSurfaceBordered, false)
+                    .padding(Space.s16)
                 }
             }
             // ⚠ 空工具栏带（红绿灯由系统标题栏承载）把详情列顶下 ⇒ 负 padding 回收。
@@ -224,29 +217,20 @@ struct SettingsView: View {
             default: return .secondary
             }
         }()
-        return HStack(spacing: 8) {
+        return HStack(spacing: Space.s8) {
             Circle().fill(name == nil ? Tok.stroke : color)
-                .frame(width: 7, height: 7)
+                .frame(width: 8, height: 8)
             Text(name ?? "检测中")
             if let ok, let total {
                 Text("\(ok)/\(total)")
                     .font(AppFont.micro).foregroundStyle(.secondary).monospacedDigit()
             }
         }
-        .font(AppFont.bodySmall)
-        .padding(.horizontal, 12)
-        .padding(.vertical, 4)
-        .background(
-            // ⚠ 走 `Tok.tint` 而不是裸透明度：三元表达式里的裸透明度（如
-            //   `color.opacity(name == nil ? 0.06 : 0.10)`）正好绕过 `theme_tint` 护栏的
-            //   正则（它只匹配"括号里直接是数字"），这一处靠自觉。
-            //   `Tok.tint` 只有三档：`.block` 0.08 / `.chip` 0.10 / `.strong` 0.18。
-            Capsule().fill(Tok.tint(color, name == nil ? .block : .chip))
-        )
-        .overlay(
-            // ⚠ 描边同样收敛到三档 —— 取值集合回到"三档"，下一个人不用再猜该用多少。
-            Capsule().strokeBorder(Tok.tint(color, .strong))
-        )
+        // 与主窗口 `LightBadge` 同一套徽章度量：12pt Semibold、高 22、淡底胶囊。
+        .font(AppFont.bodySmall.weight(.semibold))
+        .frame(height: 22)
+        .padding(.horizontal, Space.s12)
+        .background(Tok.tint(color, .block), in: Capsule())
         .help(name == nil ? "检测中" : "\(name ?? "") \(ok ?? 0)/\(total ?? 0) 探测通过")
     }
 
@@ -317,57 +301,57 @@ struct SettingsView: View {
     // MARK: 关于
 
     var aboutCard: some View {
-        VStack(spacing: 0) {
-            Spacer(minLength: 20)
-            Image(nsImage: NSApp.applicationIconImage)
-                .resizable()
-                .interpolation(.high)
-                .frame(width: 96, height: 96)
-                .shadow(color: Tok.shadow, radius: 14, y: 6)
-            Text("Datum")
-                .font(AppFont.pageTitle)
-                .padding(.top, 16)
-            Text("版本 v\(AppInfo.version) · 构建 \(AppInfo.buildDate)")
-                .font(AppFont.caption.monospacedDigit())
-                .foregroundStyle(.secondary)
-                .padding(.top, 8)
-            // 静默检查发现的新版本（`UpdateCenter` 每日查一次，不弹窗只提示）
-            if let newVersion = UpdateCenter.shared.availableVersion {
-                Text("发现新版本 v\(newVersion)")
-                    .font(AppFont.caption.weight(.semibold))
-                    .foregroundStyle(Sem.info)
-                    .padding(.top, 4)
-            }
-            HStack(spacing: 12) {
-                Button("检查更新…") {
-                    UpdateCenter.shared.checkForUpdates()
+        // 与其他分类同一张卡面（fill + 0.5pt 受光边）；不再裸铺在玻璃上、图标不投影。
+        Card {
+            VStack(spacing: 0) {
+                Image(nsImage: NSApp.applicationIconImage)
+                    .resizable()
+                    .interpolation(.high)
+                    .frame(width: 96, height: 96)
+                Text("Datum")
+                    .font(AppFont.pageTitle)
+                    .padding(.top, Space.s16)
+                Text("版本 v\(AppInfo.version) · 构建 \(AppInfo.buildDate)")
+                    .font(AppFont.caption.monospacedDigit())
+                    .foregroundStyle(.secondary)
+                    .padding(.top, Space.s8)
+                // 静默检查发现的新版本（`UpdateCenter` 每日查一次，不弹窗只提示）
+                if let newVersion = UpdateCenter.shared.availableVersion {
+                    Text("发现新版本 v\(newVersion)")
+                        .font(AppFont.caption.weight(.semibold))
+                        .foregroundStyle(Sem.info)
+                        .padding(.top, Space.s4)
                 }
-                .btnSecondary()
-                .help("立即检查是否有新版本（与菜单栏「检查更新…」同一入口）")
-                Button("重看新手引导") {
-                    AppDelegate.reopenOnboarding?()
-                }
-                .btnSecondary()
-                // ⚠ 唯一的用户反馈通道 —— 打开仓库 Issue 新建页
-                Button("反馈问题") {
-                    if let url = URL(string: AppInfo.issuesURL) {
-                        NSWorkspace.shared.open(url)
+                HStack(spacing: Space.s12) {
+                    Button("检查更新…") {
+                        UpdateCenter.shared.checkForUpdates()
                     }
+                    .btnSecondary()
+                    .help("立即检查是否有新版本（与菜单栏「检查更新…」同一入口）")
+                    Button("重看新手引导") {
+                        AppDelegate.reopenOnboarding?()
+                    }
+                    .btnSecondary()
+                    // ⚠ 唯一的用户反馈通道 —— 打开仓库 Issue 新建页
+                    Button("反馈问题") {
+                        if let url = URL(string: AppInfo.issuesURL) {
+                            NSWorkspace.shared.open(url)
+                        }
+                    }
+                    .btnSecondary()
+                    .help("打开 GitHub 仓库的 Issue 新建页（需网络）")
                 }
-                .btnSecondary()
-                .help("打开 GitHub 仓库的 Issue 新建页（需网络）")
+                .padding(.top, Space.s16)
+                Text("本应用为信号分析与决策辅助工具，不构成投资建议，不含下单交易功能。"
+                     + "所有买卖决策由用户在券商端人工执行，盈亏自负。")
+                    .font(AppFont.caption)
+                    .foregroundStyle(.secondary)
+                    .multilineTextAlignment(.center)
+                    .lineSpacing(2)
+                    .frame(maxWidth: 430)
+                    .padding(.top, Space.s16)
             }
-            .padding(.top, 16)
-            Text("本应用为信号分析与决策辅助工具，不构成投资建议，不含下单交易功能。"
-                 + "所有买卖决策由用户在券商端人工执行，盈亏自负。")
-                .font(AppFont.caption)
-                .foregroundStyle(.secondary)
-                .multilineTextAlignment(.center)
-                .lineSpacing(2)
-                .frame(maxWidth: 430)
-                .padding(.top, 16)
-            Spacer(minLength: 20)
+            .frame(maxWidth: .infinity)
         }
-        .frame(maxWidth: .infinity, maxHeight: .infinity)
     }
 }

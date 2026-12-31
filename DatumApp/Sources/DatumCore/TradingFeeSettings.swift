@@ -42,7 +42,7 @@ public struct TradingFeeRule: Codable, Equatable, Sendable {
     }
 }
 
-/// 交易费率设置（设置 › 费率）。
+/// 交易费率设置（设置 › 交易与回测）。
 ///
 /// · 股票与场内基金分开配置佣金率与最低佣金（免5 / 1元 / 2元 / 5元）；
 /// · `fundHoldingAnnualPct` 仅作额外压测用：场内 ETF 的管理费/托管费已按日从净值扣除，
