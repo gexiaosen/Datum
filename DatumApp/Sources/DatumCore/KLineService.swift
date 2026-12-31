@@ -236,8 +236,10 @@ public enum KLineService {
         guard !period.isTrend else { return nil }
         // ⚠ 本轮失败原因**只属于本轮** —— 清掉上次的，避免张冠李戴
         DataSources.clearFetchFailure(matching: failureScope)
-        // 日K前复权保留腾讯主源（历史口径与派生卡片一致）；其余周期/复权走东财 kline。
-        if period == .daily, adjust == .qfq,
+        // 日K/年K前复权走腾讯主源（日K历史口径与派生卡片一致；年K原先只有东财一条路、无兜底，
+        // 东财连接一被掐断（-1005）就整块空白——腾讯 year 前复权与东财同为前复权且正价区逐根一致）；
+        // 其余周期/复权走东财 kline。
+        if (period == .daily || period == .yearly), adjust == .qfq,
            let items = await fetchTencentKLine(fullCode: fullCode, period: period,
                                                count: count, before: before) {
             return KLineResult(items: items, source: .tencent, adjusted: true)
@@ -286,11 +288,14 @@ public enum KLineService {
     //   静默取回错误的日期区间。
     private static var dateFmt: DateFormatter { ChinaTime.dayFormatter }
 
-    private static func periodKey(_ p: KLinePeriod) -> String? {
+    /// 腾讯 K 线周期参数（`param=code,<p>,,end,count,qfq`）。
+    /// 年K（`year`）实测同样可用：个股/ETF 回 `qfqyear`，指数（无复权）回 `year`。
+    static func periodKey(_ p: KLinePeriod) -> String? {
         switch p {
         case .daily: return "day"
         case .weekly: return "week"
         case .monthly: return "month"
+        case .yearly: return "year"
         default: return nil
         }
     }
@@ -451,6 +456,16 @@ public enum KLineService {
             + "&ut=f057cbcbce2a86e2866ab8877db1d059&forcect=1&lmt=\(max(1, count))"
     }
 
+    /// 东财 K 线瞬时失败的额外重试次数（不含首次）。
+    /// 2026-12-29 实盘：东财 push2his 对同一出口频繁 `-1005 网络连接已中断`（换新连接多半立刻成功）；
+    /// 单次失败就放弃会让周K/月K/年K 在源一抖时整块空白。回包解析失败/HTTP 非 2xx 不重试（换连接没用）。
+    private static let eastmoneyKLineRetryCount = 2
+
+    private static let transientKLineErrorCodes: Set<URLError.Code> = [
+        .networkConnectionLost, .timedOut, .cannotConnectToHost,
+        .dnsLookupFailed, .secureConnectionFailed, .notConnectedToInternet,
+    ]
+
     private static func fetchEastmoneyKLine(fullCode: String, period: KLinePeriod,
                                             count: Int, before: Date?,
                                             adjust: KLineAdjust) async -> [KLineItem]? {
@@ -460,19 +475,34 @@ public enum KLineService {
         var req = URLRequest(url: reqURL, timeoutInterval: 10)
         req.setValue(ua, forHTTPHeaderField: "User-Agent")
         req.setValue(DataSourceEndpoints.eastmoneyReferer, forHTTPHeaderField: "Referer")
-        do {
-            let data = try await HTTPFetch.get(req)
-            await DataSources.throttleAfterNetworkAsync()
-            if let items = parseEastmoneyKLines(data), !items.isEmpty {
-                return items
+        var lastFailure = "东财K线返回空/解析失败"
+        for attempt in 0...eastmoneyKLineRetryCount {
+            if attempt > 0 {
+                try? await Task.sleep(nanoseconds: UInt64(250_000_000 * attempt))
+                if Task.isCancelled { return nil }
             }
-            DataSources.recordFetchFailure(url, "东财K线返回空/解析失败")
-            return nil
-        } catch {
-            await DataSources.throttleAfterNetworkAsync()
-            DataSources.recordFetchFailure(url, "东财K线请求失败：\(String(describing: error))")
-            return nil
+            do {
+                // 首次走系统通道；重试启用 HTTPFetch 的直连兜底（-1005 时换新连接重试）
+                let data = try await HTTPFetch.get(req, directFallback: attempt > 0)
+                await DataSources.throttleAfterNetworkAsync()
+                if let items = parseEastmoneyKLines(data), !items.isEmpty {
+                    return items
+                }
+                DataSources.recordFetchFailure(url, "东财K线返回空/解析失败")
+                return nil
+            } catch {
+                await DataSources.throttleAfterNetworkAsync()
+                lastFailure = "东财K线请求失败：\(String(describing: error))"
+                if Task.isCancelled { break }
+                let ns = error as NSError
+                guard ns.domain == NSURLErrorDomain,
+                      transientKLineErrorCodes.contains(URLError.Code(rawValue: ns.code)) else { break }
+            }
         }
+        DataSources.recordFetchFailure(url, lastFailure)
+        DataSources.logDataSource("eastmoney", "kline_failed",
+                                  "\(fullCode) \(period.displayName) \(lastFailure)")
+        return nil
     }
 
     /// 解析东财 kline 回包（日期 / 开 / 收 / 高 / 低 / 量 / 额）；日内分钟行保留 "yyyy-MM-dd HH:mm"。
